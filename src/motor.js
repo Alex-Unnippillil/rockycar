@@ -253,7 +253,8 @@ void main(){
 #ifdef LITE
   // Road traffic uses a single opaque pane at distance. Keep the
   // environment at glancing angles, with a darker cabin at normal view.
-  if(m==1&&vLocal.y>.78)spec=.31;
+  bool roadGlass=m==1&&wheelFinish.w>=3.&&vLocal.y>.895&&abs(vLocal.x)<.968&&vLocal.z> -1.35;
+  if(roadGlass)spec=.196;
 #endif
 #ifndef LITE
   // Only the four bonded window groups. The headlight lenses and
@@ -282,6 +283,11 @@ void main(){
 #ifndef LITE
   if(windowPane)color=mix(cabinView(vLocal,V,reflection,shade)*transmission,
                           reflection*vec3(.923,.968,1.),coat);
+#else
+  if(roadGlass&&dist2<576.){
+    vec3 inner=roadCabin(vLocal,V,wheelFinish.w)*(.31+bounce+.16*shade*keyLight);
+    color=mix(mix(inner,reflection,coat),color,smoothstep(225.,576.,dist2));
+  }
 #endif
   if(studioLight>.0){
     // A broad, camera-side softbox only in the garage, so night lighting

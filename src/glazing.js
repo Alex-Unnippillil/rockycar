@@ -53,10 +53,11 @@ export function attachCabin(params,id){
 // Trace from each real pane inwards in its own frame. Keep the opaque
 // depth and the original heater, seal, wiper and damaged glass draws.
 export const glazing=/*glsl*/`
-#ifndef LITE
 uniform mat4 modelMatrix;
+#ifndef LITE
 uniform vec4 cabinRail, cabinRake, cabinColumn, cabinMotion;
 uniform vec4 cabinLeft, cabinRight, cabinReach;
+#endif
 
 // Exact entry distance in a unit ball scaled to the upholstery.
 // Store the material and local coordinates only at the nearest entry.
@@ -73,6 +74,36 @@ void cushion(vec3 p,vec3 ray,vec3 size,float tag,inout vec2 hit,inout vec3 local
   }
 }
 
+#ifdef LITE
+// Resolve depth only for nearby traffic. A few convex shapes and one
+// angled wheel plane give parallax through all panes in the shell draw.
+vec3 roadCabin(vec3 p,vec3 view,float model){
+  vec3 ray=(-view)*mat3(modelMatrix);
+  float lift=model==3.?0.:model==4.?.147:.224;
+  p.y-=lift;
+  vec2 hit=vec2(3.,0.);
+  vec3 local=vec3(0.);
+  for(int i=0;i<2;i++){
+    float x=i==0?-.414:.414;
+    cushion(p-vec3(x,.854,.126),ray,vec3(.271,.333,.111),1.,hit,local);
+    cushion(p-vec3(x,1.218,.167),ray,vec3(.148,.116,.086),2.,hit,local);
+    if(model<5.)cushion(p-vec3(x,1.136,1.085),ray,vec3(.155,.142,.105),2.,hit,local);
+  }
+  cushion(p-vec3(0.,.84,-.813),ray,vec3(.837,.139,.307),3.,hit,local);
+  vec3 q=p-vec3(-.409,.958,-.478);
+  float slope=ray.z-.26*ray.y;
+  if(abs(slope)>.001){
+    float t=(.26*q.y-q.z)/slope;
+    vec2 uv=q.xy+t*ray.xy;
+    float r=length(uv);
+    if(t>0.&&t<hit.x&&(abs(r-.166)<.017||r<.052||(r<.165&&abs(uv.y)<.015)))return vec3(.029,.034,.042);
+  }
+  if(hit.y==0.)return model==5.?vec3(.049,.058,.066):vec3(.096,.132,.151);
+  float edge=1.-abs(dot(normalize(local),ray));
+  vec3 hide=hit.y==3.?vec3(.086,.093,.106):vec3(.182,.155,.136);
+  return hide*(.74+.47*local.y+.29*edge)+vec3(.02);
+}
+#else
 // A head restraint has a flatter face than the bolsters. Intersect the
 // outer box first, then fit a single curved pad at the point of entry.
 // The local roll radius rounds the top and the vertical stitched edges.
