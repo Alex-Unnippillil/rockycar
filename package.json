@@ -18,7 +18,8 @@
     "verify:rockies": "node tools/check-rockies.mjs",
     "generate:terrain": "node tools/crinale.mjs && node tools/riva.mjs && node tools/relief.mjs",
     "generate:labels": "node tools/canada-atlas.mjs",
-    "gallery": "node tools/comparison.mjs"
+    "gallery": "node tools/comparison.mjs",
+    "build:pages": "npm run build && node tools/pages.mjs"
   },
   "dependencies": {
     "qrcode-generator": "2.0.4",

@@ -1,8 +1,8 @@
-[![Canadian Rocky Racer • Play in your browser](brand/racer-banner.svg)](https://canadian-rocky-racer.knowingclematis8192.chatgpt.site/)
+[![Canadian Rocky Racer • Play in your browser](brand/racer-banner.svg)](https://alex-unnippillil.github.io/rockycar/)
 
 <div align="center">
 
-**[Play Canadian Rocky Racer](https://canadian-rocky-racer.knowingclematis8192.chatgpt.site/)** &nbsp; · &nbsp; [Controls](#controls) &nbsp; · &nbsp; [Route guide](#route-guide) &nbsp; · &nbsp; [Run locally](#run-locally)
+**[Play Canadian Rocky Racer](https://alex-unnippillil.github.io/rockycar/)** &nbsp; · &nbsp; [Controls](#controls) &nbsp; · &nbsp; [Route guide](#route-guide) &nbsp; · &nbsp; [Run locally](#run-locally)
 
 </div>
 
@@ -10,9 +10,9 @@
 
 Drive west from the Calgary foothills to Revelstoke on a **24 km mountain road**. Take the Corsa 6S, Falco R or Strale 82 through six stages. Race five rivals, chase your best time or choose one of twelve scenic starts and cruise at your own pace.
 
-[![The Canadian Rocky Racer driving view approaching the wildlife crossing in the Bow Valley](docs/screens/ui/drive.jpg)](https://canadian-rocky-racer.knowingclematis8192.chatgpt.site/)
+[![The Canadian Rocky Racer driving view approaching the wildlife crossing in the Bow Valley](docs/screens/ui/drive.jpg)](https://alex-unnippillil.github.io/rockycar/)
 
-**First drive** &nbsp; Open the [game](https://canadian-rocky-racer.knowingclematis8192.chatgpt.site/) in a desktop browser with WebGL 2 and graphics acceleration enabled. Give the scenery a moment to load. Press **W** to set off and start the audio. Press **Esc** to change cars, start a race or explore the map.
+**First drive** &nbsp; Open the [game](https://alex-unnippillil.github.io/rockycar/) in a desktop browser with WebGL 2 and graphics acceleration enabled. Give the scenery a moment to load. Press **W** to set off and start the audio. Press **Esc** to change cars, start a race or explore the map.
 
 | Lake Louise | Yoho in winter | Kicking Horse Canyon |
 | :---: | :---: | :---: |

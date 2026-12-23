@@ -41,10 +41,4 @@ Keep the art sources and their generated runtime files in the repository. The di
 
 The loader uses the vector lockup in brand/rocky-racer.svg. Menus reuse the loader markup, and tests/branding.test.js checks the two stay in sync. The embedded WOFF2 fonts live in src/fonts beside their OFL notices. The title, photo export and portable build use Canadian Rocky Racer. Storage keys and peer protocol names remain stable.
 
-The hosted build runs in solo mode. After building with Vite, set SITE_DIR to the prepared static hosting checkout with its hosting manifest. Run the following from the game repository to package models and verify the deployed bytes.
-
-```sh
-node tools/site-static.mjs https://canadian-rocky-racer.knowingclematis8192.chatgpt.site/
-node tools/check-site.mjs "$SITE_DIR/dist"
-node tools/check-site.mjs https://canadian-rocky-racer.knowingclematis8192.chatgpt.site/
-```
+The [GitHub Pages build](https://alex-unnippillil.github.io/rockycar/) runs in solo mode. Run `npm run build:pages` and publish only the contents of `dist/` at the root of the `gh-pages` branch. Keep the relative Vite asset paths, third-party notices, and `.nojekyll` file. Commit each new build on top of the previous deployment. Check the Pages workflow and verify the game from the public project URL after deployment.
