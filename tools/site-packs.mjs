@@ -39,7 +39,7 @@ export async function buildPacks(root){
     groups.push(['./'+file,data.length,paths.length])
     total+=data.length
     transfers+=z.length
-    if(id!=='surge'&&id!=='boreal')hints.push(file)
+    if(!lineup.some(v=>v.id===id))hints.push(file)
   }
   const manifest={files,groups}
   const markup=[

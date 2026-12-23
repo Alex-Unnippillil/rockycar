@@ -1,11 +1,32 @@
 // Run after vite build --base=./. Only the public, single-player client is published.
-import {readFile, writeFile, copyFile} from 'node:fs/promises'
+import {readFile, writeFile, copyFile, unlink} from 'node:fs/promises'
+import assert from 'node:assert/strict'
+import {gunzipSync} from 'node:zlib'
+import {buildPacks} from './site-packs.mjs'
+
 const path = 'dist/index.html'
 const source = await readFile(path, 'utf8')
 if (!source.includes('./assets/') || source.includes('solo-build')) throw Error('Run npm run build first')
+// Pages serves .car and .bin as ordinary binary files. Reuse the client
+// loader and verify every range before removing any loose output.
+const {manifest,content,markup}=await buildPacks('dist')
+for(const [file,bytes] of content)await writeFile('dist/'+file,bytes)
+for(const [i,[url,length,count]] of manifest.groups.entries()){
+  const decoded=gunzipSync(await readFile('dist/'+url))
+  assert.equal(decoded.length,length)
+  const slices=Object.entries(manifest.files).filter(([,entry])=>entry[0]===i)
+  assert.equal(slices.length,count)
+  for(const [file,[,start,size]] of slices){
+    const original=await readFile('dist/'+file)
+    assert.ok(original.equals(decoded.subarray(start,start+size)),file+' failed round-trip')
+  }
+}
+for(const file of Object.keys(manifest.files))await unlink('dist/'+file)
 await writeFile(path, source.replace('</head>', `  <meta name="solo-build" content="true">
   <meta property="og:title" content="Canadian Rocky Racer">
   <meta property="og:description" content="Drive 24 km from Calgary to Revelstoke in your browser.">
+  <meta property="og:image" content="https://alex-unnippillil.github.io/rockycar/plates/ca-1.webp">
+  ${markup.join('\n  ')}
   <link rel="canonical" href="https://alex-unnippillil.github.io/rockycar/">
 </head>`))
 await writeFile('dist/.nojekyll', '')

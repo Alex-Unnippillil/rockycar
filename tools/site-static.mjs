@@ -61,7 +61,7 @@ for(const [file,bytes] of content){
 for(const name of await readdir(path.join(dist,'models'))){
   const key=path.join('models',name)
   if(keep.has(key))continue
-  if(!packs.files['models/'+name]&&!/^set-[a-z]+-[a-f0-9]{16}\.bin$/.test(name))continue
+  if(!packs.files['models/'+name]&&!/^set-[a-z0-9-]+-[a-f0-9]{16}\.bin$/.test(name))continue
   await unlink(path.join(dist,key))
 }
 await copyFile(path.join(root,'public','plates','ca-1.webp'),path.join(dist,'rocky-racer.webp'))
