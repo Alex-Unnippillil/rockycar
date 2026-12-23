@@ -1,0 +1,52 @@
+Import
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 174 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                     3.06 kB │ gzip:   1.46 kB
+dist/assets/index-K8qx86WQ.css     48.15 kB │ gzip:  12.30 kB
+dist/assets/index-CobbB2bV.js   1,871.27 kB │ gzip: 617.43 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 5.55s
+
+Canadian portable production
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 182 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                     3.08 kB │ gzip:   1.45 kB
+dist/assets/index-BGXsl2CT.css     49.66 kB │ gzip:  12.70 kB
+dist/assets/index-D-QM0nin.js   2,045.10 kB │ gzip: 654.05 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 6.42s
+Bundled 83 files in 125.92 MiB
+
+Portable file verification
+Portable loader verified. Files 83 unpacked bytes 112116914 installed bytes 132035574
+SHA256 91c96a29cbcb950ac4a60024a64c9c727064c35bc67462e3cc43f013405c5155
+
+Reference production after edits
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 182 modules transformed.
+rendering chunks...
+computing gzip size...
+temp/reference-build/index.html                     3.08 kB │ gzip:   1.45 kB
+temp/reference-build/assets/index-BGXsl2CT.css     49.66 kB │ gzip:  12.70 kB
+temp/reference-build/assets/index-D1fiXFLe.js   1,877.61 kB │ gzip: 620.38 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 6.56s

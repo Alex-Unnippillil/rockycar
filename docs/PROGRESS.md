@@ -1,0 +1,43 @@
+# Development log
+
+## Import and baseline
+
+Read the project, recorded the dependencies and architecture, created the feature branch and built the untouched route. The full baseline and CPU survey passed. See PERFORMANCE.md. Capture matched views from the production build with tools/capture-rockies.mjs. Next, separate the two worlds and replace the coastal survey.
+
+## Canadian world selection and signage
+
+Added the registry and Canadian route under src/world. Changed route, terrain, vegetation, lighting, map, local saves, audio, road shader and menu to use it. Rebuilt the editable Highway 1 kit with Blender 4.3.2 and regenerated the three inland surveys. An initial Canmore panel on the bridge clipped its structure. It was relocated to the left bank at 6,196 m. Diamond warning signs have their own corner samples. A tall prairie ridge came from allowing the tunnel and bridge masks to raise the entire cross-section. Limited them to the near ground. Added two relief shaders and disconnected coastal features in the Canadian renderer.
+
+The reference run captured eight scenes. The first automated Canadian run surfaced two original-only assumptions in the cockpit destination and relief filename. Both now read the selected world. Reference-specific tests run in isolated Node processes with the Passo Sera fixture. Next, validate signs and fit new infrastructure.
+
+## Roadside construction
+
+Added src/world/canada/structures.js to the road worker. Prairie fences, suspended cables, farm buildings, a skyline, river lodges, planted overpasses, railway trestles and snow galleries now share the hardware batch and its distant contour. All 303 sampled packets from −160 m to 24 km assembled. The first post-migration survey reported one fir obscuring a sign at 11,850 m on approach. Reserved space on the inside of that bend. All 65 shader pairs linked. Next, finish seasonal lighting, road grip and inspection controls.
+
+## Seasons and localized assets
+
+Added distance-driven weather bands, four seasons, adjustable precipitation, dusk and night, fog, snow shading and changes to the per-wheel friction limit. Added a valley overlook to the photo cameras. The 400 existing tests passed. Cruise control finished all three no-traffic journeys in 306,409 fixed steps. Both geometry checks passed. A snow gallery obscured a warning at 20,254 m, so its centre shifted to 20,312 m.
+
+The lettering tool wrote 39 local replacements into three separate material atlases. It retains the source pictograms, edits only the lettering boxes and decodes the results to check the lossless output. Next, add the runtime inspection panel, seasonal braking tests and browser regressions.
+
+## Inspector and offline build
+
+Added the F8 inspector, versioned scene import and export, a lifted photo orbit, actual game loading photos and ten Canadian regression tests. Camera inspection showed an open ocean slot under the bridge deck. The new water line extends to the far abutment and the valley floor rises under its edges. Regenerated relief, tree and terrain files. A test for sign spacing caught a second snow gallery straddling several chevrons. Shifted the gallery into the gap at 22,162 m. The resulting 447-site visibility check passed, including 22,227 panel rays and 2,940 plaque rays.
+
+The 410-test run passed. The Corsa stopped from 23 m/s to 1 m/s in 18.63 m on dry pavement, 23.91 m in heavy rain, 25.95 m in heavy snow and 27.92 m in freezing conditions. These numbers describe the simulation. The production and offline builds completed and the byte verifier checked all 83 embedded files. Next, verify repeated cuts, keyboard and camera input, audio activation, a photo download and the gallery on two screen sizes.
+
+## First playable milestone
+
+The portable edition passed the repeated-cut, input, audio activation, F8 scene round trip and photo export checks. A separate real-time browser run drove from the starting point, used Scenic starts to reach the crossing at 9,412 m, switched to the wide camera and opened Settings. The three repeated jump passes each ended with 19 chunks, 140 geometries and 41 textures. The serial Canadian survey took 23.69 s with a 19,433,080-byte peak packet cache. See [measurements and raw evidence](PERFORMANCE.md).
+
+Added the project README, retained the original guide as README-PASSO-SERA.md, and added tools/comparison.mjs, docs/viewer.template.html, docs/COMPARISON.html and docs/screens. [Compare the import and Canadian build](COMPARISON.html) at eight matching stations or view 16 additional game photographs. Both gallery editions passed desktop and narrow-screen interaction checks.
+
+### Remaining issues and next work
+
+- Several original façades, the European car plates and parts of the bridge designs remain recognizable. Distant valley sides can appear faceted at the highest photo angles. Inspect the town near 8 km and steep slopes near the finish first.
+- The route is an artistic compression with the original grades, curves and bank angles. The F8 range seed affects distant ridges. Road width stays fixed. Detail controls scale rendered coverage and barrier overlays approximate the rails.
+- Four seasons and 13 weather options include local grip, lighting, precipitation and fog changes. Storms use the existing rain system. Dedicated thunder, accumulating snow depth and a full wheel-temperature or ice model are outside this build.
+- All three supplied vehicles remain. Additional platforms, moving wildlife, expanded traffic and spatial audio, mountain trails, the 96 km route and real elevation imports remain on the [roadmap](ROADMAP.md). The wildlife overpasses are scenery.
+- The backend and paired private drives were not tested live. No production service was deployed. Test the next art pass on physical GPUs before setting performance targets.
+
+The next implementation task is to refine the final valley mesh and the town façades, repeat the matched camera cuts and compare the cost at the same render resolution.

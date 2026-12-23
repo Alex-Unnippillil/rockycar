@@ -1,0 +1,42 @@
+// Stations in metres along the original driveline. Relief and signs are
+// authored to this fictional compression of the westbound corridor.
+export const stages=[
+  ['Calgary Foothills','Prairie ranches'],
+  ['Kananaskis and Canmore','Bow River'],
+  ['Banff and Bow Valley','Wildlife corridor'],
+  ['Lake Louise and Continental Divide','Glacial lakes'],
+  ['Yoho and Golden','Kicking Horse Canyon'],
+  ['Rogers Pass and Revelstoke','Columbia River']
+].map(([name,label],i)=>({name,label,start:i*4000}))
+export const landmarks=[
+  [0,'Calgary Foothills','Head west through the ranches toward the Front Ranges.'],
+  [680,'Jumpingpound Creek','Cross the first valley with the plains behind you.'],
+  [4050,'Kananaskis Falls','Find the cascade on the right past the timber rail.'],
+  [5840,'Bow River','Look across the turquoise water from the bridge.'],
+  [8880,'Banff railway','Look over the side of the arch toward the railway.'],
+  [9412,'Wildlife crossing','Approach the forested overpass in the Bow Valley.'],
+  [13996,'Lake Louise','Follow the lakeshore to the viewpoint on the viaduct.'],
+  [15880,'Continental Divide','Leave Alberta for British Columbia.'],
+  [17168,'Yoho high country','Watch the gondola cabins cross the snowy pass.'],
+  [17770,'Kicking Horse Canyon','Cross above the river and the rail line.'],
+  [20210,'Rogers snow shed','Drive through the avalanche gallery.'],
+  [23720,'Revelstoke','Follow the Columbia into the last bend.']
+]
+export const crossings=[9462,11682]
+export const sheds=[20312,22162]
+export const ranches=[112,329,1182,1840,2654,3608]
+export const cabins=[8410,9790,12346,15548,21815,23380,23883,23941,24015]
+export const pads=[...ranches,...cabins]
+// Banks expressed as positive distances to the left of the centreline.
+// Bridge decks and abutments retain their original survey.
+export const reaches=[
+  [618,1122,56,23,'Jumpingpound Creek'],[2740,3210,83,49,'Ghost River'],
+  [3780,4810,78,30,'Kananaskis'],[5660,6570,61,38,'Bow River'],
+  [7460,7890,102,54,'Three Sisters'],[8550,9530,76,45,'Bow Valley'],
+  [11160,11730,58,24,'Castle River'],[12380,12860,95,65,'Moraine Lake'],
+  [13230,14728,119,99,'Lake Louise'],[15040,15800,98,58,'Divide Lake'],
+  [16900,17420,73,41,'Wapta Lake'],[17510,18480,53,25,'Kicking Horse'],
+  [19500,20060,68,33,'Golden'],[20490,21090,57,25,'Illecillewaet'],
+  [21400,21950,87,34,'Beaver River'],[22430,22830,78,42,'Albert Canyon'],
+  [23280,24400,73,47,'Columbia River']
+]
