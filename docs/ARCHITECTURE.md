@@ -1,6 +1,6 @@
 # Strada engine audit
 
-Source is the supplied Leonxlnx/Strada ZIP at 49c6e860c5370dbeac152e8b1a59f57cb88c219a. The archive has no Git history. Local main is the import. Work proceeds on feature/canadian-rockies. Keep LICENSE, THREE-LICENSE.txt and QR-LICENSE.txt with the project.
+Source is the supplied Leonxlnx/Strada ZIP at 49c6e860c5370dbeac152e8b1a59f57cb88c219a. The archive had no Git history. The local development branch was feature/canadian-rockies. The public main branch contains the complete Canadian Rocky Racer source snapshot. Keep LICENSE, THREE-LICENSE.txt and QR-LICENSE.txt with the project.
 
 - Vite loads index.html, boot.js and main.js. The app sets preferences, loads the renderer, opens audio on interaction, coordinates sessions, input and fixed 120 Hz vehicle updates. drive.js, chassis.js, contact and damage modules share the metre-indexed route. Timing, trial, two-car and local race logic consume the same longitudinal coordinates.
 - route.js integrates heading and elevation to arc length. The original 24,000 m length, six 4,000 m sectors, 80 m chunks, 4.25 m pavement half-width and 4.68 m rail offset constrain every asset, replay and recovery. Buildings, portal cutouts, eleven bridges, ten tunnels, lift and waterfall are surveyed to this alignment.

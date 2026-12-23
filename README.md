@@ -1,14 +1,24 @@
-# Strada · Canadian Rockies
+[![Canadian Rocky Racer • Play in your browser](brand/racer-banner.svg)](https://canadian-rocky-racer.knowingclematis8192.chatgpt.site/)
 
-Drive west from the Calgary foothills to Revelstoke in the original Strada engine. This fictional, compressed road keeps the 24 km alignment, elevation, banking and six stages of Passo Sera. Twelve scenic starts take you directly to a cascade, glacial lake, railway bridges, a wildlife crossing and avalanche galleries.
+<div align="center">
 
-[Compare both versions](docs/COMPARISON.html) · [Build measurements](docs/PERFORMANCE.md) · [Changes and limitations](docs/PROGRESS.md) · [MIT licence](LICENSE)
+**[Play Canadian Rocky Racer](https://canadian-rocky-racer.knowingclematis8192.chatgpt.site/)** &nbsp; · &nbsp; [Controls](#controls) &nbsp; · &nbsp; [Route guide](#route-guide) &nbsp; · &nbsp; [Run locally](#run-locally)
 
-![Lake Louise from the valley overlook camera](docs/screens/lake.webp)
+</div>
 
-## First drive
+# Canadian Rocky Racer
 
-Open the separate **Strada-Canadian-Rockies.html** download locally in desktop Chrome or Edge with graphics acceleration and WebGL 2. Allow time for the first shaders to compile. Press **W** to move and activate sound. Solo play needs no server. The source archive includes the build tools. To recreate the standalone file, run the portable build below.
+Drive west from the Calgary foothills to Revelstoke on a **24 km mountain road**. Take the Corsa 6S, Falco R or Strale 82 through six stages. Race five rivals, chase your best time or choose one of twelve scenic starts and cruise at your own pace.
+
+[![The Canadian Rocky Racer driving view approaching the wildlife crossing in the Bow Valley](docs/screens/ui/drive.jpg)](https://canadian-rocky-racer.knowingclematis8192.chatgpt.site/)
+
+**First drive** &nbsp; Open the [game](https://canadian-rocky-racer.knowingclematis8192.chatgpt.site/) in a desktop browser with WebGL 2 and graphics acceleration enabled. Give the scenery a moment to load. Press **W** to set off and start the audio. Press **Esc** to change cars, start a race or explore the map.
+
+| Lake Louise | Yoho in winter | Kicking Horse Canyon |
+| :---: | :---: | :---: |
+| [![Glacial water from the overlook](docs/screens/lake.webp)](docs/screens/lake.webp) | [![Falco R in snowfall](docs/screens/snow.webp)](docs/screens/snow.webp) | [![Elevated crossing at sunset](docs/screens/canyon.webp)](docs/screens/canyon.webp) |
+
+## Controls
 
 | Input | Action |
 | --- | --- |
@@ -24,7 +34,7 @@ Open the separate **Strada-Canadian-Rockies.html** download locally in desktop C
 
 For a short scenic run, choose **Esc → Route map → Scenic starts → Lake Louise**. Confirm travel, drive about 235 m onto the viaduct and press **P**. Cycle to **Valley overlook** with **C**, drag to frame the lake, then press **Enter** to save a PNG. Use **F** for aperture, **G** for focus and the wheel for zoom.
 
-Under **Settings → View**, choose lighting, season and weather. Choose **Changing** to follow seasonal fronts as you drive. Snow and freezing surfaces lengthen braking distances. The three original cars, cockpit instruments, damage, races, time trials and local play remain in the game. The offline edition excludes private online pairing.
+Under **Settings → View**, choose lighting, season and weather. Choose **Changing** to follow seasonal fronts as you drive. Snow and freezing surfaces lengthen braking distances. The public game and offline edition support solo play, including races against AI drivers. Private pairing requires a separate server.
 
 ## Route guide
 
@@ -37,43 +47,63 @@ Under **Settings → View**, choose lighting, season and weather. Choose **Chang
 | 16 km | Yoho and Golden | Gondola and Kicking Horse Canyon |
 | 20 km | Rogers Pass and Revelstoke | Snow sheds and the Columbia valley |
 
-## Development
+The geography compresses a much longer journey into the original Strada road alignment. Grades, distances and landmarks are fictional.
 
-Use a Node.js 22.22 compatible release and npm. The measured build used Node 24.24.0. No Blender installation is required to play or rebuild from the checked-in assets.
+## Run locally
+
+Use Node.js 22.22 or a compatible release and npm. The repository includes the runtime assets, so you can play without installing Blender.
 
 ```sh
+git clone https://github.com/Alex-Unnippillil/rockycar.git
+cd rockycar
 npm ci
 npm run dev
 ```
 
-Run `npm run dev:reference` to open the preserved Passo Sera world in a separate development session. The local `main` branch contains the supplied snapshot. All changes are on `feature/canadian-rockies`. There is no configured remote. See [the engine audit](docs/ARCHITECTURE.md), [asset instructions](docs/ASSET_PIPELINE.md), [world generation](docs/WORLD_GENERATION.md), [roadmap](docs/ROADMAP.md) and [original README](README-PASSO-SERA.md).
+Open the local URL printed by Vite. For a single-file offline copy, run `npm run portable` followed by `npm run verify:portable`. Open `play/Canadian-Rocky-Racer.html` in a WebGL 2 browser.
+
+| Command | Purpose |
+| --- | --- |
+| `npm run build` | Create the production client in `dist/` |
+| `npm test` | Run the project regression suite |
+| `npm run verify:drive` | Drive the full course with all three cars |
+| `npm run dev:reference` | Explore the original Passo Sera world |
+| `npm run test:reference` | Run the reference-world tests |
+
+<details>
+<summary><strong>Developer tools and additional checks</strong></summary>
+
+F8 pauses free drive. Jump by metre or scenic start, preview light, valley fog, snow line, ridge seed and scale, tree and grass detail, shadow resolution and traffic. Inspect with a free camera and wireframe, barrier, chunk or level-of-detail overlays. Export JSON before resetting to keep an arrangement. Import accepts version 1 Canadian scenes. Closing restores the driving configuration at the chosen road location.
+
+The seed affects distant ridges. The surveyed road stays 8.5 m wide to match bridge decks, tunnel walls, barriers and replay coordinates. Barrier lines are a visual guide. The inspector reports frame preparation time and renderer counters. Use the in-game frame rate display on the target GPU to tune quality.
+
+[![Canadian Rocky Racer settings](docs/screens/ui/settings.jpg)](docs/screens/ui/settings.jpg)
 
 ```sh
-npm test
-npm run test:reference
 npm run verify:route
-npm run verify:drive
 npm run verify:shaders
 node tools/check-canopy.mjs
 node tools/check-signs.mjs long
 node tools/check-audio.mjs --quick
 node tools/check-bridges.mjs
 node tools/check-tunnels.mjs
-npm run build
 npm run portable
-npm run verify:portable
 npm run verify:rockies
 node tools/check-rockies.mjs --live
 ```
 
-The shader check uses glslangValidator. Set `GLSLANG_VALIDATOR` to its executable if needed. Browser tools use Playwright. Install its browser with `npx playwright install chromium` or set `CHROME` to a Chromium executable. Set `SWIFT=1` for slow software WebGL checks on a machine without a GPU. Run the browser checks one at a time. The production directory is `dist/`. The portable build compiles again, then creates `play/Strada.html`.
+The shader check uses glslangValidator. Set `GLSLANG_VALIDATOR` to its executable if needed. Install Playwright Chromium with `npx playwright install chromium` or set `CHROME` to a Chromium executable. Use `SWIFT=1` for software rendering on a machine without a GPU.
 
-## Scene inspection
+</details>
 
-F8 pauses free drive. Jump by metre or scenic start, preview light, valley fog, snow line, ridge seed and scale, tree and grass detail, shadow resolution and traffic. Inspect with a free camera and wireframe, barrier, chunk or level-of-detail overlays. Export JSON before resetting to keep an arrangement. Import accepts version 1 Canadian scenes. Closing restores the driving configuration at the chosen road location.
+## Project notes
 
-The seed affects distant ridges. The surveyed road stays 8.5 m wide to match bridge decks, tunnel walls, barriers and replay coordinates. Barrier lines are a visual guide. The inspector reports frame preparation time and renderer counters. Use the in-game frame rate display on the target GPU to tune quality.
+[Engine](docs/ARCHITECTURE.md) · [Asset pipeline](docs/ASSET_PIPELINE.md) · [World generation](docs/WORLD_GENERATION.md) · [Test results](docs/PERFORMANCE.md) · [Development log](docs/PROGRESS.md) · [Roadmap](docs/ROADMAP.md)
 
-## Credits
+To compare both landscapes, open `docs/COMPARISON.html` from a local checkout and drag the divider across the eight matching views.
 
-Original Strada © 2026 Leonxlnx and Strada contributors. Retain [LICENSE](LICENSE) and the supplied Three.js and QR generator notices with redistributions. The original art and generator files are preserved alongside the Canadian additions.
+## Credits and licence
+
+Canadian Rocky Racer builds on [Strada by Leonxlnx](https://github.com/Leonxlnx/Strada). Original game and assets © 2026 Leonxlnx and Strada contributors. See the [MIT licence](LICENSE) and [original project notes](README-PASSO-SERA.md).
+
+The game includes [Three.js](THREE-LICENSE.txt), [QR Code Generator](QR-LICENSE.txt), [Space Grotesk](src/fonts/Space-Grotesk-OFL.txt) and [Barlow Condensed](src/fonts/Barlow-OFL.txt).
