@@ -56,7 +56,8 @@ const floor=new T.Mesh(new T.PlaneGeometry(60,60),new T.ShaderMaterial({
 }))
 floor.rotation.x=-Math.PI/2
 floor.position.y=-.004
-window.inspect=(i,x,y,z,f=29,look=.67)=>{
+window.inspect=(i,x,y,z,f=29,look=.67,region,front=true)=>{
+  if(region)cars[i].setPlate(region,front)
   s.clear();s.add(floor,cars[i]);camera.position.set(x,y,z);camera.lookAt(0,look,0);camera.fov=f;camera.updateProjectionMatrix();r.render(s,camera)
   return {...r.info.render,error:gl.getError()}
 }

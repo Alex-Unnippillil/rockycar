@@ -33,7 +33,7 @@ class Pen{
   lineTo(...args){finite(...args);ops.lines++}
   clearRect=finite;fillRect=finite
   rotate=finite;translate=finite;scale=finite
-  fill=finite;stroke=finite;setLineDash=finite
+  fill=finite;stroke=finite;strokeText=finite;roundRect=finite;setLineDash=finite
   fillText(str,...args){ops.text.push(str);finite(...args)}
   createLinearGradient(...args){finite(...args);return {addColorStop:finite}}
 }
@@ -63,7 +63,8 @@ function fakeGame(){
     landscape:{configure(view){this.ahead=view.ahead;this.back=view.back}},
     cubeTarget:{setSize(width,height){this.width=width;this.height=height}},
     async changeCar(id,tint){this.id=id;this.color=tint},
-    car:{setPaint(tint){this.tint=tint},setDesign(order){this.order=[...order]}}
+    reflector:{setPlate(code){this.code=code}},
+    car:{setPlate(code,front){this.plate=[code,front]},setPaint(tint){this.tint=tint},setDesign(order){this.order=[...order]}}
   }
 }
 function app(){
@@ -654,4 +655,23 @@ test('The puncture indicator locates all four corners, separates the warning fro
   h.update(s,426,60)
   assert.equal(button.hidden,true)
   assert.equal(button.hasAttribute('aria-label'),false)
+})
+
+test('Garage plate controls cycle both ways and restore the saved front override',async()=>{
+  const a=app(),m=a.menu
+  m.show('workshop',4)
+  key('ArrowLeft')
+  assert.deepEqual(a.game.car.plate,['SK',false])
+  key('ArrowRight')
+  key('ArrowRight')
+  assert.deepEqual(a.game.car.plate,['BC',true])
+  assert.equal(a.game.reflector.code,'BC')
+  key('ArrowDown')
+  key('Enter')
+  assert.deepEqual(a.game.car.plate,['BC',false])
+  const b=new Strada()
+  assert.equal(b.prefs.province,'BC')
+  assert.equal(b.prefs.frontPlate,false)
+  await m.act('factory')
+  assert.deepEqual(a.game.car.plate,['AB',false])
 })

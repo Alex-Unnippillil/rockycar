@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {frontMount} from './front-mount.js'
 import {plateTexture,registrationHeight} from './registration.js'
 import {attachAero} from './aero.js'
 import {attachFlex} from './flex.js'
@@ -428,6 +429,11 @@ export class Motor extends T.Group{
     this.updateAero=attachAero(this,sharedLayout)
     this.updateFlex=attachFlex(this)
   }
+  setPlate(code,front){
+    this.params.registrationMap.value=plateTexture(code)
+    if(front&&!this.data.lite)this.frontPlate??=frontMount(this)
+    if(this.frontPlate)this.frontPlate.visible=front
+  }
   setPaint(tint){this.params.paintRGB.value.copy(paint(tint));this.partnerTint=undefined}
   setDesign(order){
     const [livery,clearcoat,rims]=designFor(order)
@@ -471,6 +477,7 @@ export class Motor extends T.Group{
     }
     this.updateCalipers?.()
     this.updateFlex?.(ride)
+    if(this.frontPlate?.visible)this.frontPlate.userData.follow()
     this.updateCabin?.(steer,pitch,roll)
     this.shell.rotation.set(pitch,0,roll)
     this.shell.position.y=heave

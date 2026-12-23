@@ -450,3 +450,8 @@ kbd{font:450 1em/1 var(--body);display:inline-flex;align-items:center;justify-co
 #rockies-tools footer button{flex:1}
 #rockies-tools footer button:last-child{background:var(--ice);color:#10191c;font-weight:bold}
 #rockies-tools small{display:block;line-height:1.53;color:#a0b1b7;padding:7px 0}
+
+#overlay.workshop .row[data-action=province] .end{white-space:normal;text-align:center;line-height:1.15}
+#overlay.workshop .row[data-action=province] .end svg{flex-shrink:0}
+#overlay.workshop .row[data-action=frontPlate]{min-height:max(47px,3.4em)}
+#platePreview{width:5.4em;height:2.7em;border-radius:.24em;box-shadow:0 1px 5px #0008}

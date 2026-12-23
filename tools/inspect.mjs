@@ -23,7 +23,9 @@ try{
     for(const [name,...args] of [
       ['front',0,1.28,-6.25,26,.69],['rear',0,1.18,6.3,26,.69],
       ['side',6.6,1.22,0,26,.72],['quarter',4,1.78,5.32,27,.68],
-      ['top',0,7,.6,46,.5]]){
+      ['top',0,7,.6,46,.5],
+      ['nose',0,.40,-3.26,21,.34,'BC'],
+      ['plate',0,.45,3.28,21,[.389,.407,.344,.428,.457,.475][i],'NL']]){
       if(need.length&&!need.includes(i+name)&&!need.includes(name))continue
       const result=await page.evaluate(args=>window.inspect(...args),[i,...args])
       if(result.error||errors.length)throw Error('WebGL error '+result.error)

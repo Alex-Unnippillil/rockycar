@@ -1,3 +1,4 @@
+import {savedPlate} from './registration.js'
 import {starter,restoredCar} from './vehicles.js'
 import {installInspector} from './world/inspector.js'
 import {canada,world} from './world/world-registry.js'
@@ -30,6 +31,7 @@ const loader=document.getElementById('load')
 const saveKey=world.key+'-1'
 function settings(){
   const p={
+    ...savedPlate(),
     sky:0,weather:0,season:0,layout:0,difficulty:0,camera:0,car:starter,assist:0,gearbox:0,quality:0,dynamic:true,frameLimit:0,traffic:true,hands:true,imperial:!canada,vibration:false,cinematic:!matchMedia('(prefers-reduced-motion: reduce)').matches,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,
     steering:0,reach:1,controlSize:1,contrast:1,leftPedals:false,
     muted:false,track:0,rival:0,sfx:.8,music:.38,fps:false,best:0,paints:lineup.map(c=>c.tint),designs:lineup.map(()=>designFor())
@@ -48,6 +50,7 @@ function settings(){
     }
   }
   p.car=restoredCar(data)
+  Object.assign(p,savedPlate(data))
   p.paints=p.paints.map((col,i)=>normalizedPaint(colours,col,data.paints?.[i]))
   p.designs=lineup.map((_,i)=>designFor(data.designs?.[i]))
   return p
@@ -212,6 +215,9 @@ export class Strada {
     this.game.car.setPaint(this.prefs.paints[id])
     this.state.railPaint=paint(this.prefs.paints[id]).toArray()
     this.game.car.setDesign(this.prefs.designs[id])
+    const {province,frontPlate}=this.prefs
+    this.game.car.setPlate(province,frontPlate)
+    this.game.reflector.setPlate(province,false)
   }
   setPaint(){
     this.applyDesign()

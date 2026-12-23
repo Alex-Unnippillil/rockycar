@@ -10,6 +10,7 @@ import {interiorFirst,limitView,photoCount,photoLabels,photoView} from './photo-
 import {OrbitGesture} from './orbit.js'
 import {lookouts} from './lookouts.js'
 import {sections,LENGTH,STAGE,bridges,tunnels,altitude,clamp,timeStr,finishName} from './route.js'
+import {drawPlate,region,provinces} from './registration.js'
 import {lineup,colours} from './motor.js'
 import {designOptions,designFor,raceNumbers} from './livery.js'
 import {weatherNames} from './climate.js'
@@ -257,6 +258,8 @@ export class Menu {
         '<div class="swatches">'+colours.map(([label,hex],i)=>'<button data-action="paint-'+i+'" aria-label="'+label+'" title="'+label+'" class="swatch '+(i===paint?'on':'')+'" style="--color:'+hex+'"></button>').join('')+'</div>'+
         adjust('repaint','Colour',colours[paint][0])+
         designOptions.map((choices,i)=>adjust('order-'+i,['Livery','Finish','Wheels'][i],choices[order[i]])).join('')+
+        adjust('province','Plate',region(p.province).name)+
+        row('frontPlate','Front plate',null,'<canvas id="platePreview" aria-label="'+region(p.province).serial+'"></canvas>'+(p.frontPlate?'On':'Off'))+
         row('factory','Restore original','restart')+'</div>'
       footer=hints(['decrease','Prev','←'],['increase','Next','→'],['front','Rotate','C'],['back','Done','Esc'])
     }
@@ -336,6 +339,7 @@ export class Menu {
       this.root.innerHTML='<div class="panel">'+brand+'<h1>'+labelsMap[this.page]+'</h1>'+body+'</div><div class="breadcrumb">'+meta+'</div>'+footer
     }
     if(this.page==='lobby')this.app.duo.bind()
+    if(this.page==='workshop')drawPlate($('platePreview'),p.province)
     if(this.page==='route')drawRoute(s,p.imperial,mark)
     this.items=Array.from(this.root.querySelectorAll('.row'))
     // Keep headings visible on short screens when opening a page. Otherwise
@@ -482,9 +486,21 @@ export class Menu {
       try{await app.select(id);this.index=id;this.build()}finally{this.busy=false}
       return
     }
+    if(this.page==='workshop'&&(name==='province'||name==='frontPlate')){
+      if(event&&s.started)return
+      if(name==='province'){
+        const i=provinces.indexOf(region(p.province))
+        const next=provinces[(i+step+provinces.length)%provinces.length]
+        p.province=next.code
+        p.frontPlate=next.front
+      }else p.frontPlate=!p.frontPlate
+      app.setPaint();this.build();return
+    }
     if(name==='factory'||name==='repaint'||name.startsWith('order-')){
       const id=s.carId
       if(name==='factory'){
+        p.province=provinces[0].code
+        p.frontPlate=provinces[0].front
         p.designs[id]=designFor()
         p.paints[id]=lineup[id].tint
       }else if(name==='repaint'){
