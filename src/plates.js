@@ -4,14 +4,14 @@ import {canada,world} from './world/world-registry.js'
 import {asset} from './asset.js'
 export const plates=canada?world.landmarks.filter((_,i)=>[0,2,3,5,6,8,9,10,11].includes(i)).map(([,name],i)=>[i+1,'Canadian Rockies',name,.5]):[
   [2,'Starting grid','Lago di Sera',.47],
-  [8,'Verona Falco R','Passo delle Aquile',.73],
-  [5,'Verona Corsa 6S','Passo delle Aquile',.50],
-  [1,'Verona Falco R','Passo delle Aquile',.42],
-  [3,'Verona Corsa 6S','Passo delle Aquile',.56],
-  [6,'Verona Strale 82','Passo delle Aquile',.50],
-  [7,'Verona Falco R','Passo delle Aquile',.54],
-  [4,'Verona Corsa 6S','Passo delle Aquile',.57],
-  [9,'Verona Falco R','Passo delle Aquile',.51]
+  [8,'Veylan Surge R','Passo delle Aquile',.73],
+  [5,'Veylan Larch 6S','Passo delle Aquile',.50],
+  [1,'Veylan Surge R','Passo delle Aquile',.42],
+  [3,'Veylan Larch 6S','Passo delle Aquile',.56],
+  [6,'Veylan Boreal 82','Passo delle Aquile',.50],
+  [7,'Veylan Surge R','Passo delle Aquile',.54],
+  [4,'Veylan Larch 6S','Passo delle Aquile',.57],
+  [9,'Veylan Surge R','Passo delle Aquile',.51]
 ]
 const key=world.key+'-plates'
 export function showPlates(loader){

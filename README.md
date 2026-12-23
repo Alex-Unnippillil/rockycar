@@ -8,7 +8,7 @@
 
 # Canadian Rocky Racer
 
-Drive west from the Calgary foothills to Revelstoke on a **24 km mountain road**. Take the Corsa 6S, Falco R or Strale 82 through six stages. Race five rivals, chase your best time or choose one of twelve scenic starts and cruise at your own pace.
+Drive west from the Calgary foothills to Revelstoke on a **24 km mountain road**. Take the Larch 6S, Surge R or Boreal 82 through six stages. Race five rivals, chase your best time or choose one of twelve scenic starts and cruise at your own pace.
 
 [![The Canadian Rocky Racer driving view approaching the wildlife crossing in the Bow Valley](docs/screens/ui/drive.jpg)](https://alex-unnippillil.github.io/rockycar/)
 
@@ -16,7 +16,7 @@ Drive west from the Calgary foothills to Revelstoke on a **24 km mountain road**
 
 | Lake Louise | Yoho in winter | Kicking Horse Canyon |
 | :---: | :---: | :---: |
-| [![Glacial water from the overlook](docs/screens/lake.webp)](docs/screens/lake.webp) | [![Falco R in snowfall](docs/screens/snow.webp)](docs/screens/snow.webp) | [![Elevated crossing at sunset](docs/screens/canyon.webp)](docs/screens/canyon.webp) |
+| [![Glacial water from the overlook](docs/screens/lake.webp)](docs/screens/lake.webp) | [![Surge R in snowfall](docs/screens/snow.webp)](docs/screens/snow.webp) | [![Elevated crossing at sunset](docs/screens/canyon.webp)](docs/screens/canyon.webp) |
 
 ## Controls
 

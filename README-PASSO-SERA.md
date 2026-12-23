@@ -2,7 +2,7 @@
 
 **[Play Strada in your browser](https://strada-passo-sera.lexn8.chatgpt.site/)** · [Quick start](#development) · [Film notes](FILMS.md) · [MIT license](LICENSE)
 
-[![Verona Corsa 6S driving through the forest in Strada](media/Strada.png)](https://strada-passo-sera.lexn8.chatgpt.site/)
+[![Veylan Larch 6S driving through the forest in Strada](media/Strada.png)](https://strada-passo-sera.lexn8.chatgpt.site/)
 
 One continuous mountain road, 24 km (14.9 mi) from Lago di Sera to the lighthouse at Punta Stella. You can explore at your own pace, run a timed point-to-point drive with a ghost, or race five other cars. The solo game runs locally in the browser. The AI drivers use the same driving simulation. The online edition also has an invitation-only [private drive](#private-drive) for two people.
 
@@ -49,11 +49,11 @@ The service stores one room record with hashed credentials, connection times, th
 
 ### Garage
 
-| Verona | Engine | Character |
+| Veylan | Engine | Character |
 | --- | --- | --- |
-| Corsa 6S | Twin-turbo flat six | Broad torque and a traditional analogue cluster |
-| Falco R | Naturally aspirated V10 | Fast shifts, high revs and a digital race instrument |
-| Strale 82 | Turbocharged V6 | Light, rear-led handling and mechanical instruments |
+| Larch 6S | Twin-turbo flat six | Broad torque and a traditional analogue cluster |
+| Surge R | Naturally aspirated V10 | Fast shifts, high revs and a digital race instrument |
+| Boreal 82 | Turbocharged V6 | Light, rear-led handling and mechanical instruments |
 
 Paint, wheels and trim are saved per car. New profiles start in mph. Use **Settings → View → Speed & distance** for km/h. The game stores preferences, previous times and a free-drive bookmark in the current browser profile. The public site and the local file can have different saves.
 
@@ -130,7 +130,7 @@ The shipped Sites deployment uses the same content with an additional lossless g
 
 ### Editing the world
 
-- `art/Verona.blend` contains the three player cars. `art/Lampglass.blend` holds the lamp optics. `art/Cockpits.blend` contains the three interiors. The corresponding Python scripts construct meshes in metres. Blender 5.2 was used to generate them.
+- `art/Veylan.blend` contains the three player cars. `art/Lampglass.blend` holds the lamp optics. `art/Cockpits.blend` contains the three interiors. The corresponding Python scripts construct meshes in metres. Blender 5.2 was used to generate them.
 - `src/route.js` defines the road and terrain. A landscape worker streams 80 m packets. `src/renderer.js` coordinates light, road reflections, cabin mirrors and camera views. `src/fidelity.js` defines the six presets.
 - `src/drive.js` advances the simulation. `src/damage-core.js` computes panel deformation. `src/contact-trails.js` follows tyre contact positions. `src/engine.js` connects the real-time synthesizers to the AudioWorklet.
 - `src/instrument-type.js` holds the original vector legends. `src/cockpit-dials.js` draws the working instruments. `public/plates/` contains the owner’s nine Photo mode pictures.
@@ -146,7 +146,7 @@ blender -b --factory-startup --threads 1 --python-exit-code 1 --python art/cockp
 
 ## Films
 
-The 40-second trailer uses all three cars, race cameras, a staged guardrail impact driven by the collision solver, the mountain pass and the final coastal road. The revised 30-second Falco cut has its own soundtrack. See [Film workflow](FILMS.md) for reproduction and credits. Include the relevant music credit and links when posting either film.
+The 40-second trailer uses all three cars, race cameras, a staged guardrail impact driven by the collision solver, the mountain pass and the final coastal road. The revised 30-second Surge cut has its own soundtrack. See [Film workflow](FILMS.md) for reproduction and credits. Include the relevant music credit and links when posting either film.
 
 ## License
 

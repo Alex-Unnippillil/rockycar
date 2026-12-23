@@ -164,7 +164,7 @@ test('All nine shells retain independent window cracks, folding mirrors and comp
     assert.equal(trim.detached,0)
     const [piece]=trim.strike(back)
     assert.equal(piece.part.slot,2)
-    assert.ok(piece.part.half.x>.25&&piece.part.center.z>2.08)
+    assert.ok(piece.part.half.x>.152&&piece.part.half.x<.17&&piece.part.center.z>2.08)
     for(let i=0;i<source.ids.length;i+=2){
       if(source.ids[i]===12&&source.rest[1.5*i+2]>1.8)assert.ok(i/2>=piece.part.start&&i/2<piece.part.end)
     }

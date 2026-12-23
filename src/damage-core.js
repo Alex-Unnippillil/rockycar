@@ -146,9 +146,8 @@ export function contactFrame(hit){
     load,energy,slip,drag,closing,plastic}
 }
 
-// The registration sits on two rigid supports. Its embossed characters are
-// much more finely tessellated than the enamel that carries them. Fit a
-// plane to the displaced country bands so the lettering stays on the plate.
+// Fit the thin alloy carrier to its displaced printed face. Keep fasteners
+// and frame aligned even when the surrounding bumper crumples.
 function plateFit({rest,ids}){
   const support=[],parts=[]
   let x=0,y=0,z=0
@@ -169,8 +168,8 @@ function plateFit({rest,ids}){
   if(det<1e-8)return null
   for(let i=0;i<rest.length;i+=3){
     const dx=abs(rest[i]-x),dy=abs(rest[i+1]-y),dz=rest[i+2]-z
-    if(dx>.402||dy>.138||dz<-.141||dz>.065)continue
-    const blend=(1-smooth(.282,.402,dx))*(1-smooth(.077,.138,dy))*
+    if(dx>.258||dy>.138||dz<-.141||dz>.065)continue
+    const blend=(1-smooth(.166,.258,dx))*(1-smooth(.088,.138,dy))*
       smooth(-.141,-.052,dz)*(1-smooth(.019,.065,dz))
     parts.push({i,blend})
   }

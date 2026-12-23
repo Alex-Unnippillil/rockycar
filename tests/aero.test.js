@@ -15,8 +15,8 @@ async function load(){
     return cars
   }finally{globalThis.fetch=original}
 }
-const cars=await load(),corsa=cars[0][0]
-const vehicle=(data=corsa)=>new Motor(data,{},'',0)
+const cars=await load(),larch=cars[0][0]
+const vehicle=(data=larch)=>new Motor(data,{},'',0)
 const uniforms=car=>car.shell.material.uniforms
 const pose=car=>Array.from(uniforms(car).wingPose.value)
 const pins=car=>Array.from(uniforms(car).wingPins.value)
@@ -25,7 +25,7 @@ const parked=[1,0,0,0],still=[0,0,0,0]
 const high={time:1,vel:51,brake:0}
 
 test('All garage choices reuse both linked programs and retain independent wing controls',()=>{
-  const player=cars.map(([body])=>new Motor(body,{},'',0,corsa))
+  const player=cars.map(([body])=>new Motor(body,{},'',0,larch))
   const original=player[0].material
   const panels=player.map(car=>new PanelDamage(car,null,new Vector4()))
   player[0].updateAero(high)
@@ -45,12 +45,12 @@ test('All garage choices reuse both linked programs and retain independent wing 
   for(const car of player)car.material.dispose()
 })
 
-test('Only the Corsa player shell receives active aero, without any extra meshes or attributes',()=>{
+test('Only the Larch player shell receives active aero, without any extra meshes or attributes',()=>{
   for(const data of cars.flat()){
     const car=vehicle(data),source=car.material.vertexShader
     assert.equal(car.shell.geometry,data.body)
     assert.deepEqual(Object.keys(data.body.attributes).sort(),['finish','normal','position'])
-    if(data===corsa){
+    if(data===larch){
       assert.equal(typeof car.updateAero,'function')
       assert.equal(car.children.length,6) // shell, four wheels and calipers
       assert.match(source,/vLocal\s*=\s*position;/)
@@ -108,7 +108,7 @@ test('Forward speed extends the stays, heavy braking tips the blade, and simulat
 })
 
 // Independent CPU counterpart of liftWing() with the measured STR1 ranges.
-const first=67055,end=first+7461
+const first=64220,end=first+7461
 function rig(car){
   const {position,normal}=car.shell.geometry.attributes
   const [c,s,dy,dz]=pose(car),[ay,az,by,bz]=pins(car)
@@ -195,7 +195,7 @@ test('Front damage preserves lift, a crushed mount jams it, repair restores trav
   const car=vehicle()
   car.updateAero(high)
   const extended=pose(car)
-  const original=corsa.body.attributes.position.array.slice()
+  const original=larch.body.attributes.position.array.slice()
   const damage=new PanelDamage(car,null,new Vector4())
   assert.equal(uniforms(car).wingPose,car.params.wingPose)
   assert.equal(uniforms(car).wingPins,car.params.wingPins)
@@ -214,7 +214,7 @@ test('Front damage preserves lift, a crushed mount jams it, repair restores trav
   car.updateAero(high)
   assert.deepEqual(pose(car),extended)
   damage.dispose()
-  assert.equal(car.shell.geometry,corsa.body)
-  assert.deepEqual(corsa.body.attributes.position.array,original)
+  assert.equal(car.shell.geometry,larch.body)
+  assert.deepEqual(larch.body.attributes.position.array,original)
   car.material.dispose()
 })

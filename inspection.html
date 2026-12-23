@@ -1,6 +1,7 @@
 <!DOCTYPE html><html><head><style>body{margin:0}</style></head>
 <body><script type=module>
 import * as T from 'three'
+import {localVehicles} from './src/vehicles.js'
 import {vehicleData,Motor,lineup} from './src/motor.js'
 const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
 document.body.append(r.domElement);r.setSize(innerWidth,innerHeight)
@@ -25,22 +26,39 @@ s.remove(env)
 s.background=new T.Color(.17,.18,.19)
 const beads=await new T.TextureLoader().loadAsync('./surface/beads.png');beads.wrapS=beads.wrapT=T.RepeatWrapping
 const fields=await new T.TextureLoader().loadAsync('./surface/fields.png');fields.wrapS=fields.wrapT=T.RepeatWrapping
-const cm={fields:{value:fields},beads:{value:beads},probe:{value:cube.texture},dust:{value:1},damp:{value:1},rain:{value:0},tunnelHue:{value:new T.Vector3(1,.875,.782)},odometer:{value:0}}
+const cm={fields:{value:fields},beads:{value:beads},probe:{value:cube.texture},dust:{value:1},damp:{value:0},rain:{value:0},tunnelHue:{value:new T.Vector3(1,.875,.782)},odometer:{value:0}}
 const lib=`
 const vec3 sun=vec3(-.74,.61,.279);
 const vec3 playerPos=vec3(0.),playerDir=vec3(0.,0.,-1.);
 const float forest=0.,under=0.;
+const float passId=0.;
 float sat(float v){return clamp(v,0.,1.);}
+float sq(float v){return v*v;}
+const vec3 bounce=vec3(.38,.393,.42);
 uniform sampler2D fields;
 const vec3 keyLight=vec3(.68,.637,.59);
 vec3 ambientLight(vec3 n,vec3 p){return vec3(.51,.523,.578)+n.y*.18;}
 float surfaceLight(vec3 p,vec3 n){return 1.;}
 vec3 aerial(vec3 c,vec3 p){return c;}
 `
-const cars=await Promise.all(lineup.map(async(a,i)=>new Motor(await vehicleData(i),cm,lib,a.tint)))
+const cars=await Promise.all([...lineup,...localVehicles].map(async(a,i)=>new Motor(await vehicleData(i,i>=3),cm,lib,a.tint??[4,3,6][i-3])))
 for(const car of cars)car.material.fragmentShader=car.material.fragmentShader.replace('aerial(color,P),tag','aerial(color,P),1.')
+const floor=new T.Mesh(new T.PlaneGeometry(60,60),new T.ShaderMaterial({
+  vertexShader:`varying vec2 ground;
+  void main(){ground=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader:`varying vec2 ground;
+  void main(){
+    vec2 d=abs(ground);
+    float contact=exp(-dot(pow(d*vec2(.895,.45),vec2(4.)),vec2(1.)));
+    float wheel=exp(-dot(pow(abs(d-vec2(.81,1.36))*vec2(5.,3.),vec2(2.)),vec2(1.)));
+    gl_FragColor=vec4(vec3(.44,.46,.47)*(1.-.91*contact)*(1.-.98*wheel),1.);
+  }`
+}))
+floor.rotation.x=-Math.PI/2
+floor.position.y=-.004
 window.inspect=(i,x,y,z,f=29,look=.67)=>{
-  s.clear();s.add(cars[i]);camera.position.set(x,y,z);camera.lookAt(0,look,0);camera.fov=f;camera.updateProjectionMatrix();r.render(s,camera)
+  s.clear();s.add(floor,cars[i]);camera.position.set(x,y,z);camera.lookAt(0,look,0);camera.fov=f;camera.updateProjectionMatrix();r.render(s,camera)
+  return {...r.info.render,error:gl.getError()}
 }
 window.inspect(0,0,2.1,5.47,24,1)
 window.ready=true

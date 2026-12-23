@@ -33,7 +33,7 @@ const lines=[
   '<meta property="og:image" content="'+url.origin+'/rocky-racer.webp">',
   '<meta property="og:image:width" content="960">',
   '<meta property="og:image:height" content="540">',
-  '<meta property="og:image:alt" content="Corsa 6S on the Trans-Canada Highway in the Calgary foothills">',
+  '<meta property="og:image:alt" content="Larch 6S on the Trans-Canada Highway in the Calgary foothills">',
   '<meta name="twitter:card" content="summary_large_image">',
   '<!-- Canadian Rocky Racer\n'+license+'\n-->'
 ]

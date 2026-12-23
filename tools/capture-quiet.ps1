@@ -4,7 +4,7 @@ param(
   [string]$Reel='treMotori',
   [ValidateRange(1,24)][int]$Samples=24,
   [string[]]$Shots=@('fari','verde','radica','porto','via','fuga','curva','orologio','cascata','fondo','acqua','sbandata',
-                     'falco','dieci','uscita','innesto','neve','sfreccia','rossa','punta','stella')
+                     'surge','dieci','uscita','innesto','neve','sfreccia','rossa','punta','stella')
 )
 $ErrorActionPreference='Stop'
 if ($Reel -notmatch '^[a-zA-Z0-9_-]+$') { throw 'Invalid reel name' }

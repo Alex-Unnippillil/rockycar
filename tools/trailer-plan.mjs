@@ -38,7 +38,7 @@ export const shots=[
   cut('fondo',169.171,0,12158,39.56,.503,.64,{lane:1.26,sky:1,weather:1}),
   cut('acqua',170.441,0,14038,56.5,.721,.93,{lane:1.53,sky:0,weather:0}),
   cut('sbandata',171.476,0,14080,58,1,.16,{lane:1.55,sky:0,weather:0,crash:true,shutter:.48}),
-  cut('falco',176.096,1,15794,19,.49,.944,{lane:1.22,shutter:.55}),
+  cut('surge',176.096,1,15794,19,.49,.944,{lane:1.22,shutter:.55}),
   cut('dieci',177.476,1,16230,24,.515,.981,{shutter:.585}),
   cut('uscita',179.096,1,16671,36.4,.983,.67,{lane:1.61}),
   cut('innesto',180.941,1,16849,42.816,.886,.988,{interior:true,weather:3}),
@@ -86,7 +86,7 @@ function camera(cue,s,t,frame){
     case 'acqua':return lens(s,vec(e,[-1.537,.467,4.34],[.498,1.514,6.374]),
       vec(t,[.085,.678,1.651],[-.091,.783,-.712]),28.02+11.088*e,4.09,.025*u)
     case 'sbandata':return impactCamera(cue,s,frame)
-    case 'falco':return lens(s,vec(e,[-1.792,.842,-2.985],[-2.794,.505,-5.793]),
+    case 'surge':return lens(s,vec(e,[-1.792,.842,-2.985],[-2.794,.505,-5.793]),
       vec(e,[-.693,.703,-1.977],[-.021,.649,-.76]),22.975+5.23*e,3.8,.022*u)
     case 'dieci':return lens(s,vec(t,[.723,2.366,1.632],[-.544,2.235,2.26]),[.015,.989,1.458],35.74,4.357,-.12+e*.154)
     case 'uscita':return lens(s,vec(e,[-2.287,.539,5.341],[-.222,1.729,6.494]),

@@ -1,3 +1,4 @@
+import {carFile} from '../src/vehicles.js'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
@@ -15,10 +16,10 @@ async function workshop(){
   finally{globalThis.fetch=original}
 }
 const models=await workshop(),local=models.slice(3)
-const packet=i=>readFile(new URL('../public/models/'+i+'-lite.car',import.meta.url))
+const packet=i=>readFile(new URL('../public/models/'+carFile(i,true),import.meta.url))
 const near=(x,y,tol)=>assert.ok(Math.abs(x-y)<tol,x+' differs from '+y)
 
-test('Each Viaggio pack keeps the matching chassis header, unique mesh, name and traffic budget',async()=>{
+test('Each VeylanRoad pack keeps the matching chassis header, unique mesh, name and traffic budget',async()=>{
   assert.equal(local.length,3)
   for(const [id,m] of local.entries()){
     const src=models[id],bytes=await packet(id+3),donor=await packet(id)
@@ -120,7 +121,7 @@ test('Headlamps, running lamps, brakes, reversing lamps and plate anchors occupy
     const lights=[new Set(),new Set()]
     for(let i=0;i<p.count;i++){
       const tag=f.getX(i),x=p.getX(i),y=p.getY(i),z=p.getZ(i)
-      if(tag===12){
+      if(tag===12&&z>0){
         assert.ok(y<.58&&z>1.8&&Math.abs(x)<.31)
         lights[Number(x>0)].add('plate')
       }
@@ -132,40 +133,6 @@ test('Headlamps, running lamps, brakes, reversing lamps and plate anchors occupy
       if(tag===9)side.add('tail')
     }
     for(const side of lights)assert.deepEqual(side,new Set(['plate','headlamp','reverse','brake','tail']))
-  }
-})
-
-test('Front and rear registration glyphs face their respective observers',()=>{
-  // The number has the same reading order on opposite ends of the vehicle.
-  // Compare the normalized outlines both ways, allowing different welds
-  // and a slight difference in stroke weight between the two plate sizes.
-  function strokes(model,side){
-    const {position:p,finish:f}=model.body.attributes
-    let a=Infinity,b=-Infinity,z=Infinity
-    for(let i=0;i<p.count;i++){
-      if(f.getX(i)!==11||side*p.getZ(i)<1.9||Math.abs(p.getX(i))>.27)continue
-      a=Math.min(a,p.getY(i))
-      b=Math.max(b,p.getY(i))
-      z=Math.min(z,side*p.getZ(i))
-    }
-    const width=side<0?.392:.524
-    const letters=[]
-    for(let i=0;i<p.count;i++){
-      if(f.getX(i)!==3||p.getY(i)<a||p.getY(i)>b||Math.abs(p.getX(i))>width*.404)continue
-      if(Math.abs(side*p.getZ(i)-z-.003)>.0001)continue
-      letters.push([side*p.getX(i)/width,(p.getY(i)-a)/(b-a)])
-    }
-    assert.ok(letters.length>38)
-    return letters
-  }
-  for(const m of local){
-    const front=strokes(m,-1),back=strokes(m,1)
-    for(const [a,b] of [[front,back],[back,front]]){
-      for(const [x,y] of a){
-        assert.ok(b.some(([u,v])=>Math.abs(x-u)<.005&&Math.abs(y-v)<.016),
-                  m.label+' registration stroke mismatch at '+[x,y])
-      }
-    }
   }
 })
 
@@ -192,5 +159,22 @@ test('Independent frontal and rear impacts deform each new shell without changin
       assert.notDeepEqual(solver.normal,normal.array)
       assert.deepEqual(position.array,pristine)
     }
+  }
+})
+
+test('Each printed face is centered, full size and facing out from the bumper',()=>{
+  for(const m of models)for(const side of m.variant<3?[1]:[-1,1]){
+    const {position:p,normal:n,finish:f}=m.body.attributes
+    const x=[],y=[]
+    for(let i=0;i<p.count;i++){
+      if(f.getX(i)!==12||side*p.getZ(i)<1.8)continue
+      assert.ok(n.getZ(i)*side>.95,m.label+' registration normal')
+      x.push(p.getX(i))
+      y.push(p.getY(i))
+    }
+    assert.ok(x.length>=4)
+    near(Math.min(...x),-.1524,.00015)
+    near(Math.max(...x),.1524,.00015)
+    near(Math.max(...y)-Math.min(...y),.1524,.00015)
   }
 })

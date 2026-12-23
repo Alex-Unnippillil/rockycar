@@ -19,7 +19,7 @@ A 40-second excerpt was edited, filtered, faded and mixed with driving and impac
 
 [Artist’s licence information](https://www.nihilore.com/license) · [Track on the artist’s site](https://www.nihilore.com/synthwave)
 
-### Verona Falco R · 30 seconds
+### Veylan Surge R · 30 seconds
 
 ```text
 'Race The Sun' by Scott Buckley - released under CC-BY 4.0. www.scottbuckley.com.au

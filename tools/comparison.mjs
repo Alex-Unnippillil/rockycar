@@ -23,13 +23,13 @@ const field=[
  ['lake',14232,'Lake Louise','High above Lake Louise','The raised photo camera looks over the car toward the glacial lake.'],
  ['divide',15926,'Divide','Across the Divide','Westbound traffic passes the British Columbia marker.'],
  ['night',16248,'Night','Yoho after dark','Headlamps pick out the tunnel approach and the double yellow lines.'],
- ['snow',17168,'Snow','Winter in the high pass','Heavy snowfall with the Falco R under the moving gondola.'],
- ['cockpit',17404,'Cockpit','From the driver’s seat','The Strale 82 on a clear afternoon, with its rotating instruments and working mirrors.'],
+ ['snow',17168,'Snow','Winter in the high pass','Heavy snowfall with the Surge R under the moving gondola.'],
+ ['cockpit',17404,'Cockpit','From the driver’s seat','The Boreal 82 on a clear afternoon, with its rotating instruments and working mirrors.'],
  ['canyon',17904,'Canyon','Kicking Horse Canyon','Low sunlight reaches the elevated bridge as the valley narrows.'],
  ['shed',20259,'Snow shed','Avalanche gallery','The first covered section is just ahead in the trees.'],
  ['fog',20762,'Fog','Mountain fog','Low cloud reduces visibility over the cable-stayed crossing.'],
  ['rain',4102,'Rain','Rain along the creek','Heavy rain in the hood camera as the road passes the cascade.'],
- ['finish',23835,'Revelstoke','The last sign west','The Strale 82 reaches the final section in sunset light.']
+ ['finish',23835,'Revelstoke','The last sign west','The Boreal 82 reaches the final section in sunset light.']
 ].map(([id,d,tag,title,note])=>[d,title,note,id+'.webp',null,tag])
 const template=await readFile('docs/viewer.template.html','utf8')
 const logo=(await readFile('index.html','utf8')).match(/<div class="brand">(<svg.*?<\/svg>)/)[1]

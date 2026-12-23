@@ -210,7 +210,7 @@ def lower_fascia():
              lambda j,i:section[j][3],True)
         plate(-.364,.468,.542,.558,.154,.043,.027,.009,tone,4)
         # Recessed drive-light selector left of the column and the
-        # key or start switch on the inner end. Falco has a single starter
+        # key or start switch on the inner end. Surge has a single starter
         # at the tunnel, so its knee shield gets a louvred duct here.
         for s in (-1,1):
             x=-.367+s*.202
@@ -527,7 +527,7 @@ def selector_glyph(char,x,y,z,height=.009,r=.00054,m=PORCELAIN):
     for poly in glyph[char]:
         tube([(x+u*height,y,z+v*height) for u,v in poly],r,m,4)
 
-def strale_selector():
+def boreal_selector():
     # Open metal gate. The straight shaft clears the teeth at all six
     # detents and passes through the transverse neutral corridor.
     plate(0,-.001,0,.155,.145,.009,.012,.0026,BLACK_ICE,3)
@@ -692,7 +692,7 @@ def transmission_tunnel():
     with part('Tunnel | gated five-speed' if vintage else
               'Tunnel | twin-fork speed selector' if track else 'Tunnel | short-travel selector'):
         with transform(local((0,.236,.447),(-pi/2,0,0))):
-            if vintage:strale_selector()
+            if vintage:boreal_selector()
             else:auto_selector()
     with part('Tunnel | brake, auxiliary and drive controls'):
         with transform(local((0,.236,.447),(-pi/2,0,0))):

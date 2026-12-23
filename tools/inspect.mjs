@@ -1,15 +1,38 @@
+// Run from the project root. SWIFT=1 uses Chromium software WebGL in CI.
 import {chromium} from 'playwright'
-const browser=await chromium.launch({channel:'chrome',headless:true,args:['--enable-gpu','--ignore-gpu-blocklist','--use-angle=d3d11']})
+import {createServer} from 'vite'
+import {mkdir} from 'node:fs/promises'
+import vehicles from '../src/vehicles.json' with {type:'json'}
+
+const dir=process.env.OUTPUT??'temp/inspection'
+await mkdir(dir,{recursive:true})
+const vite=await createServer({server:{host:'127.0.0.1',port:5183}})
+await vite.listen()
+const errors=[]
+let browser
 try{
-  const p=await browser.newPage({viewport:{width:1250,height:690}})
-  p.on('console',m=>console.log(m.text()))
-  p.on('pageerror',m=>console.error(m))
-  await p.goto('http://127.0.0.1:5183/inspection.html')
-  await p.waitForFunction(()=>window.ready,{},{timeout:20000})
+  const args=process.env.SWIFT?['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']:[]
+  browser=await chromium.launch({executablePath:process.env.CHROME,args})
+  const page=await browser.newPage({viewport:{width:960,height:540}})
+  page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
+  page.on('pageerror',e=>errors.push(String(e)))
+  await page.goto(vite.resolvedUrls.local[0]+'inspection.html')
+  await page.waitForFunction(()=>window.ready,null,{timeout:15000})
   const need=process.argv.slice(2)
-  for(const i of [0,1,2])for(const [k,...args] of [['rear',0,2.25,5.58,28,1.021],['side',4.86,1.76,4.39,29,.68],['front',-4.35,1.79,-4.78,29,.68],['top',0,7,.6,43,.5]]){
-    if(need.length&&!need.includes(i+k))continue
-    await p.evaluate(args=>window.inspect(...args),[i,...args])
-    await p.screenshot({path:'temp/'+i+k+'.png'})
+  for(const [i,{id}] of vehicles.entries()){
+    for(const [name,...args] of [
+      ['front',0,1.28,-6.25,26,.69],['rear',0,1.18,6.3,26,.69],
+      ['side',6.6,1.22,0,26,.72],['quarter',4,1.78,5.32,27,.68],
+      ['top',0,7,.6,46,.5]]){
+      if(need.length&&!need.includes(i+name)&&!need.includes(name))continue
+      const result=await page.evaluate(args=>window.inspect(...args),[i,...args])
+      if(result.error||errors.length)throw Error('WebGL error '+result.error)
+      console.log(id,name,result.calls,result.triangles)
+      await page.screenshot({path:dir+'/'+id+'-'+name+'.png'})
+    }
   }
-}finally{await browser.close()}
+}finally{
+  await browser?.close()
+  await vite.close()
+  if(errors.length)throw Error([...new Set(errors)].slice(0,3).join('\n'))
+}

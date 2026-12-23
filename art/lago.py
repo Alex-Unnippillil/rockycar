@@ -277,7 +277,7 @@ def build(i):
             v=r*(1+.131*cos(3*a)+.091*sin(4*a+.29))
             elev=base*(1.-smooth(.369,1.08,r))
             isl.cypress((x+cos(a)*v*radX,y+sin(a)*v*radY,elev-2),u(7.,15.),u(1.71,4.35))
-    groups=[q.output(mountain,'Sponda %03d'%i,y0),g.output(villages,'Borgo %03d'%i,y0),
+    groups=[q.output(mountain,'Sponda %03d'%i,y0),g.output(villages,'Niska %03d'%i,y0),
             b.output(fleet,'Vele %03d'%i,y0),isl.output(islands,'Torre %03d'%i,y0)]
     groups=[g for g in groups if g]
     return struct.pack('<iI',y0,len(groups))+b''.join(groups)

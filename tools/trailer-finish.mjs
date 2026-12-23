@@ -48,7 +48,7 @@ if(!process.argv.includes('--verify-only'))ff(['-f','concat','-safe','1','-i',li
   '-video_track_timescale','60000','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv',
   '-c:a','aac','-b:a',share?'256k':'320k','-ac','2','-ar','48000','-threads:a','1',
   '-metadata','title='+title,'-metadata','artist=Strada','-metadata','comment='+credits,
-  '-metadata','description=Strale 82, Corsa 6S and Falco R. Captured in the Strada browser game.',
+  '-metadata','description=Boreal 82, Larch 6S and Surge R. Captured in the Strada browser game.',
   '-metadata:s:v:0','handler_name=Strada • Camera','-metadata:s:a:0','handler_name=Nihilore • A Dangerous Gravity + Strada',
   '-bsf:v',vui,'-movflags','+faststart+write_colr',master])
 const meta=probe(master,['-count_packets'])

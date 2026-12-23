@@ -258,7 +258,7 @@ try{
           }
         }finally{app.saving=true}
         await freezeShot(n)
-        const hands=g.cockpit.root.getObjectByName('Verona | racing gloves')
+        const hands=g.cockpit.root.getObjectByName('Veylan | racing gloves')
         return [m.page?m.orbit?.seat??0:-1,g.cockpit.root.visible,g.car.visible,g.camera.near,hands.visible,m.orbit?.aperture,m.orbit?.focus]
       },{keys,n})
       assert.equal(camera[0],seat)
@@ -295,7 +295,7 @@ try{
     await update('lookBack',-1,['KeyP','lookBack'],4)
     await update('return',-1,['return'],6)
   }else if(scenario==='console'){
-    for(const [car,id] of ['corsa','falco','strale'].entries()){
+    for(const [car,id] of ['larch','surge','boreal'].entries()){
       if(process.env.MODEL!=null&&Number(process.env.MODEL)!==car)continue
       await setup({car,camera:4,d:23.61,motion:83,weather:+process.env.WEATHER||3,sky:1,off:true})
       for(const [name,x,y,z,pitch,azimuth,fov] of [
@@ -314,7 +314,7 @@ try{
       }
     }
   }else if(scenario==='interior'){
-    for(const [car,id] of ['corsa','falco','strale'].entries()){
+    for(const [car,id] of ['larch','surge','boreal'].entries()){
       if(process.env.MODEL!=null&&Number(process.env.MODEL)!==car)continue
       await setup({car,camera:4,d:23.61,motion:83,weather:+process.env.WEATHER||3,sky:1,off:true})
       for(const next of ['driver','passenger','wheel','selector','outside','left','right']){
@@ -340,7 +340,7 @@ try{
       await page.evaluate(()=>{game.look.update({look:0},.02,false,true)})
     }
   }else if(scenario==='trim'){
-    for(const [car,id] of ['corsa','falco','strale'].entries()){
+    for(const [car,id] of ['larch','surge','boreal'].entries()){
       await visit(id,{car,camera:4,d:23.61,motion:83,weather:3,sky:1,off:true})
       await page.evaluate(async car=>{
         const position=game.positionCamera
@@ -365,9 +365,9 @@ try{
   }else if(scenario==='review'){
     await visit('shore5230',{d:5230,car:1,camera:1,weather:1,off:true})
     await visit('shore5238',{d:5238,car:1,camera:1,weather:1,off:true})
-    await visit('corsa',{camera:4,d:170,motion:102})
-    await visit('falco',{camera:4,car:1,d:4046,motion:122})
-    await visit('strale',{camera:4,car:2,d:23928,sky:2,motion:98})
+    await visit('larch',{camera:4,d:170,motion:102})
+    await visit('surge',{camera:4,car:1,d:4046,motion:122})
+    await visit('boreal',{camera:4,car:2,d:23928,sky:2,motion:98})
     await visit('road',{d:0})
     await visit('brook',{d:5240,weather:1})
     await visit('reeds',{d:4090,car:1,camera:0,weather:1})
@@ -379,7 +379,7 @@ try{
       await page.evaluate(async({az,pitch,height,fov})=>freezeShot(5,{azimuth:az,radius:5.7,pitch,height,fov}),{az,pitch,height,fov})
       await shot(id)
     }
-    for(const [name,car,d,angle] of [['corsa',0,170,.134],['falco',1,4046,-.097],['strale',2,23926,-.182]]){
+    for(const [name,car,d,angle] of [['larch',0,170,.134],['surge',1,4046,-.097],['boreal',2,23926,-.182]]){
       await setup({d,car,camera:4,motion:72})
       await page.evaluate(async angle=>{
         state.steer=angle
@@ -491,8 +491,8 @@ try{
     }
   }else if(scenario==='seats'){
     await visit('touring',{camera:4,d:170,motion:102})
-    await visit('falco',{camera:4,car:1,d:4046,motion:122})
-    await visit('strale',{camera:4,car:2,d:23928,sky:2,motion:98})
+    await visit('surge',{camera:4,car:1,d:4046,motion:122})
+    await visit('boreal',{camera:4,car:2,d:23928,sky:2,motion:98})
     await visit('pause',{d:22302,menu:'pause',sky:2})
     await visit('grid',{d:0,menu:'race'})
     await visit('race',{mode:'race'})
@@ -673,7 +673,7 @@ try{
     }
   }else if(scenario==='bodyDepth'){
     result.parity={}
-    for(const [name,d,car,camera] of [['corsa',13,0,0],['mark',23,1,1],['forest',5235,1,1],['strale',21550,2,0],['end',23939,0,1]]){
+    for(const [name,d,car,camera] of [['larch',13,0,0],['mark',23,1,1],['forest',5235,1,1],['boreal',21550,2,0],['end',23939,0,1]]){
       await setup({d,car,camera,off:true,sky:1,weather:1,motion:102})
       const metrics=await page.evaluate(async()=>{
         const g=game,s=state
@@ -709,7 +709,7 @@ try{
       console.log(name,JSON.stringify(metrics))
     }
   }else if(scenario==='reconstruct'){
-    for(const [name,d,car,camera] of [['corsa',13,0,0],['falco',5235,1,1],['dash',246,1,4],['strale',21550,2,0]]){
+    for(const [name,d,car,camera] of [['larch',13,0,0],['surge',5235,1,1],['dash',246,1,4],['boreal',21550,2,0]]){
       await setup({d,car,camera,off:true,sky:1,weather:1,motion:102})
       for(const path of ['old','new','native']){
         const metrics=await page.evaluate(async({path,d})=>{

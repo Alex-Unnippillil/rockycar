@@ -63,7 +63,7 @@ if(retag){
   '-video_track_timescale','60000','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv',
   '-c:a','aac','-b:a','320k','-ac','2','-ar','48000','-threads:a','1',
   '-metadata','title='+title,'-metadata','artist=Strada','-metadata','comment='+credits,
-  '-metadata','description=Verona Falco R, captured in the Strada browser game.',
+  '-metadata','description=Veylan Surge R, captured in the Strada browser game.',
   '-metadata:s:v:0','handler_name=Strada • Camera','-metadata:s:a:0','handler_name=Scott Buckley • Race The Sun + Strada',
   '-bsf:v',vui,'-movflags','+faststart+write_colr',master])
 const meta=probe(master,['-count_packets'])
@@ -77,7 +77,7 @@ if(!test){
   assert.equal(check.status,0,'Delivery validation failed')
   const delivery=resolve('media')
   mkdirSync(delivery,{recursive:true})
-  const out=join(delivery,revised?'Strada-Falco-R-30s.mp4':movie)
+  const out=join(delivery,revised?'Strada-Surge-R-30s.mp4':movie)
   const text=[title,'','Music credit for the video description','',credits,'',
     'For a YouTube upload, include the music credit and links above in the description.',''].join('\r\n')
   writeFileSync(join(delivery,'Music-credit.txt'),text)

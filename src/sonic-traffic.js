@@ -1,6 +1,6 @@
 // Audible traffic shares the three exhaust designs with the player. A
 // shorter, band-limited mono response is enough at road distances. The
-// Viaggio estate, SUV and van use longer silencers and lower redlines.
+// VeylanRoad estate, SUV and van use longer silencers and lower redlines.
 export function trafficBank(rate,cars){
   const models=[]
   const length=Math.ceil(.0126*rate)

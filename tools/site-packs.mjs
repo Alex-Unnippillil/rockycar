@@ -1,3 +1,4 @@
+import {carFile,starter,lineup} from '../src/vehicles.js'
 import {world} from '../src/world/world-registry.js'
 import {createHash} from 'node:crypto'
 import {gzipSync} from 'node:zlib'
@@ -9,14 +10,13 @@ import assert from 'node:assert/strict'
 // cars independent, so visiting the garage is still optional. Already
 // compressed files (e.g. dashboard and terrain) keep their original URLs.
 const sets=[
-  ['start',['0.car','pass.bin','pace.bin']],
-  ['traffic',Array.from({length:6},(_,i)=>i+'-lite.car')],
+  ['start',[carFile(starter),'pass.bin','pace.bin']],
+  ['traffic',Array.from({length:6},(_,i)=>carFile(i,true))],
   ['scenery',['ali','argine','cascata','crinale'+world.suffix,'cronometro','falesia','funivia','ivy','lampglass','osservatorio',
     'pietra','porto','rami','sottobosco','stella'].map(n=>n+'.bin')],
   ['settlements',['villages.bin']],
   ['shores',['riva'+world.suffix+'.bin']],
-  ['falco',['1.car']],
-  ['strale',['2.car']]
+  ...lineup.flatMap((v,i)=>i===starter?[]:[[v.id,[carFile(i)]]])
 ]
 export async function buildPacks(root){
   const files={},groups=[],content=new Map(),hints=[]
@@ -39,7 +39,7 @@ export async function buildPacks(root){
     groups.push(['./'+file,data.length,paths.length])
     total+=data.length
     transfers+=z.length
-    if(id!=='falco'&&id!=='strale')hints.push(file)
+    if(id!=='surge'&&id!=='boreal')hints.push(file)
   }
   const manifest={files,groups}
   const markup=[

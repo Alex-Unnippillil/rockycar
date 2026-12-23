@@ -32,7 +32,7 @@ Canada held at most 11 road packets, 27 grove packets and two soil tiles in the 
 
 ## Matched views
 
-Each pair uses a 960 × 540 chase view, the Corsa 6S, afternoon light and Changing weather. The reference was served from the original production build. The Canadian game ran from the portable HTML file. The renderer counters reflect the final staged render at each cut. Some passes are scheduled separately. See [the interactive comparison](COMPARISON.html).
+Each pair uses a 960 × 540 chase view, the Larch 6S, afternoon light and Changing weather. The reference was served from the original production build. The Canadian game ran from the portable HTML file. The renderer counters reflect the final staged render at each cut. Some passes are scheduled separately. See [the interactive comparison](COMPARISON.html).
 
 | Station | Original draws | Canada draws | Original triangles | Canada triangles |
 | ---: | ---: | ---: | ---: | ---: |
@@ -50,7 +50,7 @@ Draw calls fell at all eight sampled locations. Five views drew more triangles. 
 ## Validation
 
 - **Tests.** The main suite passed 410 of 410 in 88.82 s. Ten tests cover the Canadian route specifically. Five inherited test files explicitly select Passo Sera for original interface, fidelity, shoreline, sign and wing expectations. The separate reference run passed the 400 existing tests in 112.46 s. The two runs overlap.
-- **Drive.** Cruise control completed 24,000 m per vehicle with traffic disabled and changing weather. Corsa 6S took 101,844 ticks, Falco R took 100,358 and Strale 82 took 104,207. All reached 123 km/h at peak. The 72 km of simulation ran at 120 fixed steps per simulated second without rendering.
+- **Drive.** Cruise control completed 24,000 m per vehicle with traffic disabled and changing weather. Larch 6S took 101,844 ticks, Surge R took 100,358 and Boreal 82 took 104,207. All reached 123 km/h at peak. The 72 km of simulation ran at 120 fixed steps per simulated second without rendering.
 - **Geometry.** The metre-by-metre alignment and verge check passed. Tests also checked 17 water reaches, building pads, recovery in all 300 chunks, sign clearance and bridge approaches. All 11 bridge meshes and 10 tunnel meshes passed geometry checks. Both generated surveys reproduced their checked-in data.
 - **Rendering and sound.** All 65 GLSL ES shader pairs linked. The tree check found zero new pops at 54,173 sites across six presets. The long sign check covered 447 sites and found zero blocked panels or hidden plaques. The 48 kHz quick audio check passed and the browser AudioWorklet ran after keyboard input. Listening quality was not assessed.
 - **Standalone.** Vite warned about a large JS chunk of 2,045.10 kB. The portable verifier confirmed 83 embedded files and 112,116,914 unpacked bytes in a 132,035,574-byte HTML file. Chromium successfully downloaded a 7,958,673-byte PNG, reloaded a saved winter scene, and changed camera at the wildlife crossing after a live menu jump. No page errors or external HTTP requests were observed in these runs.

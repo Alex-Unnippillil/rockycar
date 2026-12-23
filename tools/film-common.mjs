@@ -15,8 +15,8 @@ export const music={
   changes:'A 30-second excerpt was edited, faded and mixed with the engine and road sounds from Strada.'
 }
 export const credits=[music.line,music.source,music.license,music.changes].join('\n')
-export const title='Strada • Passo Sera — Verona Falco R'
-export const movie='Strada-Falco-R.mp4'
+export const title='Strada • Passo Sera — Veylan Surge R'
+export const movie='Strada-Surge-R.mp4'
 export function directory(id){
   assert(id&&/^[\w-]+$/.test(id),'Give a reel name')
   const dir=resolve('temp/film',id)

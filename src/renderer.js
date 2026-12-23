@@ -122,7 +122,7 @@ export class Renderer {
     this.position=0
     this.lens=new PhotoLens()
   }
-  async prepare(index=0,redraw){
+  async prepare(index=0,redraw,initial=0){
     this.handheld=handheld(globalThis.matchMedia?.('(pointer:coarse)').matches,this.canvas.clientWidth,this.canvas.clientHeight)
     const images=this.images=new SurfaceImages(this.handheld,index,this.r.capabilities.maxTextureSize,redraw)
     this.landscape=new Landscape()
@@ -131,7 +131,7 @@ export class Renderer {
     const notify=()=>this.report?.(++count/(surfaceFiles.length+26))
     const [maps,data,habitat,lite,loam,windTable]=await Promise.all([
       fetchMaps([...surfaceFiles,'botany.webp'],notify,images),
-      vehicleData(0).then(v=>{notify();return v}),habitatData(),
+      vehicleData(initial).then(v=>{notify();return v}),habitatData(),
       fetchFleet(vehicleData),boscoData().then(t=>{notify();return t}),ondaData().then(t=>{notify();return t})
     ])
     maps.bosco={value:loam}
@@ -209,8 +209,8 @@ export class Renderer {
     this.u.probe.value=this.cubeTarget.texture
     this.cubeCam.layers.enable(1)
     this.cubeCam.layers.enable(3)
-    this.data[0]=data
-    await this.changeCar(0)
+    this.data[initial]=data
+    await this.changeCar(initial)
     this.setupPost()
     this.resize()
     this.stream(0,true)

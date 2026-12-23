@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {plateTexture,registrationHeight} from './registration.js'
 import {attachAero} from './aero.js'
 import {attachFlex} from './flex.js'
 import {setupArm,moveArm} from './wishbone.js'
@@ -11,21 +12,18 @@ import {attachRolling,rollingVertex,rollingFragment} from './rolling.js'
 import {selectRims} from './rim.js'
 import {attachCabin,glazing} from './glazing.js'
 
-export const lineup = [
-  {name:'Corsa 6S', year:'2025', type:'Twin-turbo flat six', power:518, weight:1510, speed:305, grip:1.08, edge:.994, tint:0},
-  {name:'Falco R', year:'2026', type:'Naturally aspirated V10', power:702, weight:1430, speed:335, grip:1.16, edge:1.04, tint:1},
-  {name:'Strale 82', year:'1982', type:'Turbocharged V6', power:362, weight:1150, speed:278, grip:.98, edge:.955, tint:3},
-]
+import {lineup,carFile} from './vehicles.js'
+export {lineup}
 export const colours=[
-  ['Titanium','#626a76'],['Vermilion','#ab1e0a'],['Giallo','#f2a218'],['Alpine','#0e5148'],
-  ['Porcelain','#d6d3cc'],['Midnight','#15191f'],['Riviera','#184e8a'],['Barolo','#6f1223'],
+  ['Titanium','#626a76'],['Maple red','#d22a18'],['Larch gold','#fab128'],['Black spruce','#0c5850'],
+  ['Porcelain','#d6d3cc'],['Midnight','#15191f'],['Glacier blue','#19639f'],['Fireweed','#6f1223'],
 ]
 export function paint(p){
   const rgb=typeof p==='string'?p:colours[p][1]
   return new T.Color(rgb).convertLinearToSRGB()
 }
 export async function vehicleData(id,lite=false){
-  const res=await binary('./models/'+id+(lite?'-lite':'')+'.car')
+  const res=await binary('./models/'+carFile(id,lite))
   if(!res.ok) throw Error('Vehicle '+id+' unavailable')
   const buf=await res.arrayBuffer()
   if(new Uint32Array(buf,0,1)[0]!==0x31525453) throw Error('Invalid vehicle data')
@@ -76,7 +74,8 @@ const fragmentShader=/*glsl*/`
 ${liveryShader}
 uniform vec3 paintRGB,tunnelHue;
 uniform float odometer,damp,rain;
-uniform sampler2D beads;
+uniform sampler2D beads,registrationMap;
+uniform vec2 plateY;
 uniform samplerCube probe;
 uniform float brake, lamps, interiorShade, reverse;
 #ifdef LITE
@@ -104,7 +103,11 @@ vec3 finishColor(int m){
   if(m==8 || m==9)return vec3(.54,.014,.028);
   if(m==10)return vLocal.z< -1.38&&wheelFinish.w<2.5?vec3(.143,.174,.198):vec3(.74,.81,.94);
   if(m==11)return vec3(.91,.891,.813);
-  if(m==12)return vec3(.02,.197,.54);
+  if(m==12){
+    float side=sign(vLocal.z);
+    vec2 uv=vec2(side*vLocal.x,vLocal.y-(side>0.?plateY.x:plateY.y))/vec2(.3048,.1524)+.5;
+    return texture2D(registrationMap,uv).rgb;
+  }
   if(m==13)return vec3(.95,.634,.038);
   if(m==14)return vec3(.053,.056,.064);
   if(m==15)return vWheel.x>=0.&&coachFinish.z>.5?forgedRim(coachFinish.z):vec3(.126,.14,.164);
@@ -135,7 +138,7 @@ void main(){
   float metal=float(m==4||m==5||m==15||m==17);
 #ifndef LITE
   if(vWheel.x>=0.){
-    // Keep an anodised finish on the Strale spokes and Falco centre lock.
+    // Keep an anodised finish on the Boreal spokes and Surge centre lock.
     // A selected wheel colour also tints the machined flats between the
     // boss and the turned lip, leaving the hardware in its native finish.
     if(m==13||m==16)metal=.59;
@@ -244,7 +247,7 @@ void main(){
   float envY=dot(env,vec3(.317,.569,.114));
   // Clearcoat reflects light independently from the coloured layer below it.
   float spec=.041+.20*clear+.508*metal;
-  if(m==0)spec=.306+.057*damp-.158*satin+.031*nacre;
+  if(m==0)spec=.264+.056*damp-.134*satin+.031*nacre;
   if(m==1)spec=.591;
 #ifndef LITE
   // Only the four bonded window groups. The headlight lenses and
@@ -256,12 +259,13 @@ void main(){
     // changes specular normals while its tint stays with the pane.
     float door=step(cabinRail.x-.102,abs(vLocal.x)+cabinRail.y*(vLocal.y-1.));
     float rear=(1.-door)*step(.30,vLocal.z);
-    transmission=.735-.102*door-.082*rear;
-    spec=.151+.026*damp+.052*door+.015*rear;
+    transmission=.794-.102*door-.082*rear;
+    spec=.127+.026*damp+.052*door+.015*rear;
   }
 #endif
   if(m==5)spec=.836;
   if(m==7)spec=.176;
+  if(m==12)spec=.087;
   float coat=mix(spec,1.-matte*.79,f);
   vec3 ambient=ambientLight(N,P)*(1.-.081*forest);
   float ndh=sat(dot(N,H));
@@ -334,14 +338,14 @@ void main(){
 #endif
   color*=interiorShade;
   if(m==4||m==5)color+=ambient*.147*occ*(1.-max(vWheel.x,0.)*.83);
-  if(m==11)color+=base*.224*occ;
+  if(m==11||m==12)color+=base*.224*occ;
   if(vHeat>.0001){
     float patina=.943+.057*cos(length(vLocal.yz)*989.);
     float t=vHeat*patina;
     color+=vec3(1.48*t,.686*t*t,.113*t*t*t);
   }
-  if(m==9)color+=vec3(1.,.139,.074)*(1.34+brake*1.56);
-  if(m==8)color+=vec3(1.,.073,.04)*(.16+brake*2.7);
+  if(m==9)color+=vec3(1.,.139,.074)*(.89+brake*1.28);
+  if(m==8)color+=vec3(1.,.073,.04)*(.14+brake*2.04);
   // The headlamp has a dark convex lens over a reflective cup. Only
   // the small focal image and light pipes are tagged as emitters.
   if(m==1&&wheelFinish.w<2.5&&vLocal.z< -1.54&&abs(vLocal.x)>.38&&vLocal.y>.53){
@@ -390,6 +394,8 @@ export class Motor extends T.Group{
     super()
     this.data=data
     const uniforms=this.params={...common,paintRGB:{value:paint(tint)},brake:{value:0},lamps:{value:0},reverse:{value:0},interiorShade:{value:1}}
+    uniforms.registrationMap={value:plateTexture()}
+    uniforms.plateY={value:registrationHeight(data.variant??data.id)}
     uniforms.coachFinish={value:new T.Vector4(0,0,0,data.id)}
     if(data.lite)uniforms.mirrorLamps={value:new T.Vector4(1,1,1,1)}
     if(!data.lite){

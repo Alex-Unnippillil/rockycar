@@ -25,20 +25,20 @@ export function measureParts({rest,idx,ids,variant}){
     cy+=rest[j+1];cz+=rest[j+2];n++
   }
   cy/=n||1;cz/=n||1
-  const height=variant>=3?.092:.073
-  let last=-1,first=0,country=false
+  const height=.090
+  let last=-1,first=0,printed=false
   for(let i=0,j=0;i<=rest.length/3;i++,j+=3){
     const x=rest[j],y=rest[j+1],z=rest[j+2]
     let slot=-1
     if(abs(x)>x0&&y>=y0&&y<=y1&&z>=z0&&z<=z1)slot=x<0?0:1
-    else if(abs(x)<=.281&&abs(y-cy)<height&&z>=cz-.049&&z<cz+.014)slot=2
+    else if(abs(x)<=.168&&abs(y-cy)<height&&z>=cz-.049&&z<cz+.014)slot=2
     if(last!==slot){
-      if(last>=0&&(last!==2||country)&&i-first>(ranges[last]?.length??36)){
+      if(last>=0&&(last!==2||printed)&&i-first>(ranges[last]?.length??36)){
         ranges[last]={start:first,end:i,length:i-first,triangles:[]}
       }
-      first=i;last=slot;country=false
+      first=i;last=slot;printed=false
     }
-    if(ids[2*i]===12)country=true
+    if(ids[2*i]===12)printed=true
   }
   // Determine ownership for all three pieces together. Most triangles
   // are shell geometry and need only one byte lookup on the first pass.
@@ -90,7 +90,7 @@ export function measureParts({rest,idx,ids,variant}){
       front=min(front,z);back=max(back,z)
     }
     const plate=slot===2
-    if(right-left<(plate?.48:.151)||top-bottom<.083||back-front<.014){
+    if(right-left<(plate?.30:.151)||top-bottom<.083||back-front<.014){
       ranges[slot]=null
       continue
     }

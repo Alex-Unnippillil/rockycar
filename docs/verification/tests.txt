@@ -29,9 +29,9 @@ Full Passo Sera mode
 ℹ duration_ms 112458.981975
 
 Cruise control, no traffic
-Corsa 6S 24000 m 101844 ticks 849 seconds 123 km/h peak
-Falco R 24000 m 100358 ticks 836 seconds 123 km/h peak
-Strale 82 24000 m 104207 ticks 868 seconds 123 km/h peak
+Larch 6S 24000 m 101844 ticks 849 seconds 123 km/h peak
+Surge R 24000 m 100358 ticks 836 seconds 123 km/h peak
+Boreal 82 24000 m 104207 ticks 868 seconds 123 km/h peak
 
 Parallel release job exit codes
 glsl 0

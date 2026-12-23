@@ -221,7 +221,7 @@ def height(x,y,f,b,rise,ridge):
 
 COAST='01    Cenge e valloni'
 HARBOUR='02    San Lupo · approdi'
-TOWN='03    San Lupo · borgo'
+TOWN='03    San Lupo · niska'
 FORT='04    Castello del Passero'
 AGRARIO='05    Ville e vigne'
 TREES='06    Boschi e filari'
