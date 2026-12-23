@@ -362,12 +362,14 @@ export class Renderer {
     this.car.rotation.set(Math.atan(grade(d)),-a,Math.atan(bank(d)),'YXZ')
     const brake=s.brakeLight??s.brake??0,light=Math.max(this.u.nightMix.value,this.u.under.value,s.lamps||0,this.u.dusk.value*.62,this.u.rainCloud.value*.895)
     this.car.pose(s.rearWheel??s.wheel??0,s.steer||0,s.pitch||0,s.roll||0,s.heave||0,brake,light,s.reverseLight,s.frontWheel,s.ride,shutter?s:null)
+    this.car.params.directionLamp.value=s.signalPhase||0
     setCoat(this.car.params,s)
     this.car.updateAero?.(s)
     this.car.updateMatrixWorld()
     const buddy=this.reflector
     buddy.position.copy(this.car.position)
     buddy.quaternion.copy(this.car.quaternion)
+    buddy.params.directionLamp.value=this.car.params.directionLamp.value
     buddy.params.paintRGB.value.copy(this.car.params.paintRGB.value)
     buddy.params.coachFinish.value.copy(this.car.params.coachFinish.value)
     buddy.pose(s.rearWheel??s.wheel??0,s.steer||0,s.pitch||0,s.roll||0,s.heave||0,brake,light,s.reverseLight,s.frontWheel,s.ride,shutter?s:null)
@@ -469,16 +471,19 @@ export class Renderer {
       this.look.position(cam,s,this.car.position,this.camIndex)
     }else{
       const look=this.camIndex>=2
-      const lead=heading(d+12+speed*8)-a
+      // Two samples soften the transition across consecutive bends. Keep
+      // cockpit sightlines and the parked photo lens independent.
+      const lead=look?heading(d+12+speed*8)-a:
+        mix(heading(d+11),heading(d+17+speed*12),.31+.28*speed)-a
       const rot=a+(s.camYaw??s.yaw??0)*(look?.87:.42)
       const z=v.z+(look?0:(relAspect-1)*1.13+speed*.28)
       const y=v.y+(!look?(relAspect-1)*.52:0)
-      const da=rot+(look?.04:.196)*lead
+      const da=rot+(look?.04:.213)*lead
       cam.position.copy(this.car.position)
       cam.position.x-=Math.sin(rot)*z
       cam.position.z+=Math.cos(rot)*z
       cam.position.y+=y-g*z+(s.shake||0)
-      cam.fov=v.fov+(relAspect-1)*(look?8:14)+speed*6
+      cam.fov=v.fov+(relAspect-1)*(look?8:14)+speed*(look?6:this.motion?6.8:3.4)
       cam.rotation.set(Math.atan(g)-v.tilt+(s.pitch||0)*.32,-da,(s.camRoll||0)+bank(d)*.48,'YXZ')
     }
     if(this.debugCamera)setCamera(cam,d,this.debugCamera)
@@ -594,6 +599,7 @@ export class Renderer {
     this.funivia.update(d,time)
     this.stella?.update(d,time)
     const shutter=this.motion&&!still&&!orbit
+    this.car.params.studioLight.value=orbit?.garage?1:0
     this.updateCar(s,shutter)
     this.cockpit.depthEnabled=this.cabinDepth!==false&&this.adaptive&&!still&&!orbit
     this.positionCamera(s,orbit)

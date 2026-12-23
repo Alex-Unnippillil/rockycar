@@ -135,7 +135,7 @@ function axle(l,r,request,alpha,capacity,corner,priority,modulation,lock,braking
     const a=share*(1-l.fade),b=(1-share)*(1-r.fade)
     share=a/(a+b)
   }
-  const flex=corner*alpha,slide=1-.137*smooth(.156,.61,abs(alpha))
+  const flex=corner*alpha,slide=1-.154*smooth(.137,.58,abs(alpha))
   tire(l,request*share,flex,slide,capacity,priority,modulation,lock)
   tire(r,request*(1-share),flex,slide,capacity,priority,modulation,lock)
   const x=l.fx+r.fx,y=l.fy+r.fy
@@ -149,7 +149,7 @@ export function resetChassis(s){
   Object.assign(s,{
     vel:0,sideVel:0,lat:0,yaw:0,rot:0,steer:0,slide:0,angle:0,wheel:0,
     gear:1,rpm:934,shift:0,shiftLength:0,request:0,downshift:false,driveLoad:0,throttle:0,brake:0,hand:0,reverseHold:0,
-    brakeLight:0,reverseLight:0,frontWheel:0,rearWheel:0,
+    brakeLight:0,reverseLight:0,indicator:0,signalStart:0,frontWheel:0,rearWheel:0,
     pitch:0,roll:0,heave:0,shake:0,slip:0,camYaw:0,camRoll:0,lamps:0,
     ax:0,ay:0,normalG:1,abs:0,tcs:0,pitchRate:0,rollRate:0,heaveRate:0,
     scrape:0,grinding:0,damage:0,bodyWear:0,alignment:0,hitTimer:0,contact:null,wrecked:false,wreckTime:0,incident:null,
@@ -172,9 +172,13 @@ export function stepChassis(s,input,dt){
   const stop=s.wrecked ? .83:clamp(+input.brake||0,0,1)
   s.throttle=damp(s.throttle,gas,gas>s.throttle?19:31,dt)
   s.hand=damp(s.hand,hand,hand>s.hand?13:8,dt)
-  s.brake=damp(s.brake,stop,26,dt)
-  s.angle=damp(s.angle,turn,auto?19:turn===0?13.4:turn*s.angle<0?11.2:7.8,dt)
+  s.brake=damp(s.brake,stop,stop>s.brake?32:25,dt)
   const u=s.vel,v=s.sideVel,r=s.rot,speed=abs(u)
+  // Filter small high-speed corrections, but leave lock reversal quick
+  // enough to catch a slide. Cruise has a separate closed-loop controller.
+  const fast=smooth(10,51,speed)
+  const response=turn===0?15.2-2*fast:turn*s.angle<0?13.3:9.6-3.1*fast
+  s.angle=damp(s.angle,turn,auto?19:response,dt)
   const slope=grade(s.d)
   const incline=bank(s.d)-.00234*s.l
   const k=curve(s.d)
@@ -225,7 +229,7 @@ export function stepChassis(s,input,dt){
   // The driver can oppose a damaged rack. A fresh tie-rod strike reaches
   // the wheels even when the wreck has no steering input.
   s.steerDemand=clamp((s.wrecked?0:desired)+ride.rack,-cfg.lock,cfg.lock)
-  s.steer=damp(s.steer,s.steerDemand,19.5,dt)
+  s.steer=damp(s.steer,s.steerDemand,auto?19.5:22.1-4.3*fast,dt)
   const sd=sin(s.steer),cd=cos(s.steer)
   const fwdFront=u*cd+(v+a*r)*sd
   const frontSlip=atan2(u*sd-(v+a*r)*cd,max(5.5,abs(fwdFront)))
@@ -235,7 +239,7 @@ export function stepChassis(s,input,dt){
   // A tyre sliding broadside with almost no forward motion uses its
   // friction to arrest lateral slip even with the brakes fully applied.
   const rolling=abs(v)>.31?min(1,speed/(.64*abs(v))):1
-  const brakeDemand=brake*16.42*rolling
+  const brakeDemand=brake*(16.42+(auto?0:1.54*(1-brake)))*rolling
   const fBias=mix(cfg.brakes,weightF,.536)
   const stopF=brakeDemand*fBias*(1-ride.frontFade)
   const serviceR=brakeDemand*(1-fBias)*(1-ride.rearFade)
@@ -359,17 +363,18 @@ export function suspension(s,dt){
   const cfg=setup[s.carId]
   const ride=s.ride,rate=cfg.spring
   const wingG=ride.wingDownN/(s.car.weight*GRAVITY)
-  const pitch=clamp(s.ax*(cfg.height*.00621)+ride.pitch+.015*wingG,-.048,.033)
-  const roll=clamp(s.ay*(cfg.height*.00581)+ride.roll,-.072,.072)
+  const pitch=clamp(s.ax*(cfg.height*.00646)+ride.pitch+.015*wingG,-.048,.033)
+  const roll=clamp(s.ay*(cfg.height*.00543)+ride.roll,-.072,.072)
   // The downforce already in the grip model compresses the suspension
   // gradually. The stiffer track car supports more load per mm of travel.
-  const sink=min(.014,.013*(cfg.aero*s.vel*s.vel+wingG)/(rate*rate))
+  const sink=min(.015,.014*(cfg.aero*s.vel*s.vel+wingG)/(rate*rate))
   const heave=clamp((1-s.normalG)*.067+ride.heave-sink,-.032,.024)
-  spring(s,'pitch','pitchRate',pitch,338,13,rate,dt,-.075,.075)
-  spring(s,'roll','rollRate',roll,302,12,rate,dt,-.126,.126)
-  spring(s,'heave','heaveRate',heave,248,9.5,rate,dt,-.046,.044)
-  s.camYaw=damp(s.camYaw,clamp(s.yaw-.39*s.slide,-.623,.623),7.52,dt)
-  s.camRoll=damp(s.camRoll,clamp(s.ay*.00107,-.032,.032),5.41,dt)
+  spring(s,'pitch','pitchRate',pitch,346,14.8,rate,dt,-.075,.075)
+  spring(s,'roll','rollRate',roll,318,13.8,rate,dt,-.126,.126)
+  spring(s,'heave','heaveRate',heave,259,11.4,rate,dt,-.046,.044)
+  const pace=smooth(11,56,abs(s.vel))
+  s.camYaw=damp(s.camYaw,clamp(s.yaw-(.37+.07*pace)*s.slide,-.623,.623),8.3-2.1*pace,dt)
+  s.camRoll=damp(s.camRoll,clamp(s.ay*.00091,-.027,.027),5.9,dt)
   const scrape=s.scrape*.018*sin(s.time*62.9)
   s.shake=s.damage*.064*sin(s.time*82.3)+scrape+ride.vibration
 }

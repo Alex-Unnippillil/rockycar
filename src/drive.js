@@ -85,6 +85,18 @@ export class Drive {
   get timing(){return this.runTime+this.penalty}
   get racing(){return this.mode==='trial'}
   get competing(){return this.mode==='race'}
+  // Three flashes for a lane change. Use simulation time so pausing,
+  // photo mode and slow-motion impacts freeze the correct lamp state.
+  indicate(side){
+    if(this.wrecked||this.finished)return
+    this.indicator=this.indicator===side&&this.time-this.signalStart<2.1?0:side
+    this.signalStart=this.time
+  }
+  get signalPhase(){
+    const t=this.wrecked?this.wreckTime:this.time-this.signalStart
+    if(t%.7>=.35)return 0
+    return this.wrecked?2:t<2.1?this.indicator:0
+  }
   recover(){
     if(this.finished)return
     this.hitHistory.clear()

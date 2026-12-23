@@ -24,6 +24,7 @@ Drive west from the Calgary foothills to Revelstoke on a **24 km mountain road**
 | --- | --- |
 | W / S | Accelerate / brake and reverse |
 | A / D | Steer |
+| `[` / `]` | Signal left or right for three flashes. Press again to cancel. |
 | Space | Handbrake |
 | V | Toggle cruise control in free drive |
 | C | Switch driving or photo camera |

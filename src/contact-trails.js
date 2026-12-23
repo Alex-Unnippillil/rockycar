@@ -42,7 +42,8 @@ const hazeVertex=/*glsl*/`
       pigment=vec4(light*1.62,profile.w*fade);
     }else{
       P.xy+=p*radius*vec2(1.13,.887);
-      vec3 shade=mix(vec3(.947,1.,1.077),vec3(.846,.861,.867),type);
+      vec3 shade=type==3.?vec3(.965,.761,.534):
+        mix(vec3(.947,1.,1.077),vec3(.846,.861,.867),type);
       pigment=vec4(light*shade,profile.w*fade);
     }
     pigment.a*=smoothstep(.475,1.311,-P.z)*(1.-smoothstep(54.,88.,-P.z));
@@ -195,9 +196,13 @@ export class ContactTrails{
     const rolling=smooth(2,15,speed)
     const lock=slip*rolling
     const spray=rolling*(.173*wet+.637*puddle+.153*this.u.rain.value)*smooth(1,31,speed)
-    const smoke=lock*(1-.84*wet)
+    // A dry shoulder throws loose fines instead of leaving a black stripe.
+    // Reuse the mist pool. Wet, snowy and covered surfaces suppress dust.
+    const loose=smooth(3.94,4.43,abs(l))
+    const dust=player&&rear?loose*rolling*(1-smooth(.06,.58,wet))*(1-(s.snow||0))*(1-tunnelShade(d)):0
+    const smoke=lock*(1-.84*wet)*(1-.76*loose)
     if(player){
-      const amount=min(.89,(.087+.176*puddle)*wet*rolling+lock*(.76-wet*.314))
+      const amount=(1-.85*loose)*min(.89,(.087+.176*puddle)*wet*rolling+lock*(.76-wet*.314))
       const steering=rear?0:s.steer
       const w=rear?.15:.128
       const dx=cos(h+steering)*w,dz=sin(h+steering)*w
@@ -213,7 +218,7 @@ export class ContactTrails{
         f.valid=true;f.p.copy(p)
       }
     }
-    if(dt<=0||spray<.012&&smoke<.053)return
+    if(dt<=0||spray<.012&&smoke<.053&&dust<.03)return
     const rnd=this.rnd
     const emissions=((player?1:traffic)*(rear?1:.595)*dt*(45+95*spray+57*smoke)+rnd())|0
     const back=vel>0?1:-1
@@ -232,6 +237,9 @@ export class ContactTrails{
         if(player&&rnd()<.17+spray*.847){
           this.puff(time-delay,p,vx*1.3,1.23+rnd()*2.67,vz*1.32,.006+rnd()*.007,.23+rnd()*.276,min(.68,.21+spray),2)
         }
+      }
+      if(dust>.03){
+        this.puff(time-delay,p,vx*.71,.31+rnd()*.67,vz*.66,.123+rnd()*.103,.61+.39*rnd(),.235*dust,3)
       }
       if(smoke>.053){
         this.puff(time-delay,p,vx*.43,.47+rnd()*.973,vz*.428,.154+rnd()*.176,.791+.68*rnd(),.35*smoke,1)

@@ -102,8 +102,8 @@ export class RoadNoise{
       const pump=abs*(.622+.351*mod)+.173*tcs
       const stress=(.257*travel+.25*kerb+.813*wear*Math.abs(wave)+.257*pump)*speed
       const tread=(.113+.104*road+.023*wave-.026*deck)*speed+.048*pump
-      const roughL=(.43*left+.179*paintL+.53*stepL)*speed+.766*knockL*moving
-      const roughR=(.43*right+.179*paintR+.53*stepR)*speed+.766*knockR*moving
+      const roughL=(.51*left+.179*paintL+.53*stepL)*speed+.766*knockL*moving
+      const roughR=(.51*right+.179*paintR+.53*stepR)*speed+.766*knockR*moving
       const contactL=(tread+.251*roughL)*dryL+this.stoneL*roughL*.385+this.bodyL*(tread*.68+.479*roughL+stress)
       const contactR=(tread+.251*roughR)*dryR+this.stoneR*roughR*.385+this.bodyR*(tread*.68+.479*roughR+stress)
       const weightL=1-.394*lean,weightR=1+.394*lean

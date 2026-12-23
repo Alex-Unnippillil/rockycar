@@ -78,7 +78,7 @@ uniform float odometer,damp,rain;
 uniform sampler2D beads,registrationMap;
 uniform vec2 plateY;
 uniform samplerCube probe;
-uniform float brake, lamps, interiorShade, reverse;
+uniform float brake, lamps, interiorShade, reverse, directionLamp, studioLight;
 #ifdef LITE
 uniform vec4 mirrorLamps;
 #endif
@@ -250,6 +250,11 @@ void main(){
   float spec=.041+.20*clear+.508*metal;
   if(m==0)spec=.264+.056*damp-.134*satin+.031*nacre;
   if(m==1)spec=.591;
+#ifdef LITE
+  // Road traffic uses a single opaque pane at distance. Keep the
+  // environment at glancing angles, with a darker cabin at normal view.
+  if(m==1&&vLocal.y>.78)spec=.31;
+#endif
 #ifndef LITE
   // Only the four bonded window groups. The headlight lenses and
   // reversing camera use the same material tag beyond these limits.
@@ -278,6 +283,12 @@ void main(){
   if(windowPane)color=mix(cabinView(vLocal,V,reflection,shade)*transmission,
                           reflection*vec3(.923,.968,1.),coat);
 #endif
+  if(studioLight>.0){
+    // A broad, camera-side softbox only in the garage, so night lighting
+    // and tunnels never hide the paint, wheel finish or plate preview.
+    float fill=(.18+.33*nv+.16*max(0.,N.y))*(1.-.7*nl*shade);
+    color+=fill*(base*.79+vec3(.061,.078,.106))*(1.-.72*envY);
+  }
   color+=sparkle;
   // A highlight narrower than one pixel can flash between the two
   // sides of a low-resolution crease. Broaden it and preserve its energy.
@@ -373,8 +384,13 @@ void main(){
       if(vLocal.y<.53)flux*=classic?.533:.762;
       color=.676*min(color,vec3(.53))+bulb*flux/(.89+.604*flux);
     }else{
-      color+=vec3(.78,.89,1.)*(vLocal.z>.7?(.08+reverse*1.56):(.76+1.23*lamps));
+      color+=vec3(.78,.89,1.)*(vLocal.z>.7?(.062+reverse*1.19):(.76+1.23*lamps));
     }
+  }
+  if(directionLamp!=0.&&(directionLamp==2.||sign(vLocal.x)==directionLamp)){
+    bool endLamp=(m==9&&vLocal.z>1.6)||(m==10&&vLocal.z< -1.54);
+    if(endLamp&&abs(vLocal.x)>.59)
+      color=mix(color,vec3(1.49,.535,.037),smoothstep(.59,.67,abs(vLocal.x)));
   }
   // Surface tag in alpha permits a sharp player silhouette in the shutter pass.
   #ifdef LITE
@@ -395,6 +411,8 @@ export class Motor extends T.Group{
     super()
     this.data=data
     const uniforms=this.params={...common,paintRGB:{value:paint(tint)},brake:{value:0},lamps:{value:0},reverse:{value:0},interiorShade:{value:1}}
+    uniforms.directionLamp={value:0}
+    uniforms.studioLight={value:0}
     uniforms.registrationMap={value:plateTexture()}
     uniforms.plateY={value:registrationHeight(data.variant??data.id)}
     uniforms.coachFinish={value:new T.Vector4(0,0,0,data.id)}

@@ -423,3 +423,36 @@ for(let car=0;car<3;car++)for(const traffic of [false,true]){
     else assert.equal(s.passes,0)
   })
 }
+
+test('The rack is more responsive at parking speeds and softens a fast lane change',()=>{
+  const step=v=>{
+    const {s}=fixture({wetness:0})
+    s.vel=v
+    for(let i=0;i<8;i++)s.tick({turn:1})
+    return [s.angle,s.steer]
+  }
+  const slow=step(5),fast=step(53)
+  assert.ok(slow[0]>fast[0]&&fast[0]>.3)
+  assert.ok(slow[1]>fast[1]&&fast[1]>0)
+})
+
+test('Lane signals flash three times, cancel on repeat and reset with the chassis',()=>{
+  const {s}=fixture()
+  s.indicate(-1)
+  for(const t of [0,.72,1.42]){
+    s.time=t
+    assert.equal(s.signalPhase,-1)
+    s.time+=.375
+    assert.equal(s.signalPhase,0)
+  }
+  s.time=2.12
+  assert.equal(s.signalPhase,0)
+  s.indicate(1)
+  assert.equal(s.signalPhase,1)
+  s.indicate(1)
+  assert.equal(s.signalPhase,0)
+  s.wrecked=true;s.wreckTime=.12
+  assert.equal(s.signalPhase,2)
+  s.reset()
+  assert.equal(s.signalPhase,0)
+})

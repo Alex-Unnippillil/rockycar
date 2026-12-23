@@ -45,10 +45,10 @@ export class SectorBook {
     if(!this.offline)try{localStorage.setItem(key,JSON.stringify(this.best))}catch{}
   }
   get ideal(){return this.best.length===full?this.best.reduce((a,b)=>a+b,0):0}
-  notice(s,trial,pref){
+  notice(s,trial,pref,imperial=false){
     const last=this.outcome(s,trial,pref).rows.at(-1)
     if(!last)return ''
-    return 'Sector '+s.sector+'   ·   '+timeStr(last.elapsed)+(last.delta!=null?'   '+diff(last.delta)+' s':'')
+    return 'Sector '+s.sector+'   ·   '+timeStr(last.elapsed)+(last.delta!=null?'   '+diff(last.delta)+' s':'   ·   '+speed(last.peak,imperial))
   }
   table(s,trial,p){
     const result=s.finished&&this.result?this.result:this.outcome(s,trial,p.rival)

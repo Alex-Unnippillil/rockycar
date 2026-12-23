@@ -327,6 +327,10 @@ export class Strada {
       this.hud.root.hidden=this.hideHud
       this.hud.nextMap=0
     }
+    if(name==='leftSignal'||name==='rightSignal'){
+      s.indicate(name==='leftSignal'?-1:1)
+      this.invalidate()
+    }
     if(name==='recover')s.recover()
     if(name==='upshift'||name==='downshift')s.paddle(name==='upshift'?1:-1)
     if(name==='pilot'){
@@ -371,7 +375,7 @@ export class Strada {
     }
     if(type==='shiftLimit')hud.toast('Too fast for that gear',1.18)
     if(type==='pilot')this.audio.cue(data?'confirm':'back')
-    if(type==='split')hud.toast(this.sectors.notice(s,this.trial,this.prefs.rival),3)
+    if(type==='split')hud.toast(this.sectors.notice(s,this.trial,this.prefs.rival,this.prefs.imperial),3)
     if(type==='finish'){
       if(s.pair){this.menu.show('duoFinish');return}
       if(s.racing&&s.valid&&(!this.prefs.best||s.timing<this.prefs.best)){
@@ -418,7 +422,7 @@ export class Strada {
     if(s.pair)this.duo.tickGate()
     if(g.look.update(input,seconds,!!this.menu.page,this.reducedMotion.matches))this.invalidate()
     const parked=!s.pair&&!s.time&&!s.started&&!s.autopilot&&s.rain<.01&&!(s.snow>.01)&&
-      !input.brake&&!input.hand&&!input.throttle&&!input.turn
+      !s.indicator&&!input.brake&&!input.hand&&!input.throttle&&!input.turn
     const still=this.inspector?.open||!!this.menu.page||parked||this.duo.locked
     if(this.still!==still){
       this.still=still

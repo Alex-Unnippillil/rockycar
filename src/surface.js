@@ -159,7 +159,7 @@ void main(){
   float lines=max(edge,stripe*${canada?'1.':'broken'});
   lines*=smoothstep(-.44,-.16,fine+.41*large-top.a*.57);
   vec3 lineInk=vec3(.812,.79,.719);
-  ${canada?'if(lane<1.)lineInk=vec3(1.,.637,.041);':''}
+  ${canada?'lineInk=lane<1.?vec3(1.,.696,.067):vec3(.872,.871,.811);':''}
   base=mix(base,lineInk+grain*.21,lines*.9);
   // Depth and footprint of the deck combs are tied to the same bay
   // survey used for axle impulses and the two close-spaced audio taps.
@@ -204,7 +204,7 @@ void main(){
   }
   float seal=1.-smoothstep(.006,.015,abs(x-4.106));
   base*=1.-.15*seal;
-  float occlusion=1.-.44*smoothstep(3.96,4.588,lane)-.109*shoulder;
+  float occlusion=1.-.38*smoothstep(3.96,4.588,lane)-.109*shoulder;
   float ao;
   vec3 artificial=localLight(P,playerPos,playerDir,brakePower,max(inside,lampsOn),grain,lampOutput[0],ao);
   if(crashLight.w>0.){

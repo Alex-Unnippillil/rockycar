@@ -44,3 +44,20 @@ test('Switching on headlights cannot dry the road underneath a car',()=>{
   assert.deepEqual(dry.tracks.attributes[3].array,lit.tracks.attributes[3].array)
   assert.deepEqual(dry.spray.attributes[2].array,lit.spray.attributes[2].array)
 })
+
+test('Only a moving wheel on a dry, uncovered shoulder lifts dust',()=>{
+  function dust(l,wetness,snow){
+    const traces=new ContactTrails(new Scene(),{damp:{value:wetness},rain:{value:0}})
+    const car={data:{offset:.81,front:-1.31,rear:1.32}}
+    const state={time:0,d:320,carId:1,vel:21,sideVel:0,hand:0,frontSlip:0,rearSlip:0,steer:0,
+      l,yaw:0,wetness,snow,scrape:0}
+    for(let i=0;i<20;i++){
+      traces.update(state,car,[])
+      state.d+=.7;state.time+=1/30
+    }
+    const p=traces.spray.attributes[2]
+    return Array.from({length:traces.spray.cursor},(_,j)=>p.getY(j)).filter(type=>type===3).length
+  }
+  assert.ok(dust(3.6,0,0)>10)
+  assert.equal(dust(3.6,1,0)+dust(3.6,0,1)+dust(1.3,0,0),0)
+})
