@@ -1,4 +1,14 @@
-# Profiling notes
+# Canadian Rocky Racer verification
+
+## Public build · 23 December 2026
+
+The final game suite passed all 412 tests in 63.36 seconds. The separate reference-world run passed 402 in 61.03 seconds, including the two shared branding tests. The suites overlap. The release build took 5.50 seconds. The portable file verified at 132,187,725 bytes. The public game returned HTTP 200. The verifier fetched 64 responses and checked all 84 original assets against the production output after unpacking the model bundles.
+
+The offline WebGL 2 test drove on the road and switched cameras at the wildlife overpass. It also activated audio, restored a scene and downloaded a PNG. This test ran with software rendering. The hosted preview browser had graphics support disabled, so the live GPU frame rate remains unverified. See the [current results](verification/rocky-racer.txt), [HUD](screens/ui/drive.jpg), [settings](screens/ui/settings.jpg) and [scene inspector](screens/ui/inspector.jpg).
+
+## Earlier landscape measurements
+
+The measurements below describe the first Canadian landscape build, before the interface restyle.
 
 Node 24.24.0 and npm 11.21.3 on Linux x64. Chromium 158 uses WebGL 2 via ANGLE SwiftShader without a hardware GPU. These timings do not predict an RTX 5080 frame rate.
 
