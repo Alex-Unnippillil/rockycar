@@ -2,13 +2,13 @@
 
 <div align="center">
 
-**[Play Canadian Rocky Racer](https://alex-unnippillil.github.io/rockycar/)** &nbsp; · &nbsp; [Controls](#controls) &nbsp; · &nbsp; [Route guide](#route-guide) &nbsp; · &nbsp; [Run locally](#run-locally)
+**[Play Canadian Rocky Racer](https://alex-unnippillil.github.io/rockycar/)** &nbsp; · &nbsp; [Garage](#garage) &nbsp; · &nbsp; [Controls](#controls) &nbsp; · &nbsp; [Route guide](#route-guide) &nbsp; · &nbsp; [Run locally](#run-locally)
 
 </div>
 
 # Canadian Rocky Racer
 
-Drive west from the Calgary foothills to Revelstoke on a **24 km mountain road**. Take the Larch 6S, Surge R or Boreal 82 through six stages. Race five rivals, chase your best time or choose one of twelve scenic starts and cruise at your own pace.
+Drive west from the Calgary foothills to Revelstoke on a **24 km mountain road**. Start in the **Veylan Surge R** and follow six stages through the Canadian Rockies. Race five rivals, chase your best time or choose one of twelve scenic starts and cruise at your own pace.
 
 [![The Canadian Rocky Racer driving view approaching the wildlife crossing in the Bow Valley](docs/screens/ui/drive.jpg)](https://alex-unnippillil.github.io/rockycar/)
 
@@ -17,6 +17,20 @@ Drive west from the Calgary foothills to Revelstoke on a **24 km mountain road**
 | Lake Louise | Yoho in winter | Kicking Horse Canyon |
 | :---: | :---: | :---: |
 | [![Glacial water from the overlook](docs/screens/lake.webp)](docs/screens/lake.webp) | [![Surge R in snowfall](docs/screens/snow.webp)](docs/screens/snow.webp) | [![Elevated crossing at sunset](docs/screens/canyon.webp)](docs/screens/canyon.webp) |
+
+## Garage
+
+[![The live garage in Canadian Rocky Racer](docs/screens/ui/garage.jpg)](https://alex-unnippillil.github.io/rockycar/)
+
+Press **Esc → Change car**. Use **← / →** to swap cars, then drag the preview or press **C** to see the other side. Pick a paint swatch or open **Customise** for liveries, finishes, wheels and [provincial plates](docs/PLATES.md). [Preview the night garage](docs/screens/ui/customise.jpg).
+
+| Veylan | Engine | Power | Weight | Top speed |
+| --- | --- | ---: | ---: | ---: |
+| **Surge R** · starter | Naturally aspirated V10 | 702 hp | 1,430 kg | 335 km/h |
+| Larch 6S | Twin-turbo flat six | 518 hp | 1,510 kg | 305 km/h |
+| Boreal 82 | Turbocharged V6 | 362 hp | 1,150 kg | 278 km/h |
+
+Paint and trim are saved for each car. Your plate follows you across the garage. Look for the Elora Touring, Torva Q4 and Niska Cargo in local traffic.
 
 ## Controls
 
@@ -27,6 +41,9 @@ Drive west from the Calgary foothills to Revelstoke on a **24 km mountain road**
 | `[` / `]` | Signal left or right for three flashes. Press again to cancel. |
 | Space | Handbrake |
 | V | Toggle cruise control in free drive |
+| Z / X | Shift down / up in paddle mode |
+| Q / E / B | Look left / right / behind |
+| H | Toggle the HUD |
 | C | Switch driving or photo camera |
 | R | Recover and repair |
 | Esc | Change car, choose a route or event, or open settings |
@@ -34,6 +51,8 @@ Drive west from the Calgary foothills to Revelstoke on a **24 km mountain road**
 | F8 | Open or close the Canadian scene inspector during free drive |
 
 For a short scenic run, choose **Esc → Route map → Scenic starts → Lake Louise**. Confirm travel, drive about 235 m onto the viaduct and press **P**. Cycle to **Valley overlook** with **C**, drag to frame the lake, then press **Enter** to save a PNG. Use **F** for aperture, **G** for focus and the wheel for zoom.
+
+Each 4 km sector shows your time and peak speed. In a time trial, choose a rival to see the gap instead. Keep the outside wheels inside the white line when braking. Gravel reduces grip, especially in the wet.
 
 Under **Settings → View**, choose lighting, season and weather. Choose **Changing** to follow seasonal fronts as you drive. Snow and freezing surfaces lengthen braking distances. The public game and offline edition support solo play, including races against AI drivers. Private pairing requires a separate server.
 
@@ -66,6 +85,7 @@ Open the local URL printed by Vite. For a single-file offline copy, run `npm run
 | Command | Purpose |
 | --- | --- |
 | `npm run build` | Create the production client in `dist/` |
+| `npm run build:pages` | Build the [GitHub Pages](https://alex-unnippillil.github.io/rockycar/) client with verified geometry packs |
 | `npm test` | Run the project regression suite |
 | `npm run verify:drive` | Drive the full course with all three cars |
 | `npm run dev:reference` | Explore the original Passo Sera world |
@@ -83,6 +103,8 @@ The seed affects distant ridges. The surveyed road stays 8.5 m wide to match bri
 ```sh
 npm run verify:route
 npm run verify:shaders
+node tools/inspect.mjs
+node tools/check-garage.mjs
 node tools/check-canopy.mjs
 node tools/check-signs.mjs long
 node tools/check-audio.mjs --quick

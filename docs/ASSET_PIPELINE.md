@@ -42,3 +42,23 @@ Keep the art sources and their generated runtime files in the repository. The di
 The loader uses the vector lockup in brand/rocky-racer.svg. Menus reuse the loader markup, and tests/branding.test.js checks the two stay in sync. The embedded WOFF2 fonts live in src/fonts beside their OFL notices. The title, photo export and portable build use Canadian Rocky Racer. Storage keys and peer protocol names remain stable.
 
 The [GitHub Pages build](https://alex-unnippillil.github.io/rockycar/) runs in solo mode. Run `npm run build:pages` and publish only the contents of `dist/` at the root of the `gh-pages` branch. Keep the relative Vite asset paths, third-party notices, and `.nojekyll` file. Commit each new build on top of the previous deployment. Check the Pages workflow and verify the game from the public project URL after deployment.
+
+## Veylan workshop
+
+The stable names and specifications live in `src/vehicles.json`. The first three records are playable. Numeric slots preserve the ordering of chassis data, cockpit instruments, traffic collision envelopes and ghosts. Keep the order when changing a display name. Saves use the stable ID and accept older numeric selections.
+
+From the repository root, run these steps in order to regenerate the fleet. The shipped kits were built with Blender 5.2. The two Python builders read the same vehicle keys as the JavaScript loader.
+
+```sh
+blender -b --factory-startup --threads 1 --python-exit-code 1 --python art/coachwork.py
+blender -b --factory-startup --threads 1 --python-exit-code 1 --python art/roadfleet.py
+node tools/coach-lod.mjs --write
+blender -b --factory-startup --threads 1 --python-exit-code 1 --python art/lampglass.py
+node tools/cockpit-layout.mjs
+blender -b --factory-startup --threads 1 --python-exit-code 1 --python art/cockpit.py
+node tools/inspect.mjs
+```
+
+The first two steps regenerate `art/Veylan.blend`, `art/VeylanRoad.blend` and nine STR1 packets. Rebuild the chase camera index after a topology change. The tests check wing pin placement, brake and tyre geometry, normal winding and [plate mounts](PLATES.md). The inspector writes to the ignored `temp/inspection/` directory.
+
+The Pages build reuses the model loader. It compresses the starter, traffic, scenery, settlements and shore assets in groups. The two optional player cars load on demand. Every decoded file is checked against the production bytes before the build removes the loose copy from `dist/`.

@@ -1,8 +1,39 @@
 # Canadian Rocky Racer verification
 
-## Public build · 23 December 2026
+## Veylan fleet and GitHub Pages · 23 December 2026
 
-The final game suite passed all 412 tests in 63.36 seconds. The separate reference-world run passed 402 in 61.03 seconds, including the two shared branding tests. The suites overlap. The release build took 5.50 seconds. The portable file verified at 132,187,725 bytes. The public game returned HTTP 200. The verifier fetched 64 responses and checked all 84 original assets against the production output after unpacking the model bundles.
+The starting point was `c206bec` on `origin/main`. The original Canadian and reference suites passed 412 and 402 tests. The release suites pass **421 and 411** respectively. These totals overlap. The project has no separate lint or typecheck script. Vite still reports the original large-chunk advisory. The main JavaScript bundle is approximately 659 kB gzipped.
+
+### Checks
+
+The following commands run from the project root with Node 24, Chromium and glslangValidator available. Set `CHROME` to the Chromium executable and `GLSLANG_VALIDATOR` to the validator. The release checks used `SWIFT=1` for software WebGL 2.
+
+```sh
+npm test
+npm run test:reference
+npm run verify:shaders
+npm run verify:drive
+npm run verify:route
+npm run portable
+npm run verify:portable
+node tools/inspect.mjs front rear quarter side nose plate
+node tools/check-rockies.mjs --controls
+node tools/check-rockies.mjs --live
+npm run build:pages
+node tools/check-garage.mjs
+git diff --check
+```
+
+- All 65 shader pairs compiled. The route survey completed and all three players covered 24,000 m in cruise control. The drive test checks finite state and lane position on every tick.
+- The model inspection covers each of six bodies from four angles, plus close-ups of both registration mounts. Local traffic stays under 16,000 triangles per vehicle. The optional front plate adds one draw to the player. The provincial artwork uses a shared canvas texture for the player and reflection.
+- The garage check starts with an obsolete selection, cycles through ten provinces, saves a front override and switches through three vehicles. It reloads in Chromium, checks the result and captures 1280 × 720, 390 × 844, 844 × 390, 1024 × 576 and 768 × 1024 views. The test checks console and WebGL errors and horizontal control overflow.
+- The Pages build compares each of 28 packed files against the production bytes. The seven geometry groups total 11,636,343 bytes on disk, down from 22,568,303. This measurement excludes textures, audio, scripts and separately compressed models. Five groups load initially with a fresh profile. The other cars each have a separate group.
+
+The image checks use software rendering. Hardware frame rates, GPU memory use and end-to-end input latency need a real device. Use **Settings → Video → Show FPS** on the target machine when choosing a graphics preset.
+
+## Previous public build · 23 December 2026
+
+The preceding build passed all 412 tests in 63.36 seconds. The separate reference-world run passed 402 in 61.03 seconds, including the two shared branding tests. The suites overlap. The release build took 5.50 seconds. The portable file verified at 132,187,725 bytes. The public game returned HTTP 200. The verifier fetched 64 responses and checked all 84 original assets against the production output after unpacking the model bundles.
 
 The offline WebGL 2 test drove on the road and switched cameras at the wildlife overpass. It also activated audio, restored a scene and downloaded a PNG. This test ran with software rendering. The hosted preview browser had graphics support disabled, so the live GPU frame rate remains unverified. See the [current results](verification/rocky-racer.txt), [HUD](screens/ui/drive.jpg), [settings](screens/ui/settings.jpg) and [scene inspector](screens/ui/inspector.jpg).
 
