@@ -63,10 +63,12 @@ export class HUD{
       <div class="navigator"><canvas id="map" width="448" height="448" aria-label="Route ahead"></canvas></div>
       <div class="instruments">
         `+dial()+`
+        <div class="blinkers" aria-hidden="true"><i></i><i></i></div>
         <span id="gear">1</span>
         <span id="speed">0</span>
-        <svg id="speedFace" viewBox="-78 -36 156 72" fill="none" stroke="currentColor" stroke-width="5.66" stroke-linecap="butt" stroke-linejoin="round" aria-hidden="true"></svg>
+        <svg id="speedFace" viewBox="-78 -36 156 72" fill="none" stroke="currentColor" stroke-width="6.2" stroke-linecap="butt" stroke-linejoin="round" aria-hidden="true"></svg>
         <span id="units">km/h</span>
+        <span id="vehicleName"></span>
         <div class="assists"><span id="abs">ABS</span><span id="driveMode">Tour</span><span id="tcs">TCS</span></div>
       </div>
       <strong id="duoCount" hidden aria-live="polite"></strong>
@@ -160,11 +162,13 @@ export class HUD{
       this.root.querySelector('.rpm').outerHTML=dial(s.maxRPM)
     }
     if(this.dialVisible){
+      text($('vehicleName'),s.car.name)
+      attribute(this.root,'data-indicator',String(s.signalPhase||0))
       const rpm=clamp(s.rpm/(1000*Math.ceil(s.maxRPM/1000)),0,1)
       if(!this.compact){
         attribute($('needle'),'transform','rotate('+(startAngle+sweep*rpm).toFixed(3)+' 132 132)')
         attribute($('rpmPath'),'stroke-dasharray',(rpm*100).toFixed(4)+' 100')
-        attribute($('rpmPath'),'stroke',s.rpm>.89*s.maxRPM?'#ff634a':'#fff')
+        attribute($('rpmPath'),'stroke',s.rpm>.89*s.maxRPM?'#ff634a':'#65efdf')
       }
       const n=Math.round(v)
       if(n!==this.lastSpeed){

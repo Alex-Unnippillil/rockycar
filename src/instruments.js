@@ -1,4 +1,4 @@
-// Passo Sera tachometer. All markings, including the red line, refer to
+// Driver tachometer. All markings, including the red line, refer to
 // this car's actual limiter. The speed numerals are single-stroke outlines.
 export const startAngle=-126
 export const sweep=252
@@ -32,9 +32,9 @@ export function dial(limit=7850){
   return '<svg class="rpm" viewBox="0 0 264 264" fill="none" aria-hidden="true">'+
     mark(track,'#10171c55',4.2)+mark(track,'#fafbf685',1.25)+
     mark(path(angle,stop,122),'#ff4e3b',3.65)+
-    '<path id="rpmPath" d="'+track+'" pathLength="100" stroke="#65efdf" stroke-dasharray="0 100" stroke-width="4"/>'+
+    '<path id="rpmPath" d="'+track+'" pathLength="100" stroke="#65efdf" stroke-dasharray="0 100" stroke-width="6"/>'+
     mark(minor,'#f9f9f7a8',.845)+mark(mid,'#fcfcfbd4',1.13)+mark(major,'#fff',1.85)+mark(red,'#ff7461',1.28)+
-    '<g text-anchor="middle" font-size="15.3" font-weight="350">'+text+'</g>'+
+    '<g text-anchor="middle" font-size="15.5" font-weight="700">'+text+'</g>'+
     '<g id="needle"><path d="M129.8 3.2H134.2L133.35 26 132 34 130.65 26Z" fill="#65efdf" stroke="#092a33" stroke-opacity=".31" stroke-width=".58"/></g></svg>'
 }
 // The open shapes keep interior counters clear even at low resolution.

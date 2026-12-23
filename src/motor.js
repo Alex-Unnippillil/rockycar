@@ -287,7 +287,7 @@ void main(){
     // A broad, camera-side softbox only in the garage, so night lighting
     // and tunnels never hide the paint, wheel finish or plate preview.
     float fill=(.18+.33*nv+.16*max(0.,N.y))*(1.-.7*nl*shade);
-    color+=fill*(base*.79+vec3(.061,.078,.106))*(1.-.72*envY);
+    color+=studioLight*fill*(base*.79+vec3(.061,.078,.106))*(1.-.72*envY);
   }
   color+=sparkle;
   // A highlight narrower than one pixel can flash between the two

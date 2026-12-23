@@ -1,5 +1,6 @@
 @import './controls.css';
 @import './road-menu.css';
+@import './garage.css';
 /* Keep both typefaces local in the browser and the single-file build. */
 @font-face{font-family:"Space Grotesk";font-style:normal;font-weight:400;font-display:swap;src:url('./fonts/SpaceGrotesk-Regular.woff2?inline') format('woff2')}
 @font-face{font-family:"Space Grotesk";font-style:normal;font-weight:700;font-display:swap;src:url('./fonts/SpaceGrotesk-Bold.woff2?inline') format('woff2')}
@@ -88,7 +89,7 @@ svg{display:block;flex-shrink:0}
 }
 /* Instruments sit over a very soft falloff so they stay readable against the sun. */
 #hud{
- --dial:clamp(164px,min(15.05vw,27.1vh),398px);--map:calc(.893 * var(--dial));
+ --dial:clamp(163px,min(13.65vw,24.6vh),364px);--map:calc(.87 * var(--dial));
  --type:clamp(16px,min(1.412vw,2.52vh),34px);--shade:0 1px 3px #01070bc9,0 1px 11px #10181d88;
  --chrome:#f9fbfc;--accent:var(--ice);
  z-index:1;isolation:isolate;pointer-events:none;color:var(--chrome);font-variant-numeric:tabular-nums;
@@ -98,7 +99,7 @@ svg{display:block;flex-shrink:0}
 #hud button{pointer-events:auto}
 kbd{font:450 1em/1 var(--body);display:inline-flex;align-items:center;justify-content:center;min-width:1.75em;height:1.68em;padding:.1em .36em 0;border:1px solid #ffffff94;border-radius:.28em;color:#fff;letter-spacing:.01em}
 .objective{position:absolute;top:var(--bottom);left:var(--edge);font-size:var(--type);display:flex;align-items:flex-start;gap:1.22em;white-space:nowrap;line-height:1.16}
-.routeUnit{position:relative;min-width:11.4em;padding:.68em .87em .75em;background:linear-gradient(108deg,#05121feb,#091a2bbd);border:1px solid #c6eaff2e;border-radius:.55em;box-shadow:0 3px 15px #0002}
+.routeUnit{position:relative;min-width:11.4em;padding:.68em .87em .75em;background:linear-gradient(108deg,#03101cf5,#061829dc);border:1px solid #c6eaff2e;border-radius:.55em;box-shadow:0 3px 15px #0002}
 .objectiveTitle{display:flex;align-items:center;gap:1.08em}
 #place,#standing span,#discipline,#units,#driveMode{text-transform:uppercase;letter-spacing:.158em}
 #place,#standing span,#discipline{font-size:max(.63em,11px);font-weight:700;line-height:1.22;letter-spacing:.125em;color:var(--ice)}
@@ -131,16 +132,16 @@ kbd{font:450 1em/1 var(--body);display:inline-flex;align-items:center;justify-co
 #fps{position:absolute;right:0;top:3em;font-size:.632em;white-space:nowrap;letter-spacing:.095em}
 .navigator,.instruments{position:absolute;aspect-ratio:1/1}
 .navigator{width:var(--map);height:var(--map);left:calc(var(--edge)*.87);bottom:calc(var(--bottom)*.83)}
-#map{display:block;width:100%;height:100%}
+#map{display:block;width:100%;height:100%;border-radius:50%;background:#04121eb5;box-shadow:0 0 0 1px #e2fdff4a,0 4px 15px #03101935}
 .instruments{width:1em;height:1em;bottom:calc(var(--bottom)*.52);right:calc(var(--edge)*.75);font-size:var(--dial);text-align:center;line-height:1;isolation:isolate}
-.instruments:before{content:"";position:absolute;inset:-15%;background:radial-gradient(circle,#080e14a6 0%,#0d131892 30%,#0e121763 45%,transparent 61%);z-index:-1}
+.instruments:before{content:"";position:absolute;inset:1%;border-radius:50%;background:linear-gradient(135deg,#041321f2,#091625c9);box-shadow:0 0 0 1px #d5f7ff38,0 4px 18px #0310194a;z-index:-1}
 .rpm{position:absolute;inset:0;width:100%;height:100%;font-family:var(--body)}
 #speed{position:absolute;width:1px;height:1px;white-space:nowrap;clip-path:inset(50%);overflow:hidden}
 #gear,#speedFace,#units,.assists{position:absolute;left:50%;transform:translate(-50%,-50%)}
 #gear{top:29.9%;min-width:1.44em;height:1.22em;padding:0 .19em;font-weight:700;font-size:.092em;border:1px solid var(--ice);border-radius:.26em;background:var(--ice);color:var(--slate);text-shadow:none;display:grid;place-items:center}
 #speedFace{top:54.3%;width:.644em;height:.29723em;color:#fff;filter:drop-shadow(0 1px 3px #0008)}
 #units{top:73.75%;font-weight:700;font-size:max(.056em,10px);color:#ffffffce;white-space:nowrap}
-.assists{display:flex;align-items:center;justify-content:center;top:89%;width:92%;line-height:1.24;font-size:max(.048em,9px);font-weight:440;letter-spacing:.11em}
+.assists{display:flex;align-items:center;justify-content:center;top:89.5%;width:76%;line-height:1.24;font-size:max(.048em,9px);font-weight:440;letter-spacing:.11em}
 #abs,#tcs{position:absolute;color:#ffcf61;opacity:0;transition:opacity .2s ease}
 #abs{left:10%}#tcs{right:10%}
 #tcs.active,#abs.active{opacity:1;transition:none}
@@ -242,7 +243,6 @@ kbd{font:450 1em/1 var(--body);display:inline-flex;align-items:center;justify-co
 .subhead small{font-weight:380;color:#f5fcfdbd;font-size:.78em}
 .wide .stack,.wide nav{margin-top:4.29vh;max-height:68vh}
 .wide .selected .end{color:white}
-.garage .subhead{font-size:clamp(22px,2.25vw,48px)}
 .dataRows{width:88%;margin:2vh 0 3vh;font-variant-numeric:tabular-nums}
 .dataRows>div{display:flex;align-items:center;justify-content:space-between;font-size:clamp(13px,1.106vw,25px);padding:1.16vh .16em;border-bottom:1px solid #ffffff26;letter-spacing:.036em}
 .dataRows span{color:#ffffffc9;font-weight:350}
@@ -266,18 +266,18 @@ kbd{font:450 1em/1 var(--body);display:inline-flex;align-items:center;justify-co
 @media (max-aspect-ratio: 4/3){
  #overlay:not(.photo):before{width:calc(max(39vw,350px) + 19vh)}
  .panel{width:max(39vw,350px)}
- #overlay.wide:not(.photo):before{width:calc(max(44vw,393px) + 19vh)}
+ #overlay.wide:not(.photo,.garage,.workshop):before{width:calc(max(44vw,393px) + 19vh)}
  .wide .panel{width:max(44vw,393px)}
 }
 @media (max-width:700px){
  :root{--edge:17px;--bottom:18px}
  #hud{--type:13px;--dial:clamp(103px,25vw,146px)}
  .panel,.wide .panel{width:min(90vw,388px);padding-left:6.5vw}
- #overlay:not(.photo):before,#overlay.wide:not(.photo):before{width:100%;transform:none;left:0;clip-path:none;background:linear-gradient(115deg,#090d11e8,#10161aaa)}
+ #overlay:not(.photo):before,#overlay.wide:not(.photo,.garage,.workshop):before{width:100%;transform:none;left:0;clip-path:none;background:linear-gradient(115deg,#090d11e8,#10161aaa)}
  .panel h1,.wide .panel h1{font-size:clamp(23px,6vw,35px)}
  .hints{font-size:11px;gap:1.13em}
  .hints kbd{display:none}
- .garage .row,.row{gap:.65em;padding-left:.73em}
+ .row{gap:.65em;padding-left:.73em}
  .panel .places{font-size:clamp(10px,2.85vw,13px)}
  .panel .places th,.panel .places td{padding:.87vh .13em}
  .settings .row{font-size:clamp(12px,3.54vw,14px)}
@@ -308,7 +308,6 @@ kbd{font:450 1em/1 var(--body);display:inline-flex;align-items:center;justify-co
  .row,.wide .row{font-size:12px;min-height:32px}
  .hints{font-size:11px;bottom:7px}
  .breadcrumb{font-size:12px}
- .garage .subhead{font-size:17px}
  .dataRows>div{font-size:12px}
  .swatch{width:24px}
 }
@@ -330,14 +329,14 @@ kbd{font:450 1em/1 var(--body);display:inline-flex;align-items:center;justify-co
 .pause nav:has(.row:nth-child(10)) .row{min-height:clamp(32px,5.9vh,100px)}
 .pause nav:has(.row:nth-child(11)) .row{min-height:clamp(31px,5.44vh,97px)}
 @media(max-height:550px){
- #overlay:not(.photo):before,#overlay.wide:not(.photo):before{width:calc(min(55vw,381px) + 21vh)}
+ #overlay:not(.photo):before,#overlay.wide:not(.photo,.garage,.workshop):before{width:calc(min(55vw,381px) + 21vh)}
  .pause .panel,.wide .panel{padding-top:4.3vh}
  .panel .places td,.panel .places th{padding-block:.67vh}
  .panel .places{margin:1.18vh 0}
  .wide .stack,.wide nav,.pause .panel nav{max-height:65vh}
 }
 @media(max-width:700px) and (max-height:550px){
- #overlay:not(.photo):before,#overlay.wide:not(.photo):before{width:100%}
+ #overlay:not(.photo):before,#overlay.wide:not(.photo,.garage,.workshop):before{width:100%}
  .panel,.wide .panel{width:min(85vw,371px)}
 }
 @media (max-width:460px),(max-height:490px){.lapChart{width:98%;font-size:11px}}
@@ -383,14 +382,7 @@ kbd{font:450 1em/1 var(--body);display:inline-flex;align-items:center;justify-co
 @media(max-height:490px) and (min-width:701px){
  .panel .brand,.wide .panel .brand{margin-bottom:2.55vh}
  .panel nav,.panel .stack,.wide nav,.wide .stack,.pause .panel nav{margin-top:2.21vh;max-height:calc(87vh - 45px);padding-bottom:3px}
- .garage .dataRows{display:grid;grid-template-columns:repeat(3,1fr);margin:1vh 0 1.65vh;width:100%}
- .garage .dataRows>div{align-items:flex-start;flex-direction:column;gap:3px;padding:.74vh 0}
- .garage .dataRows span{font-size:10px;letter-spacing:.04em}
- .garage .swatches{margin:.5vh 0}
- .garage .kicker:first-child{display:none}
- .garage .subhead{margin:0 0 .45vh}
- .garage .detail{font-size:11px;line-height:1.2}
- .garage .row,.race .row{min-height:clamp(29px,8vh,35px)}
+.race .row{min-height:clamp(29px,8vh,35px)}
  .race .detail,.standings .detail{font-size:12px;line-height:1.35}
  .race .subhead,.standings .subhead{font-size:15px;margin-bottom:.75vh}
 }
@@ -403,32 +395,6 @@ kbd{font:450 1em/1 var(--body);display:inline-flex;align-items:center;justify-co
  .photo .hints{border-radius:.7em;padding:.37em .21em}
  .photo .hints button{padding-inline:.3em}
  .photo .hints button svg{width:1.08em}
-}
-
-/* In portrait the upper third is reserved for the live garage camera. */
-@media(max-aspect-ratio: 929/1000){
- #overlay.wide:is(.garage,.workshop):before{
-  inset:0;width:100%;transform:none;
-  background:linear-gradient(180deg,#0712196b 0,transparent 11%,transparent 29%,#0a1119df 39%,#0d141bf5 74%)
- }
- :is(.garage,.workshop) .panel{
-  width:100%;padding:36vh 6.5vw 0;align-items:flex-start;pointer-events:none
- }
- :is(.garage,.workshop) .panel .brand{position:absolute;top:23px;left:6.5vw;margin:0;font-size:17px}
- :is(.garage,.workshop) .stack{
-  display:block;margin-top:1.75vh;max-height:calc(64vh - 116px);pointer-events:auto;
-  padding-right:8px;touch-action:pan-y
- }
- :is(.garage,.workshop) .kicker:first-child{display:none}
- :is(.garage,.workshop) .panel h1{font-size:clamp(22px,6.65vw,34px)}
- :is(.garage,.workshop) .panel .subhead{margin:0 0 .58vh;font-size:clamp(18px,4vw,27px)}
- :is(.garage,.workshop) .panel .detail{font-size:12px;line-height:1.33}
- :is(.garage,.workshop) .swatches{justify-content:space-between;margin:.86vh 0;gap:4px;padding-inline:5px}
- :is(.garage,.workshop) .swatch{width:clamp(21px,8.3vw,49px)}
- .garage .dataRows{display:grid;grid-template-columns:repeat(3,1fr);margin:1vh 0 1.65vh;width:100%}
- .garage .dataRows>div{align-items:flex-start;flex-direction:column;gap:4px;padding:.74vh 0}
- .garage .dataRows span{font-size:11px;letter-spacing:.04em}
- :is(.garage,.workshop) .row{min-height:clamp(38px,5.25vh,56px)}
 }
 
 #rockies-tools{
@@ -451,7 +417,21 @@ kbd{font:450 1em/1 var(--body);display:inline-flex;align-items:center;justify-co
 #rockies-tools footer button:last-child{background:var(--ice);color:#10191c;font-weight:bold}
 #rockies-tools small{display:block;line-height:1.53;color:#a0b1b7;padding:7px 0}
 
-#overlay.workshop .row[data-action=province] .end{white-space:normal;text-align:center;line-height:1.15}
-#overlay.workshop .row[data-action=province] .end svg{flex-shrink:0}
-#overlay.workshop .row[data-action=frontPlate]{min-height:max(47px,3.4em)}
-#platePreview{width:5.4em;height:2.7em;border-radius:.24em;box-shadow:0 1px 5px #0008}
+/* Allow the dial to retain its contrast on snow without a full-screen fade. */
+#vehicleName{
+ position:absolute;top:81.6%;left:50%;transform:translateX(-50%);color:#d9f6ff;
+ font:700 max(.049em,9px)/1.1 var(--body);letter-spacing:.09em;text-transform:uppercase;white-space:nowrap
+}
+.blinkers{position:absolute;inset:26% 27% auto;display:flex;justify-content:space-between}
+.blinkers i{
+ width:.086em;height:.067em;background:#ffb03d;visibility:hidden;
+ clip-path:polygon(0 50%,50% 0,50% 26%,100% 26%,100% 74%,50% 74%,50% 100%)
+}
+.blinkers i+i{transform:rotate(180deg)}
+[data-indicator="-1"] .blinkers i:first-child,[data-indicator="1"] .blinkers i+i,[data-indicator="2"] .blinkers i{visibility:visible}
+.compact #vehicleName{display:none}
+.compact .blinkers{top:23%}
+@media(max-width:980px),(max-height:550px){
+ #vehicleName{display:none}
+ #gear{font-size:max(.098em,11px)}
+}

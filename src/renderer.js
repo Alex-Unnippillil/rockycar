@@ -599,7 +599,7 @@ export class Renderer {
     this.funivia.update(d,time)
     this.stella?.update(d,time)
     const shutter=this.motion&&!still&&!orbit
-    this.car.params.studioLight.value=orbit?.garage?1:0
+    this.car.params.studioLight.value=orbit?.garage?1+.64*this.u.nightMix.value:0
     this.updateCar(s,shutter)
     this.cockpit.depthEnabled=this.cabinDepth!==false&&this.adaptive&&!still&&!orbit
     this.positionCamera(s,orbit)

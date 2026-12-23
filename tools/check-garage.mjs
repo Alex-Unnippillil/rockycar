@@ -15,6 +15,7 @@ await mkdir(dir,{recursive:true})
 const args=process.env.SWIFT?['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']:[]
 const browser=await chromium.launch({executablePath:process.env.CHROME,args})
 const page=await browser.newPage({viewport:{width:1280,height:720}})
+page.setDefaultTimeout(180000)
 const errors=[]
 page.on('console',m=>{if(m.type()==='error'||/GL_INVALID|WebGL: INVALID/.test(m.text()))errors.push(m.text())})
 page.on('pageerror',e=>errors.push(String(e)))
@@ -74,7 +75,7 @@ try{
     app.hud.root.hidden=false
   })
   await snap('night')
-  for(const [width,height] of [[390,844],[844,390],[1024,576]]){
+  for(const [width,height] of [[390,844],[844,390],[1024,576],[768,1024]]){
     await page.setViewportSize({width,height})
     await page.evaluate(()=>app.menu.show('garage',2))
     await snap('garage-'+width)
