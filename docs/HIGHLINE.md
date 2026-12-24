@@ -2,6 +2,8 @@
 
 The Canadian route compresses the journey from Calgary to Revelstoke into 24 km. Its grades, bridges, settlements and weather are designed around that short drive. The route is fictional. The scanned props come from an open asset collection and do not represent particular rock formations along Highway 1.
 
+[![Kairo S approaching a van in the Kananaskis passing section with traffic in both directions](screens/pass.webp)](screens/pass.webp)
+
 ## Try it
 
 Start a free drive in a Raven and keep traffic enabled. A broken yellow stripe on your side of the centreline marks ten open stretches. Watch the approaching lane before pulling out. The marking describes the road, and opposing traffic can still be present. For a quick look, press **F8**, set the distance to **4770 m** and close the inspector. The Kananaskis section has rock cuts, windfall and a long view along the road. Try **9782 m** for the timber lodge, **14302 m** for the Lake Louise bridge and **17168 m** for the snowy pass.

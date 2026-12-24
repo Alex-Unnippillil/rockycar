@@ -6,7 +6,7 @@ The Canadian suite passed **444 tests**. The reference suite passed 424, with tw
 
 The 120 Hz endurance simulation drove the full 24 km with each car and traffic disabled. A separate test placed the player, a slower vehicle and approaching traffic side by side near the Kananaskis rock cuts. Each car completed the pass without contact and returned to its lane. The geometry tests check the two metre cross sections and the clearance of all 633 new placements.
 
-The offline build verified all 103 payloads. The static build packed 29 geometry files into seven bundles. The updated field views use Chromium 158 and ANGLE SwiftShader. These are functional checks. No physical display refresh or graphics card benchmark was recorded.
+The offline build verified all 103 payloads. The packaged WebGL player recorded one clean pass and returned to the right lane. It also drew the bridge at 812 m and tunnel at 1550 m without WebGL errors or external HTTP requests. The static build packed 29 geometry files into seven bundles. The updated field views use Chromium 158 and ANGLE SwiftShader. These are functional checks. No physical display refresh or graphics card benchmark was recorded.
 
 [Road, rendering and asset details](HIGHLINE.md)
 
