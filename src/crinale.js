@@ -3,6 +3,7 @@ import {canada,world} from './world/world-registry.js'
 // another camera-facing skyline. Neighbouring road sections share rows.
 // Only elevation is stored; the route table provides x, z and heading.
 import * as T from 'three'
+import {stripBounds} from './strip-view.js'
 import {binary} from './asset.js'
 import {sidePoint,LENGTH,clamp} from './route.js'
 import {common} from './light.js'
@@ -113,12 +114,14 @@ export class Crinale{
     root.frustumCulled=false
     root.renderOrder=9
     this.reach=u.terrainReach.value
+    if(canada)this.bounds=stripBounds(geo,step/3*12,true)
   }
-  update(d,view,around){
+  update(d,view,around,visible){
     this.reach.set(view.ahead,view.back)
     const start=clamp(Math.floor((d+(around?-3710:.65*view.ahead)-lo)/pitch),0,rows-1)
     const end=clamp(Math.ceil((d+3710-lo)/pitch),0,rows-1)
-    this.geometry.setDrawRange(start*step,(end-start)*step)
+    if(visible)visible.clip(this.geometry,this.bounds,start*step,end*step)
+    else this.geometry.setDrawRange(start*step,(end-start)*step)
   }
 }
 export async function loadCrinale(u){

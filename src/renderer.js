@@ -588,7 +588,6 @@ export class Renderer {
     this.barriers.apply(s.rails,this.chunks,this.index)
     this.rig.update(d,time)
     this.u.timedRun.value=Number(!!(s.racing||s.competing))
-    this.valley?.update(d)
     this.forte?.update(d,time)
     this.cascade.update(d,this.nature.density)
     this.observatory.update(d,time)
@@ -614,7 +613,9 @@ export class Renderer {
     collectLamps(this.u.lampOutput.value,this.car,this.localCars,this.reflector)
     this.scene.updateMatrixWorld()
     const around=!!orbit||this.look.enabled||this.incident
-    this.crinale.update(d,this.view,around)
+    // Layer 7 is used only by the main camera. Its view is now final.
+    this.valley?.update(d,this.camera)
+    this.crinale.update(d,this.view,around,this.valley?.view)
     this.bridges.update(d,this.view,around)
     this.tunnels.update(d,this.view,around)
     this.nature.populate(d,this.force,around,this.cockpit.root.visible,this.camera)

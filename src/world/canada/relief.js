@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {LENGTH,sidePoint,terrainHeight,altitude,channel,smooth,noise,mix} from '../../route.js'
+import {stripBounds,StripView} from '../../strip-view.js'
 import {common} from '../../light.js'
 import {reaches} from './route.js'
 
@@ -90,15 +91,19 @@ export function riverMaterial(u){
       gl_FragColor=vec4(aerial(c,P),1.);
     }`})
 }
-function grid(points,meta,cols){
+function grid(points,meta,cols,starts){
   const g=new T.BufferGeometry(),idx=[]
   g.setAttribute('position',new T.Float32BufferAttribute(points,3))
   g.setAttribute('mask',new T.Float32BufferAttribute(meta,2))
-  for(let i=cols;i<points.length/3;i++)if(i%cols){
-    const a=i-cols-1
-    idx.push(a,a+1,i-1,i-1,a+1,i)
+  for(let row=cols;row<points.length/3;row+=cols){
+    if(starts?.has(row))continue
+    for(let col=1;col<cols;col++){
+      const i=row+col,a=i-cols-1
+      idx.push(a,a+1,i-1,i-1,a+1,i)
+    }
   }
-  g.setIndex(idx);g.computeVertexNormals()
+  g.setIndex(idx)
+  if(!starts)g.computeVertexNormals()
   return g
 }
 function bank(side,options){
@@ -117,10 +122,10 @@ function bank(side,options){
   return grid(v,m,lateral.length)
 }
 export function waterGrid(){
-  const v=[],m=[]
+  const v=[],m=[],starts=new Set()
   for(const [a,b,,width] of reaches){
-    // Collapse the caps below the bed, so different reaches can share
-    // one strip without a long triangle between river mouths.
+    // A separate index run per reach. No geometry spans a dry valley.
+    starts.add(v.length/3)
     for(let d=a;d<=b;d+=4){
       const r=channel(d)
       for(let i=-4;i<=4;i++){
@@ -130,11 +135,12 @@ export function waterGrid(){
       }
     }
   }
-  return grid(v,m,9)
+  return grid(v,m,9,starts)
 }
 export class Valley{
   constructor(scene,u){
     this.sides=[]
+    this.view=new StripView()
     this.material=rangeMaterial(u)
     for(const s of [-1,1]){
       const mesh=new T.Mesh(new T.BufferGeometry(),this.material)
@@ -145,18 +151,22 @@ export class Valley{
     this.rebuild({seed:917,height:1,roughness:.65})
     this.water=new T.Mesh(waterGrid(),riverMaterial(u))
     this.water.layers.set(7);this.water.name='Glacial lakes and rivers'
+    this.water.bounds=stripBounds(this.water.geometry,16*24)
     scene.add(this.water)
   }
   rebuild(options){
     for(const [i,m] of this.sides.entries()){
       const g=bank(i?1:-1,options)
       m.geometry.dispose();m.geometry=g
+      m.bounds=stripBounds(g,(lateral.length-1)*2*8)
     }
   }
-  update(d){
+  update(d,camera){
+    this.view.set(camera)
     const n=(lateral.length-1)*6
     const a=Math.max(0,Math.floor((d-start-3900)/pitch))
     const b=Math.ceil((d-start+3900)/pitch)
-    for(const m of this.sides)m.geometry.setDrawRange(a*n,(b-a)*n)
+    for(const m of this.sides)this.view.clip(m.geometry,m.bounds,a*n,b*n)
+    this.view.clip(this.water.geometry,this.water.bounds)
   }
 }
