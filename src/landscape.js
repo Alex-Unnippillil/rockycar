@@ -20,8 +20,14 @@ export class Landscape {
         if(this.contains(kind,index)&&!this[kind].has(index))this[kind].set(index,data)
         this.advance()
       }
-      this.worker.onerror=()=>{this.worker?.terminate();this.worker=null}
+      this.worker.onerror=()=>this.stopWorker()
     }catch{this.worker=null}
+  }
+  stopWorker(){
+    this.worker?.terminate()
+    this.busy=false
+    this.worker=null
+    this.next=[]
   }
   ahead=13
   forest=9
@@ -43,18 +49,30 @@ export class Landscape {
   }
   warm(at){
     if(at===this.at)return
+    const reverse=at<this.at
     this.at=at
     this.next=[]
-    const add=(kind,index)=>this.next.push({kind,index:at+index})
+    const add=(kind,index)=>{
+      const key=at+index
+      if(!this[kind].has(key))this.next.push({kind,index:key})
+    }
     for(const kind of ['road','grove','soil'])for(const i of this[kind].keys()){
       if(!this.contains(kind,i))this[kind].delete(i)
     }
-    // Position changes smaller than one chunk ordinarily enqueue two items.
-    for(let i=0;i<=this.ahead;i++){
-      add('road',i)
-      if(i<=this.forest)add('grove',i)
-      if(i<this.rear){add('road',-i-1);add('grove',-i-1)}
-      if(i===2){add('soil',0);add('soil',1);add('soil',-1)}
+    // Work from the car outward, giving the direction of travel priority.
+    // A one-chunk move normally needs just three new packets. The contact
+    // tile reuses the two approach groves already in the worker's cache.
+    add('road',0);add('grove',0)
+    for(let i=1;i<=Math.max(this.ahead,this.forest,this.rear);i++){
+      const first=reverse?-i:i
+      for(let side=0;side<2;side++){
+        const j=side?-first:first
+        if(j>=-this.rear&&j<=this.ahead)add('road',j)
+        if(j>=-this.rear&&j<=this.forest)add('grove',j)
+      }
+      if(i===1){
+        add('soil',0);add('soil',first);add('soil',-first)
+      }
     }
     this.advance()
   }
@@ -64,7 +82,7 @@ export class Landscape {
       const job=this.next.shift()
       if(this[job.kind].has(job.index))continue
       this.busy=true
-      this.worker.postMessage(job)
+      try{this.worker.postMessage(job)}catch{this.stopWorker()}
       break
     }
   }

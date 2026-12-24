@@ -5,7 +5,7 @@ import {lampField} from './lamp-field.js'
 import {climate} from './climate.js'
 import {materialImage} from './surface-images.js'
 import {tunnelLampColors} from './tunnels-light.js'
-import {mix,smooth,tunnels,ranges,tunnelShade} from './route.js'
+import {altitude,mix,smooth,tunnels,ranges,tunnelShade} from './route.js'
 
 export const surfaceFiles=['weather','chip','fields','beads','bark','schist','slate','groves','treeline.webp','luce.webp','tramonto.webp','aretes.webp',...(canada?highlineMaps:[])]
 export async function fetchMaps(names,onLoad,images){
@@ -32,7 +32,7 @@ export class LightRig {
       shadeLastVP:U(M()), shadeLast:U(null), shadeHistory:U(0),
       probe:U(null),mirrorMap:U(null), mirrorVP:U(M()),
       terrainReach:U(new T.Vector2(930,467)),
-      clock:U(0),dusk:U(0),seaGate:U(0),waterLevel:U(0),rangeShift:U(0),snowLine:U(442),snowfall:U(0),snowCover:U(0),autumn:U(0),hazeBoost:U(0),nightMix:U(0),
+      valleyAir:U(new T.Vector3()),clock:U(0),dusk:U(0),seaGate:U(0),waterLevel:U(0),rangeShift:U(0),snowLine:U(442),snowfall:U(0),snowCover:U(0),autumn:U(0),hazeBoost:U(0),nightMix:U(0),
       damp:U(1), rain:U(0), rainCloud:U(0), canopySample:U(new T.Vector2()),under:U(0), tunnelHue:U(V(.98,.90,.76)), odometer:U(0), forest:U(0), sight:U(650),
       eyePos:U(V()),playerPos:U(V()),playerDir:U(V()), brakePower:U(0),lampsOn:U(0),wind:U(0),
       lampOutput:U(lampField()),
@@ -81,6 +81,19 @@ export class LightRig {
       u.bounce.value.set(.136,.163,.214)
       u.mist.value.set(.108,.137,.193)
     }
+    if(canada){
+      // Cooler skylight above the inversion, warm direct light on
+      // exposed snow. Keep the fixed sun direction shared by all passes.
+      const base=altitude(d),high=smooth(78,318,base)
+      const pool=smooth(3100,5700,d)*(1-.37*high)
+      const frost=.29*wetness+.34*cover+.26*a+.29*this.local.mountainFog
+      u.valleyAir.value.set(base+38,pool*frost,night?0:a*(1-cover))
+      if(!night){
+        u.bounce.value.z+=.034*high
+        u.keyLight.value.x+=.084*high*(1-cover)
+        u.mist.value.x-=.047*high*(1-a)
+      }
+    }
     u.under.value=tunnelShade(d)
     u.odometer.value=d
     const tunnel=ranges(d,tunnels,281)
@@ -103,6 +116,7 @@ export const common=/*glsl*/`
 uniform vec3 sun, keyLight, bounce, mist, eyePos, playerPos, playerDir;
 uniform sampler2DShadow shadeDepth,shadeLast;
 uniform mat4 shadeLastVP;
+uniform vec3 valleyAir;
 uniform float shadeHistory,snowfall,snowCover,autumn,hazeBoost,nightMix;
 uniform sampler2D fields;
 uniform mat4 shadeVP;
@@ -115,13 +129,24 @@ vec3 fogTint(vec3 v){
   float k=sunShaft(v);
   return mist*(.78+.22*k)+vec3(.132,.082,.027)*k*(1.-rainCloud);
 }
+float valleyMist(vec3 p){
+  // Thin valley layer. Integrate the view segment at its midpoint with
+  // a soft upper limit so the view clears as the camera climbs.
+  return valleyAir.y*(1.-smoothstep(-31.,86.,.5*(cameraPosition.y+p.y)-valleyAir.x));
+}
+float airOpacity(vec3 p,float dist){
+  // The locally sampled forest must not turn the whole skyline opaque.
+  float lift=${canada?'smoothstep(21.,152.,p.y-playerPos.y)':'0.'};
+  float thick=hazeBoost+mix(.00082+forest*.00197,.00043,lift)+rainCloud*.00581;
+  ${canada?'thick+=.00079*valleyMist(p);':''}
+  float haze=1.-exp(-dist*thick);
+  float falloff=smoothstep(.64,1.,dist/sight);
+  return haze+falloff*(1.-haze)*mix(.56,.084,lift);
+}
 vec3 aerial(vec3 col,vec3 p){
   vec3 ray=p-cameraPosition;
   float dist=length(ray);
-  float thick=hazeBoost+.00082+forest*.00197+rainCloud*.00581;
-  float haze=1.-exp(-dist*thick);
-  float falloff=smoothstep(.64,1.,dist/sight);
-  return mix(col,fogTint(ray/max(.001,dist)),haze+falloff*(1.-haze)*.56);
+  return mix(col,fogTint(ray/max(.001,dist)),airOpacity(p,dist));
 }
 vec3 ambientLight(vec3 n,vec3 p){
   // A cool overhead hemisphere and a warmer, weaker ground return.
@@ -270,8 +295,10 @@ vec3 mountain(vec3 d,float u,float angle,vec3 sky){
   float cloudShade=smoothstep(.29,.69,.77*billow.g+.23*eddies.r);
   ridge*=1.-.174*cloudShade*clearRidge;
   ridge+=mix(vec3(.099,.093,.082),vec3(.43,.221,.132),dusk)*aspectLight*clearRidge*(1.-.6*cloudShade);
-  vec3 valleyAir=mix(vec3(.459,.578,.689),fogTint(d),.63);
-  ridge=mix(ridge,valleyAir,(.265-.239*summit)*(1.-.6*dusk));
+  vec3 coldAir=mix(vec3(.459,.578,.689),fogTint(d),.63);
+  ridge=mix(ridge,coldAir,(.265-.239*summit)*(1.-.6*dusk));
+  ridge+=valleyAir.z*vec3(.122,.034,.012)*snow*aspectLight*clearRidge;
+  fog+=valleyAir.y*lowMist*(1.-fog)*.45;
   `:''}
   ridge=mix(ridge,fogTint(d)*1.126,fog);
   ridge+=cosSun*cosSun*vec3(.091,.077,.062)*(1.-.734*summit);

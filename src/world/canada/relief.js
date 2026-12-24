@@ -1,7 +1,8 @@
+import {binary} from '../../asset.js'
 import * as T from 'three'
-import {LENGTH,sidePoint,terrainHeight,altitude,channel,smooth,noise,mix,bridges,ranges,heading} from '../../route.js'
+import {LENGTH,sidePoint,terrainHeight,mountainRelief,altitude,channel,smooth,noise,mix,bridges,ranges,heading} from '../../route.js'
 import {stripBounds,StripView} from '../../strip-view.js'
-import {common} from '../../light.js'
+import {common,skyFunctions} from '../../light.js'
 import {reaches} from './route.js'
 
 // A continuous rock fold on each side. The inner rows tuck under the
@@ -22,7 +23,7 @@ export function summit(d,l,seed=917){
   const crest=smooth(390,815,x)*(1-smooth(1070,1530,x))
   const cut=crest*(170*spine**3+72*tooth**3-104*(1-rib)**2)
   const mass=(478+215*fold+rib*119+sisters+cut*rock)*mix(.235,1,rock)
-  return altitude(d)-53+flank*mass*(1-smooth(1140,2260,x))+
+  return altitude(d)-53+mountainRelief(d,l)+flank*mass*(1-smooth(1140,2260,x))+
     32*noise(d*.012,u*2.8)*smooth(125,420,x)
 }
 const vertex=/*glsl*/`
@@ -47,7 +48,7 @@ const vertex=/*glsl*/`
   }
 `
 export function rangeMaterial(u){
-  return new T.ShaderMaterial({uniforms:u,side:T.DoubleSide,vertexShader:vertex,fragmentShader:common+/*glsl*/`
+  return new T.ShaderMaterial({uniforms:u,side:T.DoubleSide,vertexShader:vertex,fragmentShader:common+skyFunctions+/*glsl*/`
     uniform sampler2D schist,groves,cliff;
     uniform float snowLine;
     varying vec3 P,N;
@@ -83,6 +84,11 @@ export function rangeMaterial(u){
       float trees=treeline*smoothstep(.32,.84,shelf+.3*grovesAt.b);
       vec3 fir=mix(vec3(.067,.112,.113),vec3(.252,.328,.202),grovesAt.g);
       fir*=.41+.75*grovesAt.r+.37*grovesAt.b+.25*rib;
+      // A slope break catches weathered scree. Reuse the rock samples so
+      // the fine debris reads at the same scale under every quality setting.
+      float talus=smoothstep(.49,.83,shelf)*(1.-smoothstep(.82,.98,shelf));
+      talus*=smoothstep(22.,149.,altitude)*(.32+.68*pocket);
+      shale=mix(shale,vec3(.443,.41,.374)*(.9+.81*ledge+.29*layer),.53*talus);
       vec3 albedo=mix(shale,fir,trees);
       // Accumulation favours lee gullies. Keep rock ribs bare above
       // the snow line, and catch the last warm light on exposed crests.
@@ -90,6 +96,10 @@ export function rangeMaterial(u){
       float settled=smoothstep(.29,.84,shelf+.29*pocket+.24*rib-.13*exposure.y);
       float snow=settled*smoothstep(-66.,68.,frost+stone*92.);
       albedo=mix(albedo,vec3(.901,.952,1.)*(.96+.21*ledge),snow);
+      // Blue firn collects in the shaded folds below the Divide.
+      float glacier=smoothstep(10360.,12600.,-P.z)*(1.-smoothstep(15500.,17280.,-P.z));
+      float blue=glacier*snow*smoothstep(.03,.56,pocket)*smoothstep(200.,420.,altitude);
+      albedo=mix(albedo,vec3(.591,.795,.879)*(.968+.2*strata),blue*.74);
       vec3 face=safeNorm(n+vec3(faults.r-.5,.62*strata,rib)*(.42-.29*trees));
       float direct=max(0.,dot(face,sun));
       float openSky=(.65+.43*n.y)*(1.-.44*pocket);
@@ -97,9 +107,17 @@ export function rangeMaterial(u){
       vec3 key=keyLight*(.045+direct*.92)*(1.-.64*pocket);
       vec3 color=albedo*(diffuse+key);
       color+=keyLight*(.061+.091*dusk)*exposure.y*smoothstep(.15,.85,direct);
-      float haze=1.-exp(-d*(.00037+.00015*trees+rainCloud*.0036+hazeBoost));
-      haze=mix(haze,.98,smoothstep(2490.,4100.,d));
-      gl_FragColor=vec4(mix(color,fogTint(v),haze),1.);
+      // A sloping cloud shelf hugs the lower faces. The existing fields
+      // lookup breaks up its edges without another noise texture.
+      float shelfCloud=1.-smoothstep(10.,91.,abs(P.y-valleyAir.x-62.-51.*rib-34.*layer));
+      color+=valleyAir.z*vec3(.162,.042,.013)*snow*direct*(1.-pocket);
+      float haze=1.-exp(-d*(.00037+.00015*trees+rainCloud*.0036+hazeBoost+.00079*valleyMist(P)));
+      haze+=(1.-haze)*shelfCloud*valleyAir.y*.58*smoothstep(225.,950.,d);
+      // Return the same sky radiance as the background before the far
+      // survey cutoff. Flat fog here used to leave pale triangular peaks.
+      vec3 lit=mix(color,fogTint(v),haze);
+      if(d>1960.)lit=mix(lit,atmosphere(v),smoothstep(1960.,3290.,d));
+      gl_FragColor=vec4(lit,1.);
     }`})
 }
 export function riverMaterial(u){
@@ -184,26 +202,71 @@ function grid(points,meta,cols,starts){
   if(!starts)g.computeVertexNormals()
   return g
 }
-function bank(side,options){
-  const v=[],m=[]
+const defaults={seed:917,height:1,roughness:.65}
+const count=(1+(end-start)/pitch)*lateral.length
+const signature=0x5247
+export function surveyRange(side,options=defaults){
+  const samples=new Float32Array(count)
+  let next=0
   for(let d=start;d<=end;d+=pitch){
     const base=altitude(d),r=side<0?channel(d):null
     for(const x of lateral){
-      const l=x*side,p=sidePoint(d,l),q=smooth(156,346,x)
+      const l=x*side,q=smooth(156,346,x)
       const stone=summit(d,l,options.seed)
       const rough=options.roughness*noise(d*.023,x*.025)*mix(19,54,smooth(2220,4360,d))
       const peak=base+(stone-base+rough)*options.height
       const ground=x<346?terrainHeight(d,l)-14:base
-      p.y=mix(ground,peak,q)
+      let elevation=mix(ground,peak,q)
       if(r&&x<350){
         // Follow the surveyed bed through the wide lakes. Blending the
         // coarse flank straight through the water produced grey spikes.
         const dry=x+r.left
         const beach=r.level-7+Math.max(0,dry+3)*.72+noise(d*.04,x*.11)
         const underBank=Math.min(ground-9,beach)
-        p.y=mix(p.y,Math.min(p.y,underBank),r.fade*(1-smooth(41,116,dry)))
+        elevation=mix(elevation,Math.min(elevation,underBank),r.fade*(1-smooth(41,116,dry)))
       }
-      v.push(p.x,p.y,p.z);m.push(base,x)
+      samples[next++]=elevation
+    }
+  }
+  return samples
+}
+
+// The launch survey is quantized to 1/16 m. The inspector still generates
+// arbitrary seeds at full precision. Both routes share the same grid.
+export function encodeRanges(){
+  const packed=new Int16Array(2+2*count)
+  packed[0]=signature;packed[1]=1
+  let k=2
+  for(const side of [-1,1])for(const h of surveyRange(side)){
+    if(!Number.isFinite(h)||Math.abs(h)>=2047)throw Error('Mountain elevation out of range')
+    packed[k++]=Math.round(h*16)
+  }
+  return packed
+}
+export function decodeRanges(buffer){
+  if(buffer.byteLength!==4+4*count)return null
+  const data=new Int16Array(buffer)
+  if(data[0]!==signature||data[1]!==1)return null
+  return [data.subarray(2,2+count),data.subarray(2+count)]
+}
+export async function loadRanges(){
+  try{
+    const response=await binary('./models/ranges-ca.bin')
+    return response.ok?decodeRanges(await response.arrayBuffer()):null
+  }catch{return null}
+}
+function bank(side,options,stored){
+  const v=new Float32Array(count*3),m=new Float32Array(count*2)
+  const heights=stored||surveyRange(side,options)
+  const point=new T.Vector3()
+  let k=0
+  for(let d=start;d<=end;d+=pitch){
+    const base=altitude(d)
+    for(const x of lateral){
+      sidePoint(d,x*side,0,point)
+      v[3*k]=point.x;v[3*k+1]=heights[k]*(stored?.0625:1);v[3*k+2]=point.z
+      m[k*2]=base;m[k*2+1]=x
+      k++
     }
   }
   const cols=lateral.length,g=grid(v,m,cols)
@@ -250,7 +313,7 @@ export function waterGrid(){
   return g
 }
 export class Valley{
-  constructor(scene,u){
+  constructor(scene,u,survey=null){
     this.sides=[]
     this.view=new StripView()
     this.material=rangeMaterial(u)
@@ -260,15 +323,15 @@ export class Valley{
       mesh.name=s<0?'West range':'East range'
       mesh.layers.set(7);mesh.frustumCulled=false;scene.add(mesh)
     }
-    this.rebuild({seed:917,height:1,roughness:.65})
+    this.rebuild(defaults,survey)
     this.water=new T.Mesh(waterGrid(),riverMaterial(u))
     this.water.layers.set(7);this.water.name='Glacial lakes and rivers'
     this.water.bounds=stripBounds(this.water.geometry,16*24)
     scene.add(this.water)
   }
-  rebuild(options){
+  rebuild(options,survey=null){
     for(const [i,m] of this.sides.entries()){
-      const g=bank(i?1:-1,options)
+      const g=bank(i?1:-1,options,survey?.[i])
       m.geometry.dispose();m.geometry=g
       m.bounds=stripBounds(g,(lateral.length-1)*2*8)
     }

@@ -1,4 +1,5 @@
 import {canada} from './world/world-registry.js'
+import hazard from './world/canada/pass-marker.json' with {type:'json'}
 import {canadianWorks} from './world/canada/structures.js'
 import * as T from 'three'
 import {creekMesh,joinCreek} from './creek.js'
@@ -142,6 +143,26 @@ function handrail(b,d){
     }
   }
 }
+// Contrasting diagonal stripes descend toward the travel lanes. Stamp
+// mirrored boards into the live and distant barrier batches together.
+const hazardPaint=[[.357,.367,.38],[1,.682,.043],[.023,.027,.031],[.577,.592,.619]]
+function bridgeBoards(b,d,entry){
+  const a=heading(d),cx=Math.cos(a),sz=Math.sin(a)
+  const point=new V(),{v,i}=hazard
+  for(const side of [-1,1]){
+    const root=roadPoint(d,side*(4.96+widening(d)),-.196)
+    const offset=b.pos.length/3
+    for(let n=0;n<v.length;n+=4){
+      const x=v[n]*side*.0001,z=v[n+2]*entry*.0001,tag=v[n+3]-20
+      point.set(root.x+cx*x-sz*z,root.y+v[n+1]*.0001,root.z+sz*x+cx*z)
+      b.vertex(point,tag===1?2.11:tag===2?.03:.67,tag===1?.117:0,hazardPaint[tag])
+    }
+    for(let n=0;n<i.length;n+=3){
+      const reverse=side!==entry
+      b.idx.push(offset+i[n],offset+i[n+(reverse?2:1)],offset+i[n+(reverse?1:2)])
+    }
+  }
+}
 function fixtures(b,g,d){
 
   const tunnel=ranges(d,tunnels,4)
@@ -150,6 +171,10 @@ function fixtures(b,g,d){
   if(!tunnel){
     const pins=b.idx.length
     markers(b,d)
+    if(canada){
+      const span=ranges(d,bridges,6)
+      if(span&&(d===span[0]-6||d===span[1]+6))bridgeBoards(b,d,d<span[0]?1:-1)
+    }
     for(let i=pins;i<b.idx.length;i++)b.contour.push(b.idx[i])
     for(const side of [-1,1]){
       const kind=railKind(d,side)

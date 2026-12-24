@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {canada} from './world/world-registry.js'
+import {hubTrim} from './world/canada/pass-trim.js'
 import {attachExhaust} from './exhaust.js'
 import {frontMount} from './front-mount.js'
 import {plateTexture,registrationHeight} from './registration.js'
@@ -56,7 +58,8 @@ export async function vehicleData(id,lite=false){
   const slot=lite&&id>=6?id-3:id
   const variant=local?id:platform
   const label=local?localVehicles[id-3]:garage[slot].name
-  return prepareCalipers({id:platform,slot,variant,label,lite,offset,radius,frontRadius,rear,front,tail,body:group(),wheel:group()})
+  const body=group(),wheel=group()
+  return prepareCalipers({id:platform,slot,variant,label,lite,offset,radius,frontRadius,rear,front,tail,body,wheel:canada&&!lite?hubTrim(wheel):wheel})
 }
 const vertexShader=/*glsl*/`
 varying vec3 vLocal,vWorld,vNormal,vFace;
@@ -125,6 +128,7 @@ vec3 finishColor(int m){
   if(m==14)return vec3(.053,.056,.064);
   if(m==15)return vWheel.x>=0.&&coachFinish.z>.5?forgedRim(coachFinish.z):vec3(.126,.14,.164);
   if(m==16)return vec3(.74,.053,.015);
+  if(m==24)return vec3(.84,.078,.027);
   if(m==17)return vec3(.23,.22,.21);
   if(m==18)return vec3(.092,.091,.088);
   if(m==19)return vec3(.018,.021,.023);
@@ -154,7 +158,7 @@ void main(){
   float satin=float(m==0&&coachFinish.y==1.);
   float nacre=float(m==0&&coachFinish.y==2.);
   float clear=float(m==0||m==1||m==2||m==7||m==14);
-  float metal=float(m==4||m==5||m==15||m==17||m==21);
+  float metal=float(m==4||m==5||m==15||m==17||m==21||m==24);
 #ifndef LITE
   if(vWheel.x>=0.){
     // Keep an anodised finish on the Strix spokes and Kairo centre lock.

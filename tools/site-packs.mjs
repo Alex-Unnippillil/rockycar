@@ -12,7 +12,7 @@ import assert from 'node:assert/strict'
 const sets=[
   ['start',[carFile(starter),'pass.bin','pace.bin']],
   ['traffic',Array.from({length:6},(_,i)=>carFile(i,true))],
-  ['scenery',['ali','argine','cascata','crinale'+world.suffix,'cronometro','falesia',...(world.id==='canada'?['highline']:[]),'funivia','ivy','lampglass','osservatorio',
+  ['scenery',['ali','argine','cascata','crinale'+world.suffix,'cronometro','falesia',...(world.id==='canada'?['highline','ranges-ca']:[]),'funivia','ivy','lampglass','osservatorio',
     'pietra','porto','rami','sottobosco','stella'].map(n=>n+'.bin')],
   ['settlements',['villages.bin']],
   ['shores',['riva'+world.suffix+'.bin']],

@@ -1,3 +1,4 @@
+import {summit} from '../src/world/canada/relief.js'
 import {channel} from '../src/route.js'
 import {canada,world} from '../src/world/world-registry.js'
 // Generate the relief plate from the same world survey as the drivable road.
@@ -48,7 +49,18 @@ for(let j=0;j<h;j++){
     a=mix(a,ridge,smooth(74,141,r))
     if(canada){
       const water=channel(along)
-      if(r< -166)a=terrainHeight(along,r)
+      // Use the actual ridge and valley survey on both sides of the
+      // highway. Keep the same near/far overlap as Valley.bank.
+      if(Math.abs(r)>74){
+        const side=r<0?-32:32
+        const edge=sidePoint(along,side,0,p)
+        const station=along+edge.z-z,offset=x-edge.x+side
+        const dist=abs(offset)
+        const bank=dist<346?terrainHeight(station,offset):0
+        const ridge=dist>156?summit(station,offset):bank
+        const elevation=mix(bank,ridge,smooth(156,346,dist))
+        a=mix(a,elevation,smooth(74,118,abs(r)))
+      }
       if(water&&r>water.left&&r<water.right)a=-3
       else a=max(1,a)
     }
@@ -80,7 +92,7 @@ for(let j=0;j<h;j++)for(let i=0;i<w;i++){
     g=(114-36*forest+46*pale)*shade
     b=(69-12*forest+53*pale)*shade
     const village=kind===3&&a>3?1:0
-    const snow=smooth(330,407,a+54*m+24*m3+6*sand)*smooth(15302,17305,-z)*smooth(18451,17465,-z)
+    const snow=canada?smooth(380,511,a+46*m+27*m3+7*sand)*smooth(2900,4480,-z):smooth(330,407,a+54*m+24*m3+6*sand)*smooth(15302,17305,-z)*smooth(18451,17465,-z)
     if(village){
       const brick=noise(Math.floor((x+.4*z)/8),Math.floor((z-x*.4)/9))
       r+=64+67*brick;g+=39+44*brick;b+=35+34*brick

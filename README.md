@@ -2,7 +2,7 @@
 
 <div align="center">
 
-**[Play Canadian Rocky Racer](https://alex-unnippillil.github.io/rockycar/)** &nbsp; · &nbsp; [Mountain courier](#mountain-courier) &nbsp; · &nbsp; [Online multiplayer](#online-multiplayer) &nbsp; · &nbsp; [Summit](#summit) &nbsp; · &nbsp; [Alpine sprints](#alpine-sprints) &nbsp; · &nbsp; [Instruments](#instruments) &nbsp; · &nbsp; [Garage](#garage) &nbsp; · &nbsp; [Controls](#controls) &nbsp; · &nbsp; [Route guide](#route-guide) &nbsp; · &nbsp; [Run locally](#run-locally)
+**[Play Canadian Rocky Racer](https://alex-unnippillil.github.io/rockycar/)** &nbsp; · &nbsp; [Mountain pass](#mountain-pass) &nbsp; · &nbsp; [Mountain courier](#mountain-courier) &nbsp; · &nbsp; [Online multiplayer](#online-multiplayer) &nbsp; · &nbsp; [Summit](#summit) &nbsp; · &nbsp; [Alpine sprints](#alpine-sprints) &nbsp; · &nbsp; [Instruments](#instruments) &nbsp; · &nbsp; [Garage](#garage) &nbsp; · &nbsp; [Controls](#controls) &nbsp; · &nbsp; [Route guide](#route-guide) &nbsp; · &nbsp; [Run locally](#run-locally)
 
 </div>
 
@@ -17,6 +17,18 @@ Drive west from the Calgary foothills to Revelstoke on a **24 km mountain road**
 | Lake Louise | Yoho in winter | Kicking Horse Canyon |
 | :---: | :---: | :---: |
 | [![Glacial water from the overlook](docs/screens/lake.webp)](docs/screens/lake.webp) | [![Kairo S in snowfall](docs/screens/snow.webp)](docs/screens/snow.webp) | [![Elevated crossing at sunset](docs/screens/canyon.webp)](docs/screens/canyon.webp) |
+
+## Mountain pass
+
+Take the westbound road into the Bow Valley to see stepped rock ledges and riverbank groves. The route climbs past the glacial bowls at Lake Louise, follows the narrow wall of Kicking Horse Canyon and reaches the avalanche chutes below Rogers Pass. This is a compressed, fictional 24 km drive inspired by the corridor.
+
+| Jumpingpound Creek | Bow River | Continental Divide |
+| --- | --- | --- |
+| [![Bridge hazard markers on wet pavement](docs/screens/pass/approach.webp)](docs/screens/pass/approach.webp) | [![Cabin nitro indicator and Bow River bridge](docs/screens/pass/boost.webp)](docs/screens/pass/boost.webp) | [![Lake Louise mountain basin](docs/screens/pass/divide.webp)](docs/screens/pass/divide.webp) |
+
+Use **C** to cycle to the driver's seat. The ten lights on the dash show your nitro reserve. Hold **Shift** while accelerating to use it. The strip changes color when the tank runs low and refills as the system recharges. Each of the 11 bridges has striped reflectors at both ends. Try **L** at night to see the return from the high beams.
+
+**Returning players** can open the [current game](https://alex-unnippillil.github.io/rockycar/?play=pass) in a fresh tab if an older page is still open. If the game download is interrupted, choose **Reload game**. No storage reset is needed.
 
 ## Mountain courier
 
@@ -210,6 +222,10 @@ Open the local URL printed by Vite. For a single-file offline copy, run `npm run
 | `npm test` | Run the project regression suite |
 | `npm run verify:party` | Join four browsers, reconnect a guest and exercise host controls |
 | `npm run verify:party-ui` | Drive with two WebGL clients after building for Pages |
+| `npm run verify:startup` | Check the Pages shell, cached files and retry behavior on two screen sizes |
+| `npm run verify:pass` | Drive through ten fixed views across six cars, including the three cabin layouts |
+| `npm run profile:ranges` | Compare procedural and precomputed range construction on the CPU |
+| `npm run generate:hardware` | Regenerate Blender hardware and game meshes |
 | `npm run verify:courier` | Check pickup, delivery, travel, headlights and landmark views on a Pages build |
 | `npm run profile:road` | Count draw calls and reflections on repeatable wet and dry drives |
 | `npm run verify:light` | Check the tire alert and render three fixed views after building for Pages |

@@ -522,6 +522,7 @@ void main(){
 }`
 const hardFrag=/*glsl*/`
 varying vec4 vScuff;
+uniform float highBeam,lampsOn;
 uniform sampler2D chip,schist;
 ${canada?'uniform sampler2D planks,masonry;':''}
 void main(){
@@ -623,6 +624,14 @@ void main(){
     float prism=1.+aa*(.23-.62*length(cell));
     float front=pow(incidence,9.);
     float glint=front*(.212+.75*dusk+.36*rainCloud);
+    // Flood the two bridge panels only when inside the headlight cone.
+    if(coord.x>2.09){
+      vec3 offset=P-playerPos;
+      float ahead=dot(offset,playerDir);
+      float side=abs(dot(offset.xz,vec2(-playerDir.z,playerDir.x)));
+      float beam=smoothstep(1.,8.,ahead)*(1.-smoothstep(19.+27.*highBeam,41.+49.*highBeam,ahead));
+      glint+=max(lampsOn,highBeam)*beam*front*(1.-smoothstep(1.+ahead*.29,3.+ahead*.42,side))*.94;
+    }
     c=mix(c,c*paint,.236)+paint*prism*(coord.y+glint);
   }else if(coord.x== -5.5){
     c+=paint*.15;

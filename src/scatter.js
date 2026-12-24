@@ -1,5 +1,5 @@
 import {canada,world} from './world/world-registry.js'
-import {widening,channel,stationYard} from './route.js'
+import {altitude,widening,channel,stationYard} from './route.js'
 import {crossings,sheds,pads,landmarkClearing} from './world/canada/route.js'
 import {Matrix4,Quaternion,Euler,Vector3 as V} from 'three'
 import {signPocket} from './sign-sites.js'
@@ -30,6 +30,21 @@ const firstTrees=[
   [92,-6.32,2,16.3,1.2],[98,6.75,1,14,.26],[101.1,10.26,3,13.2,3.31]
 ]
 
+// Correlated patches on the same coordinate grid as the streamed ground.
+// 1 is broadleaf, 3 conifer and 4 the narrow wind-exposed crown. Sampling
+// the stand must never consume the road worker's random sequence.
+export function forestStand(d,l,y,id){
+  const grove=noise(d*.0083,l*.022)
+  const patch=grove+.37*noise(d*.032,l*.041)
+  const alpine=smooth(211,357,y)
+  const shelter=smooth(-.69,.57,patch)
+  const wet=l<0?channel(d):null
+  const bank=wet&&wet.fade>.4&&y<wet.level+16&&l>wet.right&&l<wet.right+20
+  const exposed=alpine>.45&&patch<.12
+  const species=bank&&patch>-.42?1:exposed?4:alpine>.46||patch<.39?3:patch>.71?1:id
+  const height=(.84+.23*shelter)*(1-.27*alpine*(1-.56*shelter))*(bank?.82:1)
+  return {species,height,hue:1+.079*grove-.055*alpine,open:patch<-.48&&alpine>.52}
+}
 function sampler(){
   const cached=new Map()
   function vertex(d,s,i){
@@ -84,12 +99,19 @@ export function scatter(index){
     if(Math.abs(l)<24&&ranges(d,towns,7))return
     const p=ground(d,l,far?-.688:-.471)
     if(p.y<.28||l< -31||Math.abs(l)<10.4&&ranges(d,tunnels,14))return
+    let pigment=1
     if(canada){
       if(d>11800&&d<11855&&l<0&&l> -16)return
       if(l<0){const water=channel(d);if(water&&p.y<water.level+.32)return}
       if(d<3610&&noise(d*.059,l*.081)<.31)return
-      if(d>3610&&noise(d*.03,l*.07)<.54)id=3
       if(Math.abs(l)<22&&inOpening(d))return
+      if(d>3610){
+        const stand=forestStand(d,l,p.y,id)
+        if(far&&(stand.open||p.y>altitude(d)+69))return
+        id=stand.species
+        h*=stand.height
+        pigment=stand.hue
+      }
       if(id===3)h*=1.075
     }
     const scale=h/[17.37,17.39,20.26,20.5,14.92][id]
@@ -98,7 +120,7 @@ export function scatter(index){
     const autumn=id===1&&rng()<.24
     // Keep the ochre accents within the leaf pigment range at sunset.
     // The distributions use one draw each so all planted sites stay fixed.
-    const hue=autumn?u(1.169,1.356):u(.911,1.116)
+    const hue=pigment*(autumn?u(1.169,1.356):u(.911,1.116))
     const phase=u(-3.7,3.7)
     // Gaps in the west canopy let shafts of sunlight cross the road.
     const clearance=Math.sin(d*.063+.019*l)+.418*Math.sin(.124*d-.098*l)

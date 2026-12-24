@@ -68,6 +68,22 @@ export function reflectionSchedule(frame,skip,moving,busy,roadTravel,headingChan
   return Number(road)|(Number(paint)<<1)
 }
 
+// One CPU-side buffer outside the visible corridor. Give faster cars a
+// longer lead and never allocate speculative geometry when parked.
+export function approachingChunk(d,velocity,width,view){
+  if(!Number.isFinite(velocity)||Math.abs(velocity)<1)return null
+  const at=Math.floor(d/width),offset=d-at*width
+  const lead=Math.min(.85*width,12+.64*Math.abs(velocity))
+  if(velocity>0)return width-offset<=lead?at+view.road+1:null
+  return offset<=lead?at-view.rear-1:null
+}
+
+// A 12 cm guardrail fold no longer resolves once its projected size
+// drops below a pixel. Zoomed photos and high-DPI views keep it longer.
+export function railDetailDistance(height,fov){
+  return Math.max(156,.06*height/Math.tan(Math.PI*fov/360))
+}
+
 // Keep the main pass at monitor cadence. Reproject only for small motions
 // under one 60 Hz interval. Camera rotation is a quaternion dot product,
 // so q and -q represent the same view. Missing history fails closed.

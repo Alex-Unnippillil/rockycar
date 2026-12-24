@@ -4,7 +4,7 @@ import {Freight} from './world/canada/freight.js'
 import {GateMarkers} from './gate-markers.js'
 import {setCamera} from './world/inspector.js'
 import {canada,world} from './world/world-registry.js'
-import {Valley} from './world/canada/relief.js'
+import {Valley,loadRanges} from './world/canada/relief.js'
 import * as T from 'three'
 import {boscoData} from './bosco.js'
 import {handheld,SurfaceImages} from './surface-images.js'
@@ -22,7 +22,7 @@ import {loadLampGlass} from './lamp-glass.js'
 import {ondaData} from './onda.js'
 import {Riva} from './riva.js'
 import {readRiva} from './riva-records.js'
-import {profiles,renderPixelCap,screenScale,effectPlan,reflectionSchedule,reusePavement} from './fidelity.js'
+import {profiles,renderPixelCap,screenScale,effectPlan,reflectionSchedule,reusePavement,approachingChunk,railDetailDistance} from './fidelity.js'
 import {reflectionBand} from './reflection-band.js'
 import {signage} from './signage.js'
 import {surfaceMaterials} from './surface.js'
@@ -145,11 +145,11 @@ export class Renderer {
     this.landscape.warm(0)
     let count=0
     const notify=()=>this.report?.(++count/(surfaceFiles.length+26))
-    const [maps,data,habitat,lite,loam,windTable,rocks]=await Promise.all([
+    const [maps,data,habitat,lite,loam,windTable,rocks,ranges]=await Promise.all([
       fetchMaps([...surfaceFiles,'botany.webp'],notify,images),
       garageModel(initial).then(v=>{notify();return v}),habitatData(),
       fetchFleet(vehicleData),boscoData().then(t=>{notify();return t}),ondaData().then(t=>{notify();return t}),
-      canada?scanData():null
+      canada?scanData():null,canada?loadRanges():null
     ])
     maps.bosco={value:loam}
     maps.onda={value:windTable}
@@ -167,7 +167,7 @@ export class Renderer {
     this.sky=makeSky(this.u)
     this.scene.add(this.sky)
     if(canada){
-      this.valley=new Valley(this.scene,this.u)
+      this.valley=new Valley(this.scene,this.u,ranges)
       this.freight=new Freight(this.u)
       this.outcrops=new Outcrops(this.u,rocks)
       this.scene.add(this.freight,this.outcrops)
@@ -337,6 +337,16 @@ export class Renderer {
     this.mirrorMark=-Infinity
     this.optics.valid=false
   }
+  prepareEdge(d,velocity){
+    const key=approachingChunk(d,velocity,CHUNK,this.view)
+    if(key===null||this.staged?.key===key)return
+    // Build only from completed worker output. A late packet can still
+    // use the regular synchronous path, so the road can never have a gap.
+    const data=this.landscape.road.get(key)
+    if(!data)return
+    if(this.staged)release(this.staged.group)
+    this.staged={key,group:corridor(key*CHUNK,this.materials,data)}
+  }
   stream(d,jump=false){
     const c=Math.floor(d/CHUNK)
     if(this.index===c&&!jump)return
@@ -347,15 +357,21 @@ export class Renderer {
       this.chunks.delete(k);release(g)
     }
     for(let i=c-rear;i<=c+road;i++)if(!this.chunks.has(i)){
-      const g=corridor(i*CHUNK,this.materials,this.landscape.get('road',i))
+      let g
+      if(this.staged?.key===i){
+        g=this.staged.group
+        this.staged=null
+      }else g=corridor(i*CHUNK,this.materials,this.landscape.get('road',i))
       this.chunks.set(i,g)
       this.stage.add(g)
       g.updateMatrixWorld(true)
       g.traverse(node=>{node.matrixAutoUpdate=false;node.matrixWorldAutoUpdate=false})
     }
+    if(this.staged){release(this.staged.group);this.staged=null}
     this.bands.sync(this.chunks,c,road)
   }
   visible(d,back,ahead){
+    const resolved=railDetailDistance(this.mainTarget.height,this.camera.fov)
     for(const [i,g] of this.chunks){
       const offset=i*CHUNK-d
       g.visible=offset<ahead&&offset+CHUNK> -back
@@ -365,8 +381,8 @@ export class Renderer {
       if(g.visible&&panel)panel.drawRange.count=far?farCount:Infinity
       if(g.visible&&works){
         const {contour,worksFull}=g.userData
-        const distant=contour&&this.adaptive&&this.longRails!==false&&Math.abs(offset)>230&&
-          works.boundingSphere.distanceToPoint(this.camera.position)>Math.max(156,this.mainTarget.height*.225)
+        const distant=contour&&this.longRails!==false&&Math.abs(offset)>230&&
+          works.boundingSphere.distanceToPoint(this.camera.position)>resolved
         works.drawRange.start=distant?worksFull:0
         works.drawRange.count=distant?contour:far?worksCount:worksFull
       }
@@ -617,6 +633,7 @@ export class Renderer {
     this.r.info.reset()
     const d=s.d
     this.stream(d)
+    if(!still&&!orbit)this.prepareEdge(d,s.vel)
     this.barriers.apply(s.rails,this.chunks,this.index)
     this.rig.update(d,time)
     const job=s.courier

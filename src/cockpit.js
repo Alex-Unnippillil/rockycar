@@ -1,3 +1,4 @@
+import {boostMeter} from './world/canada/pass-trim.js'
 import {canada,world} from './world/world-registry.js'
 import * as T from 'three'
 import {asset,binary} from './asset.js'
@@ -222,6 +223,7 @@ const cabin=/*glsl*/`
   uniform sampler2D instruments, navigation, engraving, rearView, hideMap;
   uniform float chronoTime, driveLoad, lateralG, rainRate;
   uniform float revs;
+  uniform vec2 nitroGauge;
   vec3 rear(bool wing,vec3 V,vec3 N){
     vec2 p=st-.5;
     bool left=localPos.x<0.;
@@ -489,6 +491,16 @@ const cabin=/*glsl*/`
       return;
     }
     if(m>=54&&m<=56){gl_FragColor=vec4(instrumentGlass(supplementary(m),m,V,N,fr),.04);return;}
+    if(m>=81&&m<=91){
+      float level=float(m-81)*.1;
+      float lit=m==91?1.:smoothstep(level,level+.042,nitroGauge.x);
+      vec3 lens=modelID>1.5?vec3(1.,.58,.119):vec3(.092,.882,.807);
+      lens=mix(lens,vec3(.571,.869,1.),nitroGauge.y);
+      if(nitroGauge.x<.146)lens=vec3(1.,.215,.048);
+      if(m==91)lens=mix(lens,vec3(.99),.45+.44*nitroGauge.y);
+      gl_FragColor=vec4(lens*(.093+.907*lit)+.116*fr,.04);
+      return;
+    }
     if(m==23){gl_FragColor=vec4(shiftStrip(),.04);return;}
     if(m==24||m==25){gl_FragColor=vec4(rear(m==25,V,N),.04);return;}
     if(m>=70&&m<=73){
@@ -979,6 +991,7 @@ export async function loadCockpit(u){
     buffer=await new Response(stream).arrayBuffer()
   }
   const models=unpackCockpits(buffer)
+  if(canada)models.forEach((model,slot)=>{model.cabin=boostMeter(model.cabin,slot)})
   if(map)await map.decode()
   const gauges=makeInstruments(map)
   // The crest and switch legends map square mask tiles to narrow strips.
@@ -993,7 +1006,7 @@ export async function loadCockpit(u){
   const units={
     ...u,...weather.uniforms,...grip.uniforms,carInverse:{value:new T.Matrix3()},modelID:{value:0},
     cabinEye:{value:new T.Vector3()},brakeIndicators:{value:new T.Vector3()},
-    paintRGB:{value:new T.Color()},revs:{value:0},rearView:{value:rearMap.texture},
+    paintRGB:{value:new T.Color()},revs:{value:0},nitroGauge:{value:new T.Vector2()},rearView:{value:rearMap.texture},
     chronoTime:{value:0},driveLoad:{value:0},lateralG:{value:0},hideMap:{value:null},
     dialAngle:{value:new T.Vector4()},shiftPull:{value:new T.Vector2()},
     controls:{value:new T.Vector4()},clutch:{value:0},
@@ -1071,6 +1084,7 @@ export async function loadCockpit(u){
     units.clutch.value=clutchTravel(s,index)
     units.paintRGB.value.copy(car.params.paintRGB.value)
     units.revs.value=clamp(s.rpm/s.maxRPM,0,1.12)
+    units.nitroGauge.value.set(s.nitro?.charge??1,s.nitro?.power??0)
     gauges.update(s,index,!!api.imperial,u.lampsOn?.value??s.lamps)
     weather.update(s,car.panelDamage,index)
     root.position.copy(car.shell.position).applyQuaternion(car.quaternion).add(car.position)

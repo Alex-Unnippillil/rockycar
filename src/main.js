@@ -62,6 +62,8 @@ function settings(){
 function fatal(e){
   console.error(e)
   loader.hidden=false;loader.className='error'
+  const retry=document.getElementById('retryLoad')
+  if(retry)retry.hidden=false
   document.getElementById('loadMessage').textContent=/webgl|context/i.test(e?.message)?
     'WebGL 2 is unavailable. Enable graphics acceleration in your browser and refresh this page.':
     'The game could not load. '+(e?.message||'Please check the game files and refresh.')

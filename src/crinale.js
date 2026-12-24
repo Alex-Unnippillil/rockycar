@@ -71,9 +71,7 @@ const fragment=common+alpineSurface+/*glsl*/`
     vec3 v=P-cameraPosition;
     float dist=length(v);
     vec3 ground=highlandColour(P,normalize(N));
-    float layer=smoothstep(.851,1.,dist/sight);
-    float fog=1.-exp(-dist*(hazeBoost+.00082+forest*.00197+rainCloud*.00581));
-    fog+=layer*(1.-fog)*.56;
+    float fog=airOpacity(P,dist);
     vec3 c=mix(ground,fogTint(v/dist),fog);
     float tail=smoothstep(2980.,3690.,station);
     if(tail>0.&&fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))<tail)discard;

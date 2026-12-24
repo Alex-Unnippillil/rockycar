@@ -309,6 +309,39 @@ export function stationYard(d,l){
   const at=lot[Math.floor(d)]
   return !!at&&Math.abs(at-d)<(l>7?8.2:3.8)&&depots.includes(at)
 }
+// Regional landforms are anchored to the road survey, with one continuous
+// coordinate for the relief plate, the near slope and the distant ranges.
+// Values are art-directed for the compressed route, in world meters.
+export function mountainRelief(d,l){
+  const x=Math.abs(l)
+  if(x<=38||d<2180||d>25500)return 0
+  const rock=smooth(2180,4690,d)
+  const rim=smooth(90,610,x)*(1-smooth(1240,2020,x))
+  const side=l<0?-1:1
+  const turn=d+side*.23*x+58*noise(d*.0021,side*43.1)
+  // The alternating ledges along the Bow Valley are gently tilted.
+  const bow=smooth(3390,5470,d)*(1-smooth(10500,12200,d))
+  const beds=noise(.0019*turn,side*7.2)+.31*noise(.0061*turn,side*12)
+  const bench=smooth(.16,.55,beds)+.73*smooth(-.43,-.13,beds)-.71
+  const spurs=1-Math.abs(noise(.0041*turn,.002*l))
+  const benchRise=bow*(28*bench+19*spurs)
+  // Concave lake basins backed by a steep glacial headwall. The ramp
+  // starts upslope of the water mesh, leaving channels free of spurs.
+  const divide=smooth(10960,13560,d)*(1-smooth(16500,17980,d))
+  const cirque=1-Math.abs(noise(.00118*turn,side*4.68))
+  const threshold=510+147*cirque+53*beds
+  const wall=smooth(threshold-90,threshold+100,x)
+  const ice=divide*(wall*(169+91*spurs)-73*cirque*(1-wall))
+  // Kicking Horse narrows on the east. Broad avalanche chutes open
+  // below the crests on the approaches to Rogers Pass.
+  const canyon=smooth(16960,17690,d)*(1-smooth(18660,19680,d))
+  const selkirk=smooth(18820,20440,d)*(1-smooth(22400,24480,d))
+  const gap=1-smooth(.055,.48,Math.abs(noise(.0037*turn,side*18.3)))
+  const spur=canyon*(l>0?99:42)*(.56+.44*spurs)*smooth(42,188,x)*(1-smooth(280,560,x))
+  const skirt=smooth(38,146,x)*(1-smooth(345,655,x))
+  return rock*(skirt*(benchRise+selkirk*(22-37*gap))+spur+
+    rim*(bow*(86*bench+53*spurs)+ice+selkirk*(154-217*gap+65*spurs)))
+}
 function inlandHeight(d,l){
   const x=Math.abs(l),base=altitude(d)
   const grass=1-smooth(3430,4170,d)
@@ -322,7 +355,7 @@ function inlandHeight(d,l){
     y=mix(y,valley,smooth(32,75,x))
     const foot=smooth(l>0?42:129,420,x)
     const ridge=noise(d*.0043,l*.005)+.44*noise(d*.018,l*.022)+.13*noise(d*.052,l*.051)
-    y+=foot*mix(194+ridge*118,28+ridge*22,grass)
+    y+=foot*mix(194+ridge*118,28+ridge*22,grass)+mountainRelief(d,l)
   }
   if(plain>0)y=mix(y,base+bank(d)*clamp(l,-12,12)+roll*.34*smooth(8,18,x),plain*smooth(4.55,6.5,x)*(1-smooth(40,114,x)))
   if(l< -10||ranges(d,bridges,16)){
@@ -362,5 +395,12 @@ function inlandHeight(d,l){
       y=mix(y,Math.min(y,cap),ramp)
     }
   }
-  return Math.max(.65,y-185*smooth(273,468,x))
+  // The last wide road-tile facet (202 to 331 m) overlaps the
+  // permanent range. Sink its outer edge below that surface before
+  // the coverage dissolve so it cannot leave a bright triangular lip.
+  const burial=smooth(202,331,x)
+  // Leave a low moraine above the lake for firs, then bury the final
+  // surface under the permanent mountain wall.
+  const moraine=base+12+roll*.74-122*smooth(331,468,x)
+  return Math.max(.65,mix(y,Math.min(y,moraine),burial))
 }

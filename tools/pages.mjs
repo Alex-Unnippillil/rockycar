@@ -2,6 +2,7 @@
 import {readFile, writeFile, copyFile, unlink} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import {gunzipSync} from 'node:zlib'
+import {pageShell,retainPagesBuilds} from './pages-cache.mjs'
 import {buildPacks} from './site-packs.mjs'
 
 const path = 'dist/index.html'
@@ -22,7 +23,13 @@ for(const [i,[url,length,count]] of manifest.groups.entries()){
   }
 }
 for(const file of Object.keys(manifest.files))await unlink('dist/'+file)
-await writeFile(path, source.replace('</head>', `  <meta name="party-build" content="true">
+// Keep the interface and its local fonts in the same response as the page.
+const sheet=source.match(/<link rel="stylesheet"[^>]*href="\.\/(assets\/[\w-]+\.css)"/)?.[1]
+assert.ok(sheet,'Missing bundled stylesheet')
+const html=pageShell(source,await readFile('dist/'+sheet,'utf8'))
+await unlink('dist/'+sheet)
+await retainPagesBuilds('dist')
+await writeFile(path, html.replace('</head>', `  <meta name="party-build" content="true">
   <meta property="og:title" content="Canadian Rocky Racer">
   <meta property="og:description" content="Race from Calgary to Revelstoke solo or host a party for up to four drivers.">
   <meta property="og:image" content="https://alex-unnippillil.github.io/rockycar/plates/ca-1.webp">

@@ -4,14 +4,13 @@ Keep the supplied .blend files intact. Use a separate working copy for regenerat
 
 ```sh
 blender -b --factory-startup --threads 1 --python-exit-code 1 --python art/canada-signs.py
-node tools/crinale.mjs
-node tools/riva.mjs
-node tools/relief.mjs
+npm run generate:terrain
 node tools/crinale.mjs --check
+node tools/ranges.mjs --check
 node tools/riva.mjs --check
 ```
 
-The three survey outputs have the suffix -ca. Relief needs FFmpeg with WebP encoding. Keep VITE_STRADA_WORLD unset during generation. Terrain changes require all three commands. Tree placement and sign clearances also affect Riva. The Raven model generators use the existing chassis survey. Regenerate the studio instrument layouts when changing their artwork. No cockpit regeneration is needed for new route names.
+The four terrain outputs have the suffix `-ca`. Relief needs FFmpeg with WebP encoding. Keep `VITE_STRADA_WORLD` unset during generation. Run the terrain generator after any changes to the landscape. Tree placement and sign clearances also affect Riva. The Raven model generators use the existing chassis survey. Regenerate the studio instrument layouts when changing their artwork. No cockpit regeneration is needed for new route names.
 
 ## English lettering
 
@@ -52,9 +51,29 @@ The loader uses the vector lockup in brand/rocky-racer.svg. Menus reuse the load
 
 The [GitHub Pages build](https://alex-unnippillil.github.io/rockycar/) supports solo driving and [online parties](ONLINE.md). Run `npm run build:pages` and publish only the contents of `dist/` at the root of the `gh-pages` branch. Keep the relative Vite asset paths, third-party notices, and `.nojekyll` file. Commit each new build on top of the previous deployment. Check the Pages workflow and verify the game from the public project URL after deployment.
 
+### Keeping cached pages playable
+
+Run `git fetch origin gh-pages` before `npm run build:pages`. GitHub Pages can serve a cached index after a release changes its asset names. The Pages builder puts the complete interface stylesheet and fonts in the HTML response. It also reads the last two distinct versions of `index.html` from the remote-tracking branch and retains their hashed modules, styles and compressed model groups. A checkout without deployment history prints a warning and can still make a standalone build.
+
+Run `npm run verify:startup` on the finished build. It checks the entry assets for both previous HTML documents. It also fails two consecutive module loads on purpose, checks the invitation survives one automatic retry, then clicks the manual reload button. After publishing, test the ordinary project URL in a fresh browser and press W to confirm the car moves.
+
+### Survey and streaming
+
+The regional profile in `src/route.js` is shared by the bank, distant peaks and route map. `npm run generate:terrain` updates the near survey, two distant slopes, shoreline and map. The 168,558 distant heights in `public/models/ranges-ca.bin` use signed sixteenth meters. The loader can rebuild the mountains procedurally if the file is missing or incompatible. Custom inspector seeds always use the procedural path.
+
+Use `node tools/ranges.mjs --check` to validate the shipped samples. `npm run profile:ranges` alternates procedural and stored surveys, warms each path once, then reports the median process CPU time of five full valley builds per path. It excludes network transfers, WebGL uploads and shader compilation.
+
+The worker prepares missing road, soil and grove packets in the direction of travel. Only one extra road group can be staged outside the active window. Fast travel discards unused staged groups. Rails use their coarse contour once the folds are too small to resolve for the current field of view and display height.
+
+### Pass hardware
+
+Run `npm run generate:hardware` with Blender 4.3 or `blender -b --factory-startup --python-exit-code 1 --python art/pass_hardware.py -- --check` for a read-only comparison. The script generates `art/PassHardware.blend` and three indexed meshes in `src/world/canada/`. Coordinates are in tenths of a millimeter. The road worker stamps the bridge boards into the existing barrier mesh. Wheel collars and the nitro gauge join the detailed car and dashboard buffers before creating the depth and reflection views.
+
+Use `npm run verify:pass` to capture all ten views, or pass specific names such as `npm run verify:pass -- approach boost divide`. Set `QUICK=1` for smaller single-frame readbacks on software WebGL. The cockpit checks display a 60% charge to show which lamps are active.
+
 ## Raven workshop
 
-The stable names and specifications live in `src/vehicles.json`. The first three records are playable. Numeric slots preserve the ordering of chassis data, cockpit instruments, traffic collision envelopes and ghosts. Keep the order when changing a display name. Saves use the stable ID and accept older numeric selections and legacy vehicle keys.
+The stable names and specifications live in `src/vehicles.json`. The first and last three records are playable. The middle three are local traffic. Numeric slots preserve the ordering of chassis data, cockpit instruments, traffic collision envelopes and ghosts. Keep the order when changing a display name. Saves use the stable ID and accept older numeric selections and legacy vehicle keys.
 
 From the repository root, run these steps in order to regenerate the fleet. The Raven bodies, fleet, lamp covers and cockpit scene were regenerated with Blender 4.3.2. The two Python builders read the same vehicle keys as the JavaScript loader.
 
@@ -89,7 +108,7 @@ Edit pickup and drop-off positions in `src/world/canada/depots.js`. Keep the sce
 
 After a Pages build, run `npm run verify:courier`. Set `ALL_SITES=1` to capture the photo view at every station. Set `CHROME` to a Chromium executable and `SWIFT=1` for a machine without hardware WebGL.
 
-### Rendering workload
+### Mountain courier rendering workload
 
 Run `npm run profile:road` after `npm run build:pages`. The harness renders a 640 × 360 High preset drive beginning at 718 meters. It disables traffic and adaptive resolution, advances the camera at 25 m/s in 1/144-second steps and discards four warm-up frames. Each row totals the following 16 frames, including offscreen passes.
 
@@ -98,4 +117,4 @@ Run `npm run profile:road` after `npm run build:pages`. The harness renders a 64
 | After rain | 1,918 | 1,300 | 16 | 5 |
 | Clear | 1,453 | 1,133 | 0 | 0 |
 
-The baseline was commit `e016a31`. The comparison uses Chromium with SwiftShader and measures submitted work. Actual frame rates depend on the device, camera, traffic and weather. On the main camera, unchanged contiguous road meshes can share submissions even at fixed resolution. The projection matrix stays paired with its texture for brief intervals during smooth motion. Camera cuts, photo mode, large movements and changes in the field of view invalidate reuse. The simulation stays at 120 Hz.
+These measurements compare `e016a31` with the Mountain courier release `75772a5`. The comparison uses Chromium with SwiftShader and measures submitted work. Actual frame rates depend on the device, camera, traffic and weather. On the main camera, unchanged contiguous road meshes can share submissions even at fixed resolution. The projection matrix stays paired with its texture for brief intervals during smooth motion. Camera cuts, photo mode, large movements and changes in the field of view invalidate reuse. The simulation stays at 120 Hz.
