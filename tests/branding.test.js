@@ -33,3 +33,13 @@ test('The interface typefaces ship locally with the offline game',()=>{
   }
   for(const family of ['Barlow','Space-Grotesk'])assert.match(read('src/fonts/'+family+'-OFL.txt'),/SIL OPEN FONT LICENSE/i)
 })
+
+test('The app icon, loader and canvas navigation share a single accent',async()=>{
+  const {routeRed}=await import('../src/palette.js')
+  const {document}=parseHTML(read('index.html'))
+  const favicon=decodeURIComponent(document.querySelector('link[rel=icon]').getAttribute('href').split(',')[1])
+  assert.equal(favicon.trim(),read('brand/rocky-mark.svg').trim())
+  assert.ok(favicon.includes(routeRed))
+  assert.ok(read('brand/rocky-racer.svg').includes(routeRed))
+  assert.ok(read('src/style.css').includes('--red:'+routeRed))
+})

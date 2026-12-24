@@ -25,17 +25,17 @@ export function dial(limit=7850){
     else minor+=d
     if(l){
       const xy=arc(a,92.9)
-      text+='<text x="'+xy[0]+'" y="'+(+xy[1]+4.89)+'" fill="'+(i>warning?'#ff8575':'#f9faf9')+'">'+i/10+'</text>'
+      text+='<text x="'+xy[0]+'" y="'+(+xy[1]+4.89)+'" fill="'+(i>warning?'#ff9179':'#f9faf9')+'">'+i/10+'</text>'
     }
   }
   const track=path(startAngle,stop,122)
   return '<svg class="rpm" viewBox="0 0 264 264" fill="none" aria-hidden="true">'+
-    mark(track,'#10171c55',4.2)+mark(track,'#fafbf685',1.25)+
-    mark(path(angle,stop,122),'#ff4e3b',3.65)+
-    '<path id="rpmPath" d="'+track+'" pathLength="100" stroke="#65efdf" stroke-dasharray="0 100" stroke-width="6"/>'+
+    mark(track,'#ffffff25',6.5)+mark(track,'#fafbf685',1)+
+    mark(path(angle,stop,122),'#ff9651',4.5)+
+    '<path id="rpmPath" d="'+track+'" pathLength="100" stroke="var(--red)" stroke-dasharray="0 100" stroke-width="7"/>'+
     mark(minor,'#f9f9f7a8',.845)+mark(mid,'#fcfcfbd4',1.13)+mark(major,'#fff',1.85)+mark(red,'#ff7461',1.28)+
     '<g text-anchor="middle" font-size="15.5" font-weight="700">'+text+'</g>'+
-    '<g id="needle"><path d="M129.8 3.2H134.2L133.35 26 132 34 130.65 26Z" fill="#65efdf" stroke="#092a33" stroke-opacity=".31" stroke-width=".58"/></g></svg>'
+    '<g id="needle"><path d="M129.8 3.2H134.2L133.35 26 132 34 130.65 26Z" fill="#fff" stroke="#08080a" stroke-width=".97"/></g></svg>'
 }
 // The open shapes keep interior counters clear even at low resolution.
 // Widths, baselines and curved overshoots are optical, not font-dependent.

@@ -40,7 +40,7 @@ export class HUD{
       <div class="objective">
         <aside id="standing" hidden><span>Position</span><div><strong id="rank">6</strong><small id="field">/ 6</small></div></aside>
         <div class="routeUnit">
-          <div class="objectiveTitle"><span id="place"></span><span class="trackRule"><i id="progress"></i></span></div>
+          <div class="objectiveTitle"><span id="stage" aria-label="Stage"></span><span id="place"></span><span class="trackRule"><i id="progress"></i></span></div>
           <div class="nextLeg">`+waypoint+`<span id="next"></span><span id="remain">4.0 km</span></div>
           <div id="partner" hidden></div>
           <div class="now" id="now" role="status"></div>
@@ -55,7 +55,6 @@ export class HUD{
           <button class="tapCamera" data-hold="back" aria-label="Hold for rear view">`+icon('rear',18)+`</button>
           <button class="tapCamera" data-do="camera" aria-label="Change camera">`+icon('view',18)+`</button>
           <button data-do="sound" id="sound" aria-label="Toggle audio" title="Toggle audio · M"></button>
-          <i></i>
           <button data-do="pause" aria-label="Pause" title="Pause · Escape">`+icon('pause',18)+`</button>
         </div>
         <div id="fps" hidden></div>
@@ -119,6 +118,7 @@ export class HUD{
     const racing=s.competing&&s.race
     if(this.current!==section||this.mode!==s.mode){
       this.current=section;this.mode=s.mode
+      text($('stage'),String(section+1).padStart(2,'0'))
       text($('place'),sections[section].name)
       text($('next'),sections[section+1]?.name||finishName)
       $('timer').hidden=!(s.racing||racing)
@@ -168,7 +168,7 @@ export class HUD{
       if(!this.compact){
         attribute($('needle'),'transform','rotate('+(startAngle+sweep*rpm).toFixed(3)+' 132 132)')
         attribute($('rpmPath'),'stroke-dasharray',(rpm*100).toFixed(4)+' 100')
-        attribute($('rpmPath'),'stroke',s.rpm>.89*s.maxRPM?'#ff634a':'#65efdf')
+        $('rpmPath').classList.toggle('atLimit',s.rpm>.89*s.maxRPM)
       }
       const n=Math.round(v)
       if(n!==this.lastSpeed){

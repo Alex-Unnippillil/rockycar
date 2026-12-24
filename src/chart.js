@@ -120,13 +120,13 @@ export class Chart{
     }
     c.save()
     c.rotate(-a);c.scale(scale,scale);c.translate(-pos.x,-pos.z)
-    c.fillStyle='rgba(48,117,129,.65)'
+    c.fillStyle='rgba(80,96,127,.64)'
     c.fill(this.water)
-    c.lineWidth=1.21/scale;c.strokeStyle='#d5ebe981';if(!canada)c.stroke(this.water)
+    c.lineWidth=1.21/scale;c.strokeStyle='#d9e1f181';if(!canada)c.stroke(this.water)
     c.lineCap='butt'
     c.strokeStyle='#f6ecc832';c.lineWidth=.647/scale
     for(const {contour} of this.tiles.values())c.stroke(contour)
-    c.strokeStyle='#6eb6c5a6';c.lineWidth=2.1/scale
+    c.strokeStyle='#93a8cba6';c.lineWidth=2.1/scale
     for(const {creek} of this.tiles.values())c.stroke(creek)
     c.strokeStyle='#fff1d856'
     for(const item of this.structures){

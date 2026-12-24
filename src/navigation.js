@@ -1,7 +1,7 @@
 import {clamp,roadPoint,heading,LENGTH,STAGE,CHUNK} from './route.js'
+import {routeRed,routeHighlight} from './palette.js'
 
 const TAU=Math.PI*2
-const routeAccent='#65efdf'
 const rgb=(r,g,b,a)=>'rgba('+[r,g,b,a].join(',')+')'
 
 // Cache the full route ribbon in world coordinates. Only the leading
@@ -30,7 +30,7 @@ export function compass(canvas,chart){
   c.setTransform(res,0,0,res,0,0)
   c.lineCap=c.lineJoin='round'
   const lens=c.createLinearGradient(46,8,138,196)
-  lens.addColorStop(0,rgb(17,25,30,.52));lens.addColorStop(.544,rgb(17,24,28,.46));lens.addColorStop(1,rgb(9,15,19,.68))
+  lens.addColorStop(0,rgb(40,36,41,.62));lens.addColorStop(.544,rgb(23,22,26,.62));lens.addColorStop(1,rgb(10,10,14,.8))
   const bezel=c.createLinearGradient(22,0,153,196)
   bezel.addColorStop(0,'#fffdf4cb');bezel.addColorStop(.43,'#fffefa5d');bezel.addColorStop(1,'#e1e9ed48')
   let index,track
@@ -56,8 +56,8 @@ export function compass(canvas,chart){
     chart.paint(c,d,pos,a,scale)
     c.save()
     c.rotate(-a);c.scale(scale,scale);c.translate(-pos.x,-pos.z)
-    c.strokeStyle='#11191ed6';c.lineWidth=7.6/scale;c.stroke(track)
-    c.strokeStyle='#e7e8e2b6';c.lineWidth=4.88/scale;c.stroke(track)
+    c.strokeStyle='#09090ce6';c.lineWidth=7.6/scale;c.stroke(track)
+    c.strokeStyle='#d5d5ddbc';c.lineWidth=4.88/scale;c.stroke(track)
     c.restore()
     c.beginPath()
     for(let i=0;i<111;i++){
@@ -68,25 +68,25 @@ export function compass(canvas,chart){
       if(y< -135)break
     }
     if(LENGTH-d<558)c.lineTo(...projection(LENGTH))
-    c.lineWidth=4.73;c.strokeStyle=routeAccent;c.stroke()
-    c.lineWidth=1.98;c.strokeStyle='#bdfff7';c.stroke()
+    c.lineWidth=5.8;c.strokeStyle=routeRed;c.stroke()
+    c.lineWidth=1.6;c.strokeStyle=routeHighlight;c.stroke()
     for(const t of s.nearby){
       if(!t.active||Math.abs(t.d-d)>564)continue
       const [x,y]=projection(t.d,t.l)
       c.beginPath();c.arc(x,y,t.remote?4.3:s.competing?3.01:2.33,0,TAU)
-      c.fillStyle=t.wrecked?'#ff643e':t.remote?'#71f1ee':s.competing?'#83ede0':t.sign<0?'#eadfc5':'#fafafa'
+      c.fillStyle=t.wrecked?'#ff973f':t.remote?'#bfd5ff':s.competing?'#ffda75':t.sign<0?'#eadfc5':'#fafafa'
       c.strokeStyle='#12191bec';c.lineWidth=1.37;c.stroke();c.fill()
     }
     if(s.racing&&s.rival&&!s.rival.ended){
       const [x,y]=projection(s.rival.d,s.rival.l)
       c.beginPath();c.arc(x,y,3.54,0,TAU)
-      c.fillStyle='#12272a';c.strokeStyle='#a5fbff';c.lineWidth=1.48;c.fill();c.stroke()
+      c.fillStyle='#17171a';c.strokeStyle='#ffda75';c.lineWidth=1.48;c.fill();c.stroke()
     }
     if(k-d<598){
       const [x,y]=projection(k)
       c.save();c.translate(x,y);c.rotate(Math.PI/4)
       c.fillStyle='#11191e';c.fillRect(-6,-6,12,12)
-      c.fillStyle=k===LENGTH?'white':routeAccent;c.fillRect(-4.4,-4.4,8.8,8.8)
+      c.fillStyle=k===LENGTH?'white':routeRed;c.fillRect(-4.4,-4.4,8.8,8.8)
       c.fillStyle='#11191e';c.fillRect(-1.9,-1.9,3.8,3.8)
       c.restore()
     }
@@ -105,9 +105,9 @@ export function compass(canvas,chart){
     c.strokeStyle='#fffef994';c.lineWidth=1.06;c.stroke()
     c.translate(0,-94.5);c.rotate(a)
     c.beginPath();c.arc(0,0,8.17,0,TAU)
-    c.fillStyle='#131b20da';c.fill()
-    c.lineWidth=.85;c.strokeStyle='#e6ecef95';c.stroke()
-    c.fillStyle='#ffffff';c.font='600 10.1px "Segoe UI",Arial,sans-serif';c.textAlign='center'
+    c.fillStyle='#cb0b25';c.fill()
+    c.lineWidth=1.2;c.strokeStyle='#fff';c.stroke()
+    c.fillStyle='#ffffff';c.font='700 10.6px "Space Grotesk",Arial,sans-serif';c.textAlign='center'
     c.fillText('N',0,3.51)
     c.restore()
   }

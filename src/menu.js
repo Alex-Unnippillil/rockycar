@@ -1,3 +1,4 @@
+import {routeRed,routeHighlight} from './palette.js'
 import {seasons} from './world/canada/conditions.js'
 import {canada,world} from './world/world-registry.js'
 import {groups,preferenceRows,touchLabels,adjustVolume,lockReason} from './settings.js'
@@ -53,32 +54,32 @@ function drawRoute(s,imperial,bookmark){
   points.forEach(([x,y])=>c.lineTo(x,y))
   c.lineTo(W-23,182);c.closePath()
   const g=c.createLinearGradient(0,31,0,H)
-  g.addColorStop(0,'#65efdf56');g.addColorStop(1,'#65efdf02');c.fillStyle=g;c.fill()
+  g.addColorStop(0,routeRed+'69');g.addColorStop(1,routeRed+'03');c.fillStyle=g;c.fill()
   // Bars beneath the longitudinal elevation profile share the portal
   // and abutment stations of the actual road meshes.
-  for(const [list,tint] of [[bridges,'#84d5eaad'],[tunnels,'#dadfda7a']]){
+  for(const [list,tint] of [[bridges,'#acb8d4ad'],[tunnels,'#dadfda7a']]){
     c.fillStyle=tint
     for(const [a,b] of list)c.fillRect(23+a*(W-46)/LENGTH,171,(b-a)*(W-46)/LENGTH,6)
   }
   c.lineJoin='round'
   c.lineWidth=5.1
   const p=Math.round(480*s.d/LENGTH)
-  for(const [color,arr] of [['#fff9',points],['#65efdf',points.slice(0,p+1)]]){
+  for(const [color,arr] of [['#fff9',points],[routeRed,points.slice(0,p+1)]]){
     c.strokeStyle=color;c.beginPath();arr.forEach(([x,y])=>c.lineTo(x,y));c.stroke()
   }
   for(let j=0;j<=6;j++){
     const [x,y]=points[j*80]
-    c.fillStyle=j*80<=p?'#65efdf':'#eee';c.beginPath();c.arc(x,y,7,0,Math.PI*2);c.fill()
+    c.fillStyle=j*80<=p?routeRed:'#eee';c.beginPath();c.arc(x,y,7,0,Math.PI*2);c.fill()
     c.font='21px Bahnschrift,Arial';c.textAlign='center';c.fillText(imperial?(4*j*.621371).toFixed(j===0?0:1):String(4*j),x,214)
   }
   if(bookmark){
     const [x,y]=points[Math.round(480*bookmark/LENGTH)]
-    c.strokeStyle='#81f3e7';c.lineWidth=4
+    c.strokeStyle=routeHighlight;c.lineWidth=4
     c.beginPath();c.moveTo(x,y-12);c.lineTo(x+12,y);c.lineTo(x,y+12);c.lineTo(x-12,y);c.closePath();c.stroke()
   }
   const [x,y]=points[p]
-  c.strokeStyle='#c2fff7';c.lineWidth=4;c.beginPath();c.arc(x,y,12,0,Math.PI*2);c.stroke()
-  c.fillStyle='#65efdf';c.beginPath();c.arc(x,y,5,0,Math.PI*2);c.fill()
+  c.strokeStyle='#fff';c.lineWidth=4;c.beginPath();c.arc(x,y,12,0,Math.PI*2);c.stroke()
+  c.fillStyle=routeRed;c.beginPath();c.arc(x,y,5,0,Math.PI*2);c.fill()
   c.restore()
 }
 export class Menu {
@@ -206,12 +207,12 @@ export class Menu {
     if(this.page==='pause'){
       const challenge=s.competing?row('standings','Standings','chequers',s.race.place+' / '+s.race.total)+row('endRace','Leave race','road'):
         (s.racing?'':row('race','Road race','chequers'))+row('trial',s.racing?'Leave time trial':'Time trial','timer')
-      body='<nav>'+row('resume','Resume','resume')+(event&&s.started?'':row('garage','Change car','car'))+
+      body='<nav aria-label="Pause menu">'+row('resume','Resume','resume')+(event&&s.started?'':row('garage','Garage','car'))+
         (!event&&this.app.duo.online?row('lobby','Private drive','duo'):'')+bookmark+row('route','Route map','pin')+challenge+times+
         row('photo','Photo mode','photo')+row('settings','Settings','tune')+row('controls','Controls','controls')+row('restart','Restart','restart')+'</nav>'
       if(s.pair){
         const t=s.pair.peer
-        body='<nav>'+row('resume','Resume','resume')+
+        body='<nav aria-label="Pause menu">'+row('resume','Resume','resume')+
           (t.active?row('duo-regroup','Regroup','duo'): '')+
           row('photo','Photo mode','photo')+row('settings','Settings','tune')+row('controls','Controls','controls')+
           row('exitPair','End private drive','close')+'</nav>'
@@ -347,7 +348,7 @@ export class Menu {
         (this.orbit.aperture?'<button data-action="focus" aria-label="Focus distance" title="Focus distance (G)">'+icon('view',17)+focus[this.orbit.focus]+'</button>':'')+'</div><div class="hints">'+
         ['front','set-sky','download','back'].map((a,i)=>'<button data-action="'+a+'">'+icon(['view','sun','save','close'][i])+' '+['Camera','Light','Save photo','Exit'][i]+'</button>').join('')+'</div>'
     }else{
-      const meta=car.name+'<i></i><span class="dim">'+km(s.d/1000)+'</span>'
+      const meta=icon('car',19)+car.name+'<i></i><span class="dim">'+km(s.d/1000)+'</span>'
       this.root.innerHTML='<div class="panel">'+brand+'<h1>'+labelsMap[this.page]+'</h1>'+body+'</div><div class="breadcrumb">'+meta+'</div>'+footer
     }
     if(this.page==='lobby')this.app.duo.bind()

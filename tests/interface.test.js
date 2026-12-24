@@ -116,6 +116,10 @@ test('Each model has the correct scale, needle and red zone in both units',async
       assert.equal(by('speed').textContent,imperial?'99':'160')
       assert(dial(s.maxRPM).includes('id="needle"'))
       assert(Math.abs(parseFloat(by('rpmPath').getAttribute('stroke-dasharray'))-500/(ticks.length-1))<.001)
+      assert(!by('rpmPath').classList.contains('atLimit'))
+      s.rpm=s.maxRPM*.96
+      h.update(s,10100+id,60)
+      assert(by('rpmPath').classList.contains('atLimit'))
       uniqueIds()
     }
   }
@@ -134,7 +138,9 @@ test('HUD follows all villages, viaducts, lift, trial opponent and route jumps w
   for(const [i,t] of d.entries()){
     s.reset(t,'trial');trials.show(s,1)
     h.update(s,2000+i*333,59.9)
-    assert.equal(by('place').textContent,sections[Math.min(5,Math.floor(t/STAGE))].name)
+    const section=Math.min(5,Math.floor(t/STAGE))
+    assert.equal(by('place').textContent,sections[section].name)
+    assert.equal(by('stage').textContent,String(section+1).padStart(2,'0'))
     assert(!by('timer').hidden)
     assert(by('rival').textContent.startsWith('Pace'))
     assert(h.chart.tiles.size<=18)

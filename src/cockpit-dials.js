@@ -1,3 +1,4 @@
+import {routeRed,routeHighlight} from './palette.js'
 import * as T from 'three'
 import {heading,roadPoint,LENGTH,clamp,mix,smooth,stageAt,sections,finishName,bridges,tunnels} from './route.js'
 import {label} from './instrument-type.js'
@@ -559,8 +560,8 @@ function plot(c,s,imperial,track,atlas){
   overlay(tunnels,'#15201e',14.3)
   road(origin,end,'#131d1f',10.1)
   road(origin,s.d,'#afbcc1',5.4)
-  road(s.d,end,track?'#f55438':'#ffb04b',6.6)
-  road(s.d,end,track?'#ff8b67':'#ffe19d',2.45)
+  road(s.d,end,routeRed,6.6)
+  road(s.d,end,routeHighlight,2.45)
   overlay(tunnels,'#899692',3.1)
   if(dist<850&&upcoming.start<=end){
     const i=2*round((upcoming.start-origin)/5)
@@ -577,7 +578,7 @@ function plot(c,s,imperial,track,atlas){
   c.restore()
   box(c,0,0,273,256,gradient(c,0,0,273,0,[[0,'rgba(4,9,14,.91)'],[.46,'rgba(4,9,14,.68)'],[1,'rgba(4,9,14,.0)']]))
   box(c,0,0,512,128,gradient(c,0,0,0,128,[[0,'rgba(3,7,9,.48)'],[1,'rgba(3,7,9,.0)']]))
-  guidance(c,clamp((heading(s.d+63)-heading(s.d))*2.35,-1,1),track?'#ff6145':'#ffd691')
+  guidance(c,clamp((heading(s.d+63)-heading(s.d))*2.35,-1,1),routeHighlight)
   const remain=dist<155?round(dist*(imperial?3.28084:1))+(imperial?' ft':' m')
                         :(dist*.001*factor).toFixed(1)+(imperial?' mi':' km')
   label(c,remain,77,51,39,'#fcf9f2',569,'left',track?'race':'',147)
