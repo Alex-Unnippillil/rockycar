@@ -50,7 +50,7 @@ Keep the art sources and their generated runtime files in the repository. The di
 
 The loader uses the vector lockup in brand/rocky-racer.svg. Menus reuse the loader markup, and tests/branding.test.js checks the two stay in sync. The embedded WOFF2 fonts live in src/fonts beside their OFL notices. The title, photo export and portable build use Canadian Rocky Racer. Storage keys and peer protocol names remain stable.
 
-The [GitHub Pages build](https://alex-unnippillil.github.io/rockycar/) runs in solo mode. Run `npm run build:pages` and publish only the contents of `dist/` at the root of the `gh-pages` branch. Keep the relative Vite asset paths, third-party notices, and `.nojekyll` file. Commit each new build on top of the previous deployment. Check the Pages workflow and verify the game from the public project URL after deployment.
+The [GitHub Pages build](https://alex-unnippillil.github.io/rockycar/) supports solo driving and [online parties](ONLINE.md). Run `npm run build:pages` and publish only the contents of `dist/` at the root of the `gh-pages` branch. Keep the relative Vite asset paths, third-party notices, and `.nojekyll` file. Commit each new build on top of the previous deployment. Check the Pages workflow and verify the game from the public project URL after deployment.
 
 ## Raven workshop
 
@@ -77,6 +77,6 @@ The Pages build reuses the model loader. It compresses the starter, traffic, sce
 
 ### Summit assets
 
-The first three manifest slots identify the underlying platforms. Slots 3–5 remain local traffic. Slots 6–8 supply the new player bodies for garage positions 3–5. The saved vehicle key stays independent of those indices. On private drives, the peer protocol still transmits the matching base platform with the selected paint and livery. GitHub Pages serves the single-player build.
+The first three manifest slots identify the underlying platforms. Slots 3–5 remain local traffic. Slots 6–8 supply the new player bodies for garage positions 3–5. The saved vehicle key stays independent of those indices. The legacy two-seat protocol transmits a collision platform, paint and livery. Pages parties carry the garage slot in their approved roster. Each driver receives a separate rendered car, including when two players choose the same model. The renderer uses the small platform mesh until the selected full model arrives.
 
 The windpumps, floatplanes and truss frames are part of the existing 80 m road batches. Their placement and clearings are in `src/world/canada/route.js`. Use `node tools/check-summit.mjs` after a Pages build to exercise the garage, Shift input, gauge, models and photo cameras in Chromium. The default output goes to the ignored `temp/summit` directory.

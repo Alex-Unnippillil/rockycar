@@ -2,21 +2,45 @@
 
 <div align="center">
 
-**[Play Canadian Rocky Racer](https://alex-unnippillil.github.io/rockycar/)** &nbsp; · &nbsp; [Summit](#summit) &nbsp; · &nbsp; [Alpine sprints](#alpine-sprints) &nbsp; · &nbsp; [Instruments](#instruments) &nbsp; · &nbsp; [Garage](#garage) &nbsp; · &nbsp; [Controls](#controls) &nbsp; · &nbsp; [Route guide](#route-guide) &nbsp; · &nbsp; [Run locally](#run-locally)
+**[Play Canadian Rocky Racer](https://alex-unnippillil.github.io/rockycar/)** &nbsp; · &nbsp; [Online multiplayer](#online-multiplayer) &nbsp; · &nbsp; [Summit](#summit) &nbsp; · &nbsp; [Alpine sprints](#alpine-sprints) &nbsp; · &nbsp; [Instruments](#instruments) &nbsp; · &nbsp; [Garage](#garage) &nbsp; · &nbsp; [Controls](#controls) &nbsp; · &nbsp; [Route guide](#route-guide) &nbsp; · &nbsp; [Run locally](#run-locally)
 
 </div>
 
 # Canadian Rocky Racer
 
-Drive west from the Calgary foothills to Revelstoke on a **24 km mountain road**. Start in the **Raven Kairo S** and follow six stages through the Canadian Rockies. Press **T** to jump into a short Alpine sprint. You can also race five rivals, chase a full-route time or cruise from any of fifteen scenic starts.
+Drive west from the Calgary foothills to Revelstoke on a **24 km mountain road**. Host an online party for **two to four drivers** or take the wheel in solo mode. Start in the **Raven Kairo S** and follow six stages through the Canadian Rockies. Press **T** to jump into a short Alpine sprint. You can also race five rivals, chase a full-route time or cruise from any of fifteen scenic starts.
 
-[![The Kairo S on wet asphalt beneath the Calgary foothills, with the Canadian Rockies on the horizon](docs/screens/ui/drive.jpg)](https://alex-unnippillil.github.io/rockycar/)
+[![The Vesta R approaching the truss at sunset after rain](docs/screens/online/dusk.webp)](https://alex-unnippillil.github.io/rockycar/)
 
 **First drive** &nbsp; Open the [game](https://alex-unnippillil.github.io/rockycar/) in a desktop browser with WebGL 2 and graphics acceleration enabled. Give the scenery a moment to load. Press **W** to set off and start the audio. Press **Esc** or tap the pause button to open the garage, start a race or explore the map.
 
 | Lake Louise | Yoho in winter | Kicking Horse Canyon |
 | :---: | :---: | :---: |
 | [![Glacial water from the overlook](docs/screens/lake.webp)](docs/screens/lake.webp) | [![Kairo S in snowfall](docs/screens/snow.webp)](docs/screens/snow.webp) | [![Elevated crossing at sunset](docs/screens/canyon.webp)](docs/screens/canyon.webp) |
+
+## Online multiplayer
+
+Press **O** in free drive or open **Pause → Online multiplayer**. Choose a nickname and select **Host party**. Share the invite link, code or QR with up to three friends. The host keeps the tab open and approves each request.
+
+Choose **Convoy** to explore together or **Race to the finish** to compete. Try a short race from Rogers Pass, the last stage. Each guest chooses a car and selects **Ready up**. The host can change the lighting and weather, lock the lobby, remove guests or bring everyone back for another run.
+
+[![Two players racing in the foothills](docs/screens/online/drive.jpg)](docs/ONLINE.md)
+
+Press **O** during play to check the party. In Convoy, choose **Regroup** to catch up. In a race the clock keeps running while your menu is open. Cars use non-contact racing, so another player's connection cannot push you into the rail. [See the multiplayer guide](docs/ONLINE.md) for reconnects, hosting and privacy.
+
+## Lighting and road detail
+
+| After rain | Clear afternoon |
+| :---: | :---: |
+| [![Pavement reflecting the Trans-Canada sign and overhead lines](docs/screens/online/rain.webp)](docs/screens/online/rain.webp) | [![Avion GT beneath a steel truss at 17.9 km](docs/screens/online/summit.webp)](docs/screens/online/summit.webp) |
+
+Look for paired wheel paths in drying asphalt, headlight reflections along the paint, and changing highlights on glass and metallic finishes. The road uses scanned stone and normal maps at two orientations to break up repetition. The sunset light catches exposed snow ridges. High-detail views use a short screen-space shadow pass near the car.
+
+**Ultra** allows a 3840 × 2160 render target. Adaptive resolution can reduce the internal resolution under load. For a fixed native 4K test, use a 3840 × 2160 viewport and turn off **Adaptive resolution** in **Settings → Video**. The default **Monitor** frame setting follows the browser's display cadence.
+
+The garage, driving controls and damage alerts use US English. The Canadian route keeps metric signs and the default km/h readout. For a tire failure, press **R** or tap the warning to repair.
+
+![Two damaged tires and the repair shortcut](docs/screens/online/tires.png)
 
 ## Summit
 
@@ -109,6 +133,7 @@ The [customization screen](docs/screens/ui/customize.jpg) saves paint and trim f
 | `[` / `]` | Signal left or right for three flashes. Press again to cancel. |
 | Space | Handbrake |
 | Shift | Nitro while accelerating above 18 km/h |
+| O | Open online multiplayer or manage the current party |
 | G | Open garage during free drive |
 | J | Toggle Tour and Sport handling |
 | V | Toggle cruise control in free drive |
@@ -126,7 +151,7 @@ For a short scenic run, choose **Esc → Route map → Scenic starts → Lake Lo
 
 Each 4 km sector shows your time and peak speed. In a time trial, choose a rival to see the gap instead. Keep the outside wheels inside the white line when braking. Gravel reduces grip, especially in the wet.
 
-Under **Settings → View**, choose lighting, season and weather. Choose **Changing** to follow seasonal fronts as you drive. Snow and freezing surfaces lengthen braking distances. The public game and offline edition support solo play, including races against AI drivers. Private pairing requires a separate server.
+Under **Settings → View**, choose lighting, season and weather. Choose **Changing** to follow seasonal fronts as you drive. Snow and freezing surfaces lengthen braking distances. The public site supports solo play and browser-hosted WebRTC parties. The offline edition supports solo play, including races against AI drivers.
 
 ## Route guide
 
@@ -159,6 +184,9 @@ Open the local URL printed by Vite. For a single-file offline copy, run `npm run
 | `npm run build` | Create the production client in `dist/` |
 | `npm run build:pages` | Build the [GitHub Pages](https://alex-unnippillil.github.io/rockycar/) client with verified geometry packs |
 | `npm test` | Run the project regression suite |
+| `npm run verify:party` | Join four browsers, reconnect a guest and exercise host controls |
+| `npm run verify:party-ui` | Drive with two WebGL clients after building for Pages |
+| `npm run verify:light` | Check the tire alert and render three fixed views after building for Pages |
 | `npm run verify:drive` | Drive the full course with all six cars |
 | `npm run dev:reference` | Explore the original Passo Sera world |
 | `npm run test:reference` | Run the reference-world tests |
@@ -208,4 +236,4 @@ To compare both landscapes, open `docs/COMPARISON.html` from a local checkout an
 
 Canadian Rocky Racer builds on [Strada by Leonxlnx](https://github.com/Leonxlnx/Strada). Original game and assets © 2026 Leonxlnx and Strada contributors. See the [MIT license](LICENSE) and [original project notes](README-PASSO-SERA.md).
 
-The game includes [Three.js](THREE-LICENSE.txt), [QR Code Generator](QR-LICENSE.txt), [Space Grotesk](src/fonts/Space-Grotesk-OFL.txt) and [Barlow Condensed](src/fonts/Barlow-OFL.txt).
+The game includes [PeerJS and its dependencies](PEER-LICENSES.txt), [Three.js](THREE-LICENSE.txt), [QR Code Generator](QR-LICENSE.txt), [Space Grotesk](src/fonts/Space-Grotesk-OFL.txt) and [Barlow Condensed](src/fonts/Barlow-OFL.txt).
