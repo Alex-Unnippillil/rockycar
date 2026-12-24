@@ -316,6 +316,13 @@ void main(){
     float door=step(cabinPane.x,abs(vLocal.x)+cabinPane.y*(vLocal.y-1.));
     float rear=(1.-door)*step(.30,vLocal.z);
     transmission=(.861-.117*door-.091*rear)*(.86+.14*nv);
+    // The far surface of the laminate returns a weaker, slightly offset
+    // reflection. Downweight the second image on distant and edge-on glass.
+    float pane=1.-smoothstep(8.,22.,length(cameraPosition-P));
+    vec3 glassRay=normalize(ref+.008*(N-dot(N,ref)*ref));
+    vec3 innerSky=textureLod(probe,glassRay,.91+scatter*31.).rgb;
+    env=mix(env,innerSky*vec3(.821,.972,.947),.235*pane*(1.-f));
+    transmission*=.959+.041*nv;
     spec=.118+.026*damp+.054*door+.015*rear;
   }
 #endif
@@ -335,6 +342,17 @@ void main(){
     #ifndef LITE
       vec3 bouncePaint=textureCube(probe,ref,3.35).rgb;
       lit+=base*(bouncePaint-.24)*(.209+.093*nacre)*(1.-.44*satin);
+    #endif
+    #ifndef LITE
+      // A colored metallic base under the dielectric clear coat. Flakes
+      // resolve at photo range and integrate into the broad lobe on the road.
+      vec2 cell=tex*392.;
+      float footprint=max(fwidth(cell.x),fwidth(cell.y));
+      float mask=(1.-smoothstep(.45,1.47,footprint))*(1.-satin);
+      float grain=hash21(floor(cell));
+      float glint=smoothstep(.78,.998,grain)*mask;
+      lit+=keyLight*shade*pow(ndh,12.)*(.11+.19*nacre)*glint*mix(base,vec3(1.),.46);
+      lit+=base*vec3(.086,.098,.109)*sat(N.y)*(.46+.54*nv)*(1.-.46*satin)*ambient;
     #endif
     float flake=pow(ndh,29.)*shade*(.62+.38*nv);
     lit+=base*keyLight*(.172+.098*nacre)*flake*(1.-.64*satin);

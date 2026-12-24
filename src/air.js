@@ -33,7 +33,7 @@ export const airPass=/*glsl*/`
     vec2 axis=vec2(span/aspect,span);
     vec2 minUV=px*.7;
     // Rotate by the golden angle. More samples close to the contact point.
-    int probes=airQuality<.69?6:airQuality<.87?8:10;
+    int probes=airQuality<.69?6:airQuality<.87?8:airQuality<1.08?10:14;
     float stride=10./float(probes);
     for(int i=0;i<probes;i++){
       float stepLen=.059+.086*(float(i)+.5)*stride;
@@ -45,6 +45,26 @@ export const airPass=/*glsl*/`
       u=vec2(-.73737*u.x-.67549*u.y,.67549*u.x-.73737*u.y);
     }
     return sat(amplitude*.246*stride)*(1.-smoothstep(27.,67.,-p.z));
+  }
+  // March the projected light segment in view space to fill the short
+  // shadows lost between the shadow-map texels (mirrors, tires, guardrails).
+  // Reject hits well in front of the ray and fade out at screen borders.
+  float shortShadow(vec3 point,float seed){
+    float travel=min(.51,.145-.012*point.z);
+    float bias=max(.006,-point.z*.0017);
+    float amount=0.;
+    for(int j=0;j<7;j++){
+      float t=(float(j)+.72+.54*seed)/7.4;
+      vec3 samplePos=point+lightView*(travel*t);
+      if(samplePos.z>=-clipNear)break;
+      vec2 st=.5+.5*(samplePos.xy/(-samplePos.z*viewExtent)-viewShift);
+      vec2 limit=min(st,1.-st);
+      if(min(limit.x,limit.y)<.002)break;
+      float separation=-samplePos.z-meters(textureLod(zBuffer,st,0.).x);
+      float occ=smoothstep(bias,bias*2.,separation)*(1.-smoothstep(.059+bias,.133+bias,separation));
+      amount=max(amount,occ*(1.-t*t)*smoothstep(.002,.035,min(limit.x,limit.y)));
+    }
+    return amount*(1.-smoothstep(10.,26.,-point.z))*(1.-weatherRain)*(1.-inside);
   }
   // D3D11 translates a shadow lookup to a comparison sampler. Fixed
   // groups let the driver evaluate each group with a single uniform path
@@ -116,6 +136,8 @@ export const airPass=/*glsl*/`
     float seed=fract(noise(gl_FragCoord.xy)+framePhase*.68513);
     float ao=0.;
     if(linear<67.&&airQuality>.57)ao=cavity(positionVS,seed);
+    if(airQuality>.963&&linear>1.&&linear<26.)
+      ao+=(1.-ao)*shortShadow(positionVS,seed)*.278;
     float fog=shafts(normalize(positionVS),length(positionVS),seed);
     float depth=encodeDepth(z);
     vec2 now=vec2(ao,fog);

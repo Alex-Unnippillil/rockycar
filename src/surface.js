@@ -142,6 +142,14 @@ void main(){
   vec3 aggregate=texture2D(roadStone,atlas).rgb;
   vec2 minerals=texture2D(roadArm,atlas).rg;
   vec2 pebble=texture2D(roadNormal,atlas).rg*2.-1.;
+  // A second aggregate orientation breaks the four-meter tile. Transform
+  // the signed tangent normals back to road space before mixing the layers.
+  mat2 rotStone=mat2(.6,.8,-.8,.6);
+  vec2 otherUV=rotStone*atlas*.813+vec2(.17,.62);
+  float patchMix=smoothstep(.34,.69,shape.b*.64+top.r*.36);
+  aggregate=mix(aggregate,texture2D(roadStone,otherUV).rgb,patchMix);
+  vec2 facet=texture2D(roadNormal,otherUV).rg*2.-1.;
+  pebble=mix(pebble,facet*rotStone,patchMix);
   float value=dot(aggregate,vec3(.274,.574,.152));
   float coat=(value-.51)*.91+(minerals.r-.966)*.27;
   fine=fine*.32+coat*1.88;
@@ -155,6 +163,13 @@ void main(){
   float inside=max(paint.r,max(paint.g,paint.b));
   float wet=damp*(1.-inside*.442);
   float water=top.g*.95+shape.y*.39+.074*fine+.083*shoulder-wear*.053;
+  ${canada?`
+  // Each pair of polished wheel paths follows the wider passing sections.
+  // Thin wet films persist between the paths as the tire tracks dry.
+  float rut=abs(abs(lane-1.96-.5*verge)-.798+.047*(shape.r-.5)+.025*large);
+  float polish=(1.-smoothstep(.117,.51,rut))*(.68+.32*shape.g)*(1.-shoulder)*(1.-snowCover);
+  water-=.082*polish*(1.-.68*rain);
+  `:''}
   float puddle=smoothstep(.643,.783,water+.029*rain)*wet;
   float moisture=wet*sat(.28+water*.56+fine*.06+laneWear*.035);
   float rough=sat(.643-.31*moisture-.321*puddle);
@@ -183,7 +198,10 @@ void main(){
   float grooves=(1.-smoothstep(.093,.124,edgeCut))*(1.-smoothstep(.055,.071,abs(mod(d,.311)-.1555)));
   grooves*=smoothstep(.03,.31,verge)*(1.-smoothstep(.034,.178,fwidth(d)));
   base+=vec3(.095,.073,.053)*(aggregate-vec3(.524,.508,.495));
-  base*=1.-.125*resurfaced-.48*repair-.31*grooves;
+  float seam=1.-smoothstep(.012,.037+fwidth(lane),abs(lane-3.61-.84*verge+.051*(top.g-.5)));
+  float tarmac=smoothstep(.27,.77,grit.g+large*.36);
+  base*=1.-.125*resurfaced-.48*repair-.31*grooves-.069*polish-.125*seam*tarmac;
+  rough-=.074*polish+.043*seam*tarmac;
   rough=clamp(rough+.37*(minerals.g-.93)-.21*repair,.035,.96);
   `:''}
   if(snowCover>.01){
@@ -272,6 +290,12 @@ void main(){
   vec3 right=safeNorm(dp)*orientation;
   vec3 micro=right*pebble.x+cross(norm,right)*pebble.y;
   bump=bump*.37+micro.xz*.68*(1.-.61*lines)*(1.-.75*snowCover);
+  // Recover diffuse relief on the sun-facing side of the gravel. Oblique
+  // footprint filtering keeps the detail steady toward the vanishing point.
+  float microFade=(1.-smoothstep(.015,.16,fwidth(d)))*(1.-.73*lines)*(1.-.9*puddle);
+  float grazing=dot(micro,sun)*(.29-.13*polish);
+  sunColor*=1.+clamp(grazing,-.30,.24)*microFade;
+  base*=1.-max(0.,.964-minerals.x)*.31*microFade;
   `:''}
   if(rain>.025&&inside<.88&&dist<24.&&puddle>.02){
     vec2 pulses=rings(uv*1.911,clock*2.37)+rings(uv*2.746-.318,clock*3.13)*.759;
@@ -305,6 +329,17 @@ void main(){
   ${canada?'spec*=clamp(1.23-.45*minerals.g+.28*repair,.67,1.46);':''}
   float quartz=smoothstep(.601,.891,rock.b+.204*grit.b-.163*wear);
   float sparkle=pow(nH,114.)*quartz*(1.-.86*puddle);
+  ${canada?`
+  // Elongate the solar reflection along the direction of rolling. The
+  // broad anisotropic highlight survives between patches of standing water.
+  float along=dot(halfWay,cross(norm,right)),acrossH=dot(halfWay,right);
+  float lobe=exp(-(along*along*33.+acrossH*acrossH*157.));
+  float smoothFilm=polish*(.045+.262*moisture)*(1.-.66*puddle);
+  spec+=smoothFilm*lobe*(.27+fres);
+  // Glass beads in the line paint return headlight energy to the driver.
+  float retro=lines*(1.-.78*puddle)*smoothstep(1.,6.,dist)*(1.-smoothstep(41.,83.,dist));
+  c+=retro*lineInk*min(artificial,vec3(.88))*(.43+.25*grit.r);
+  `:''}
   c+=keyLight*(spec+.267*sparkle)*shading;
   if(inside>.01){
     // Reflected area lights stretch across damp, banked concrete.

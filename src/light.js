@@ -16,7 +16,8 @@ export async function fetchMaps(names,onLoad,images){
     t.name=key
     t.wrapS=t.wrapT=T.RepeatWrapping
     if(['luce','tramonto','aretes'].includes(key))t.wrapT=T.ClampToEdgeWrapping
-    if(['weather','chip','roadStone','roadNormal','roadArm'].includes(key))t.anisotropy=4
+    if(['weather','chip','roadArm'].includes(key))t.anisotropy=4
+    if(['roadStone','roadNormal'].includes(key))t.anisotropy=8
     if(['bark','schist','slate','cliff','duffMap','masonry','planks'].includes(key))t.anisotropy=2
     onLoad?.()
     return [key,{value:t}]
@@ -255,6 +256,22 @@ vec3 mountain(vec3 d,float u,float angle,vec3 sky){
   float lowMist=exp(-abs(height)*26.);
   float field=billow.x*.739+eddies.g*.46+.23*(eddies.r-.5);
   float fog=lowMist*smoothstep(.416,.881,field)*.858;
+  ${canada?`
+  // Read the broader snow channels as a relief gradient. Catch warm light
+  // only along exposed ridges and leave cooler, more distant cirques in shade.
+  vec2 slopeStep=vec2(.0012,.0056);
+  vec3 westFace=textureLod(aretes,suv-vec2(slopeStep.x,0.),2.2+passId).rgb;
+  vec3 lowerFace=textureLod(aretes,suv-vec2(0.,slopeStep.y),2.2+passId).rgb;
+  float lateral=dot(sun,vec3(-d.z,0.,d.x));
+  float exposure=dot((broad.rgb-westFace)*lateral+(broad.rgb-lowerFace)*.64,vec3(.24,.62,.14));
+  float aspectLight=smoothstep(-.08,.19,exposure)*(.21+.79*snow);
+  float clearRidge=(1.-rainCloud)*summit*broad.a;
+  float cloudShade=smoothstep(.29,.69,.77*billow.g+.23*eddies.r);
+  ridge*=1.-.174*cloudShade*clearRidge;
+  ridge+=mix(vec3(.099,.093,.082),vec3(.43,.221,.132),dusk)*aspectLight*clearRidge*(1.-.6*cloudShade);
+  vec3 valleyAir=mix(vec3(.459,.578,.689),fogTint(d),.63);
+  ridge=mix(ridge,valleyAir,(.265-.239*summit)*(1.-.6*dusk));
+  `:''}
   ridge=mix(ridge,fogTint(d)*1.126,fog);
   ridge+=cosSun*cosSun*vec3(.091,.077,.062)*(1.-.734*summit);
   ridge=mix(ridge,mist,.81*rainCloud);
