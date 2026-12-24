@@ -2,21 +2,44 @@
 
 <div align="center">
 
-**[Play Canadian Rocky Racer](https://alex-unnippillil.github.io/rockycar/)** &nbsp; · &nbsp; [Alpine sprints](#alpine-sprints) &nbsp; · &nbsp; [Instruments](#instruments) &nbsp; · &nbsp; [Garage](#garage) &nbsp; · &nbsp; [Controls](#controls) &nbsp; · &nbsp; [Route guide](#route-guide) &nbsp; · &nbsp; [Run locally](#run-locally)
+**[Play Canadian Rocky Racer](https://alex-unnippillil.github.io/rockycar/)** &nbsp; · &nbsp; [Summit](#summit) &nbsp; · &nbsp; [Alpine sprints](#alpine-sprints) &nbsp; · &nbsp; [Instruments](#instruments) &nbsp; · &nbsp; [Garage](#garage) &nbsp; · &nbsp; [Controls](#controls) &nbsp; · &nbsp; [Route guide](#route-guide) &nbsp; · &nbsp; [Run locally](#run-locally)
 
 </div>
 
 # Canadian Rocky Racer
 
-Drive west from the Calgary foothills to Revelstoke on a **24 km mountain road**. Start in the **Raven Kairo S** and follow six stages through the Canadian Rockies. Press **T** to jump into a short Alpine sprint. You can also race five rivals, chase a full-route time or cruise from any of twelve scenic starts.
+Drive west from the Calgary foothills to Revelstoke on a **24 km mountain road**. Start in the **Raven Kairo S** and follow six stages through the Canadian Rockies. Press **T** to jump into a short Alpine sprint. You can also race five rivals, chase a full-route time or cruise from any of fifteen scenic starts.
 
 [![The Kairo S on wet asphalt beneath the Calgary foothills, with the Canadian Rockies on the horizon](docs/screens/ui/drive.jpg)](https://alex-unnippillil.github.io/rockycar/)
 
-**First drive** &nbsp; Open the [game](https://alex-unnippillil.github.io/rockycar/) in a desktop browser with WebGL 2 and graphics acceleration enabled. Give the scenery a moment to load. Press **W** to set off and start the audio. Press **Esc** or tap the red pause button to open the garage, start a race or explore the map.
+**First drive** &nbsp; Open the [game](https://alex-unnippillil.github.io/rockycar/) in a desktop browser with WebGL 2 and graphics acceleration enabled. Give the scenery a moment to load. Press **W** to set off and start the audio. Press **Esc** or tap the pause button to open the garage, start a race or explore the map.
 
 | Lake Louise | Yoho in winter | Kicking Horse Canyon |
 | :---: | :---: | :---: |
 | [![Glacial water from the overlook](docs/screens/lake.webp)](docs/screens/lake.webp) | [![Kairo S in snowfall](docs/screens/snow.webp)](docs/screens/snow.webp) | [![Elevated crossing at sunset](docs/screens/canyon.webp)](docs/screens/canyon.webp) |
+
+## Summit
+
+Press **G** in free drive to open the six-car garage. For a first run, pick the Vesta R, set off with **W** and hold **Shift** as you accelerate onto the straight. Lift before the corner, then use the remaining nitro on the way out. Press **J** to switch between Tour and Sport handling.
+
+[![Vesta R entering the truss over Jumpingpound Creek with nitro active](docs/screens/summit/boost.jpg)](https://alex-unnippillil.github.io/rockycar/)
+
+A full tank lasts **4 seconds**. Release the button in Hold mode or press it again in Tap mode to save charge. The gauge starts refilling after 1.25 seconds and takes 12 seconds to fill from empty. Braking stops the boost. Let go and press again after running dry. Pausing freezes the reserve. Recovering and changing cars preserve it.
+
+| Action | Nitro restored |
+| --- | ---: |
+| Clear a sprint gate | 6% |
+| Hit the centre of a gate | 16% total |
+| Make a clean overtake | 22% |
+| Complete a free drive goal | 35% |
+
+Follow the goal under the route name. Drive a clean stretch, hold a target speed, then make a clean pass. The targets get harder each round and skip passing when traffic is off. **Settings → Driving** lets you turn goals off or choose **Hold** or **Tap** for nitro. The usual gamepad binding is **B**. On a touchscreen, tap **N₂O** above the handbrake. **Settings → View → Chase distance** adjusts both exterior driving cameras.
+
+Use **Esc → Route map → Scenic starts** and choose **Prairie windpump**, **Creek truss** or **Columbia float dock**. Select **Landmark photo** for an orbiting view, drag to reframe it and press **Esc** to drive away.
+
+| Prairie windpump | Creek truss | Columbia float dock |
+| :---: | :---: | :---: |
+| [![Windpump](docs/screens/summit/pump.webp)](docs/screens/summit/pump.webp) | [![Steel truss](docs/screens/summit/span.webp)](docs/screens/summit/span.webp) | [![Moored floatplane](docs/screens/summit/dock.webp)](docs/screens/summit/dock.webp) |
 
 ## Highline
 
@@ -36,7 +59,9 @@ Choose **T** during free drive, tap **Alpine sprints** on the starting HUD or op
 
 A centre hit removes half a second. Consecutive hits add another 0.15 s per gate up to 0.60 s per hit. Missing adds 3 s and falling short of an amber speed target adds 2 s. Both break the streak. The results include penalties and bonuses. Each car has separate personal bests.
 
-Sprints keep traffic and cruise control off. In free drive, pass cleanly within 35 seconds of your last overtake to build a streak. A collision or repair resets it.
+Sprints keep traffic and cruise control off. Each car keeps its best time on each course. Earn three series points for gold, two for silver or one for bronze. Complete the six sprints in the same car to see a combined best, then try to reach 18 points. Retries only replace a slower run.
+
+In Canadian free drive, a clean passing streak lasts until a collision or repair.
 
 ## Instruments
 
@@ -50,15 +75,24 @@ Watch the white needle on the tachometer. The red arc turns amber near the rev l
 
 ## Garage
 
-[![The live garage in Canadian Rocky Racer](docs/screens/ui/garage.jpg)](https://alex-unnippillil.github.io/rockycar/)
+[![The live garage in Canadian Rocky Racer](docs/screens/summit/garage.jpg)](https://alex-unnippillil.github.io/rockycar/)
 
-Press **Esc → Garage**. Use **← / →** to swap cars, then drag the preview or press **C** to see the other side. Pick a paint swatch or open **Customise** for liveries, finishes, wheels and [provincial plates](docs/PLATES.md). [Preview the trim options](docs/screens/ui/customise.jpg).
+Press **G** in free drive or choose **Esc → Garage**. Use **← / →** to swap cars, then drag the preview or press **C** to see the other side. Pick a paint swatch or open **Customise** for liveries, finishes, wheels and [provincial plates](docs/PLATES.md). [Preview the trim options](docs/screens/ui/customise.jpg).
 
 | Raven | Engine | Power | Weight | Top speed |
 | --- | --- | ---: | ---: | ---: |
 | **Kairo S** · starter | Naturally aspirated V10 | 702 hp | 1,430 kg | 335 km/h |
 | Aster GT | Twin-turbo flat six | 518 hp | 1,510 kg | 305 km/h |
 | Strix RS | Turbocharged V6 | 362 hp | 1,150 kg | 278 km/h |
+| Avion GT | Club sport flat six | 592 hp | 1,395 kg | 318 km/h |
+| Vesta R | Race-prepared V10 | 758 hp | 1,360 kg | 346 km/h |
+| Talon XR | Rally turbo V6 | 407 hp | 1,215 kg | 264 km/h |
+
+| Avion GT | Vesta R | Talon XR |
+| :---: | :---: | :---: |
+| [![Fastback and slatted rear glass](docs/screens/summit/avion.webp)](docs/screens/summit/avion.webp) | [![Two-element carbon wing](docs/screens/summit/vesta.webp)](docs/screens/summit/vesta.webp) | [![Roof spare and gravel flaps](docs/screens/summit/talon.webp)](docs/screens/summit/talon.webp) |
+
+The Summit cars share their underlying chassis with the Aster, Kairo and Strix respectively. Each has its own mesh, wheel design, weight, engine output, grip, top speed, paint choices and sprint records. Figures describe the fictional in-game cars.
 
 The [Aster GT](docs/screens/ui/aster.jpg) has a long glass roof, raised rear quarters and a moving wing. The Kairo S uses a lower canopy, exposed V10 cover, a low rear lip and three-blade lights. The [Strix RS](docs/screens/ui/strix.jpg) has a roof intake, wide arches, mud flaps and a high rear wing.
 
@@ -74,6 +108,9 @@ The [customisation screen](docs/screens/ui/customise.jpg) saves paint and trim f
 | A / D | Steer |
 | `[` / `]` | Signal left or right for three flashes. Press again to cancel. |
 | Space | Handbrake |
+| Shift | Nitro while accelerating above 18 km/h |
+| G | Open garage during free drive |
+| J | Toggle Tour and Sport handling |
 | V | Toggle cruise control in free drive |
 | T | Choose an Alpine sprint during free drive |
 | Z / X | Shift down / up in paddle mode |
@@ -99,7 +136,7 @@ Under **Settings → View**, choose lighting, season and weather. Choose **Chang
 | 4 km | Kananaskis and Canmore | Falls and Bow River truss |
 | 8 km | Banff and Bow Valley | [Bow Valley docks](docs/screens/boats.webp) near 8.78 km, then a [freight crossing](docs/screens/river.webp) at 9.12 km |
 | 12 km | Lake Louise and Continental Divide | [Fire lookout](docs/screens/lookout.webp) at 12.03 km and lake overlook near 14.23 km |
-| 16 km | Yoho and Golden | Gondola and Kicking Horse Canyon |
+| 16 km | Yoho and Golden | Gondola, [steel truss at 17.92 km](docs/screens/summit/truss.webp) and Kicking Horse Canyon |
 | 20 km | Rogers Pass and Revelstoke | Snow sheds and the Columbia valley |
 
 The geography compresses a much longer journey into the original Strada road alignment. Grades, distances and landmarks are fictional.
@@ -122,7 +159,7 @@ Open the local URL printed by Vite. For a single-file offline copy, run `npm run
 | `npm run build` | Create the production client in `dist/` |
 | `npm run build:pages` | Build the [GitHub Pages](https://alex-unnippillil.github.io/rockycar/) client with verified geometry packs |
 | `npm test` | Run the project regression suite |
-| `npm run verify:drive` | Drive the full course with all three cars |
+| `npm run verify:drive` | Drive the full course with all six cars |
 | `npm run dev:reference` | Explore the original Passo Sera world |
 | `npm run test:reference` | Run the reference-world tests |
 
@@ -143,6 +180,7 @@ node tools/capture-rockies.mjs --metrics
 node tools/check-layout.mjs
 node tools/check-plates.mjs
 node tools/check-garage.mjs
+node tools/check-summit.mjs
 node tools/check-canopy.mjs
 node tools/check-signs.mjs long
 node tools/check-audio.mjs --quick

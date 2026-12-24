@@ -61,6 +61,7 @@ From the repository root, run these steps in order to regenerate the fleet. The 
 ```sh
 blender -b --factory-startup --threads 1 --python-exit-code 1 --python art/coachwork.py
 blender -b --factory-startup --threads 1 --python-exit-code 1 --python art/roadfleet.py
+blender -b --factory-startup --threads 3 --python-exit-code 1 --python art/coachwork.py -- summit
 node tools/coach-lod.mjs --write
 blender -b --factory-startup --threads 1 --python-exit-code 1 --python art/lampglass.py
 node tools/cockpit-layout.mjs
@@ -69,6 +70,13 @@ blender -b --factory-startup --disable-autoexec --threads 1 --python-exit-code 1
 node tools/inspect.mjs
 ```
 
-The first two steps regenerate `art/Raven.blend`, `art/RavenRoad.blend` and nine STR1 packets. Rebuild the chase camera index after a topology change. Refit the rail and pane slopes in `src/glazing.js` when moving glass or changing the roof. Check all four window ray tests in `tests/glazing.test.js`. The tests check wing pin placement, brake and tyre geometry, normal winding and [plate mounts](PLATES.md). The inspector writes to the ignored `temp/inspection/` directory.
+The first two steps regenerate `art/Raven.blend`, `art/RavenRoad.blend` and nine STR1 packets. The summit pass adds six STR1 packets for the Avion GT, Vesta R and Talon XR and leaves the two original scenes alone. Rebuild the chase camera index after a topology change. Refit the rail and pane slopes in `src/glazing.js` when moving glass or changing the roof. Check all four window ray tests in `tests/glazing.test.js`. The tests check wing pin placement, brake and tyre geometry, normal winding and [plate mounts](PLATES.md). The inspector writes to the ignored `temp/inspection/` directory.
 
-The Pages build reuses the model loader. It compresses the starter, traffic, scenery, settlements and shore assets in groups. The two optional player cars load on demand. Every decoded file is checked against the production bytes before the build removes the loose copy from `dist/`.
+The Pages build reuses the model loader. It compresses the starter, traffic, scenery, settlements and shore assets in groups. Five optional cars load on demand. Each Summit bundle contains both the detailed car and a small proxy for reflections and trial replays. Every decoded file is checked against the production bytes before the build removes the loose copy from `dist/`.
+
+
+### Summit assets
+
+The first three manifest slots identify the underlying platforms. Slots 3–5 remain local traffic. Slots 6–8 supply the new player bodies for garage positions 3–5. The saved vehicle key stays independent of those indices. On private drives, the peer protocol still transmits the matching base platform with the selected paint and livery. GitHub Pages serves the single-player build.
+
+The windpumps, floatplanes and truss frames are part of the existing 80 m road batches. Their placement and clearings are in `src/world/canada/route.js`. Use `node tools/check-summit.mjs` after a Pages build to exercise the garage, Shift input, gauge, models and photo cameras in Chromium. The default output goes to the ignored `temp/summit` directory.
