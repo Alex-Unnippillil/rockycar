@@ -63,7 +63,8 @@ export function setRatio(s,snap){
 // Longitudinal requests are accelerations before the combined-slip constraint.
 function powertrain(s,cfg,dt){
   const u=s.vel, speed=abs(u), hand=s.hand
-  if(s.reverseHold>.39){
+  if(s.courier?.holdBrake)s.reverseHold=0
+  else if(s.reverseHold>.39){
     if(s.throttle>.18||s.brake<.125||s.wrecked)s.reverseHold=0
   }else if(!s.wrecked&&s.brake>.47&&speed<.16&&s.throttle<.05&&hand<.1&&s.d>.04){
     s.reverseHold+=dt

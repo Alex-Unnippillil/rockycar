@@ -30,6 +30,7 @@ export const groups=[
   ['View',[
     ['camera','Camera','Choose where to sit. Cycle cameras while driving with C.'],
     ['chase','Chase distance','Move both exterior chase cameras closer or farther back.'],
+    ['highBeams','High beams','Press L to extend your headlights. Turn them off to return to automatic lighting.'],
     ['hands','Driver gloves','Show the driver’s hands in the cockpit.'],
     ['sky','Lighting','Journey changes the sun as you drive the route.'],
     ['weather','Weather','Weather affects visibility, surface moisture and tire grip.'],
@@ -52,10 +53,10 @@ export const groups=[
   ]]
 ]
 export function lockReason(app,key){
-  const s=app.state,event=s.racing||s.competing||s.sprint
+  const s=app.state,event=s.racing||s.competing||s.courier||s.sprint
   if(s.pair&&['weather','sky','season'].includes(key))return 'Set by host'
   if(s.pair&&['traffic','rival','cinematic'].includes(key))return s.pair.party?'Online party':'Private drive'
-  if(event&&['traffic','cinematic'].includes(key)||(s.competing||s.sprint)&&key==='rival')return s.sprint?'Off in sprint':s.racing?'Off in trial':'Off in race'
+  if(event&&['traffic','cinematic'].includes(key)||(s.competing||s.courier||s.sprint)&&key==='rival')return s.courier?'Off on deliveries':s.sprint?'Off in sprint':s.racing?'Off in trial':'Off in race'
   if(key==='cinematic'&&app.reducedMotion.matches)return 'Reduced motion'
   if(key==='reach'&&app.prefs.steering===1)return 'Slider only'
   if(key==='fullscreen'&&document.fullscreenEnabled===false)return 'Unavailable'

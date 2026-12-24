@@ -1,4 +1,5 @@
 const paths={
+  parcel:'<path d="m12 2 9 5v10l-9 5-9-5V7Z"/><path d="m3 7 9 5 9-5M12 12v10M8 4.25l9 5v4"/>',
   minus:'<path d="M5 12h14"/>',
   plus:'<path d="M5 12h14M12 5v14"/>',
   rear:'<path d="m3 8-1 7c0 3 19 3 20 0l-1-7c-.2-2-17.7-2-18 0ZM12 3v3M5 13l4-3m.3 4 2.8-2.1"/>',

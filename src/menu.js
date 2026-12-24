@@ -1,3 +1,4 @@
+import {deliveries} from './world/canada/depots.js'
 import {courses,medal} from './sprints.js'
 import {routeRed,routeHighlight} from './palette.js'
 import {seasons} from './world/canada/conditions.js'
@@ -195,9 +196,9 @@ export class Menu {
   }
   build(){
     const {state:s,prefs:p}=this.app
-    const event=s.racing||s.competing||s.sprint
+    const event=s.racing||s.competing||s.courier||s.sprint
     const focused=this.root.contains(document.activeElement)?document.activeElement?.dataset.action:null
-    const labelsMap={party:s.pair?.party?(s.finished?'Finish':'Your party'):this.app.party?.net?'Party lobby':'Online multiplayer',sprints:'Alpine sprints',sprintInfo:'Sprint',lobby:'Private drive',duoFinish:finishName,exitPair:'End drive?',pause:'Pause',race:'Road race',standings:'Standings',endRace:'Leave race',settings:'Settings',garage:'Garage',workshop:'Customize',controls:'Controls',route:'The route',lookouts:'Scenic starts',viewpoint:'Travel',trial:'Time trial',finish:'Finish',splits:'Sector times',restart:'Restart',endTrial:'Leave trial',travel:'Travel',bookmark:'Continue'}
+    const labelsMap={couriers:'Mountain courier',job:'Dispatch',party:s.pair?.party?(s.finished?'Finish':'Your party'):this.app.party?.net?'Party lobby':'Online multiplayer',sprints:'Alpine sprints',sprintInfo:'Sprint',lobby:'Private drive',duoFinish:finishName,exitPair:'End drive?',pause:'Pause',race:'Road race',standings:'Standings',endRace:'Leave race',settings:'Settings',garage:'Garage',workshop:'Customize',controls:'Controls',route:'The route',lookouts:'Scenic starts',viewpoint:'Travel',trial:'Time trial',finish:'Finish',splits:'Sector times',restart:'Restart',endTrial:'Leave trial',travel:'Travel',bookmark:'Continue'}
     const km=km=>(km*(p.imperial?.621371:1)).toFixed(1)+(p.imperial?' mi':' km')
     const car=garage[(s.vehicleId??s.carId)]
     const mark=this.app.journey.option(s)
@@ -207,12 +208,12 @@ export class Menu {
     const backHint=hints(['select','Select','Enter'],['back','Back','Esc'])
     let body='',footer=normalHints
     if(this.page==='pause'){
-      const challenge=s.sprint?row('sprints','Change sprint','flag')+row('leaveSprint','Leave sprint','road'):s.competing?row('standings','Standings','chequers',s.race.place+' / '+s.race.total)+row('endRace','Leave race','road'):
-        (s.racing?'':(canada?row('sprints','Alpine sprints','flag'):'')+row('race','Road race','chequers'))+row('trial',s.racing?'Leave time trial':'Time trial','timer')
+      const challenge=s.courier?row('couriers','Change delivery','parcel')+row('leaveCourier','Leave delivery','road'):s.sprint?row('sprints','Change sprint','flag')+row('leaveSprint','Leave sprint','road'):s.competing?row('standings','Standings','chequers',s.race.place+' / '+s.race.total)+row('endRace','Leave race','road'):
+        (s.racing?'':(canada?row('couriers','Mountain courier','parcel','K')+row('sprints','Alpine sprints','flag'):'')+row('race','Road race','chequers'))+row('trial',s.racing?'Leave time trial':'Time trial','timer')
       body='<nav aria-label="Pause menu">'+row('resume','Resume','resume')+(event&&s.started?'':row('garage','Garage','car'))+
         (!event&&this.app.party?.online?row('party','Online multiplayer','duo','O'):'')+
         (!event&&this.app.duo.online?row('lobby','Private drive','duo'):'')+bookmark+row('route','Route map','pin')+challenge+times+
-        row('photo','Photo mode','photo')+row('settings','Settings','tune')+row('controls','Controls','controls')+(s.sprint?row('restartNow','Retry sprint','restart'):row('restart','Restart','restart'))+'</nav>'
+        row('photo','Photo mode','photo')+row('settings','Settings','tune')+row('controls','Controls','controls')+(s.courier?row('restartNow','Retry delivery','restart'):s.sprint?row('restartNow','Retry sprint','restart'):row('restart','Restart','restart'))+'</nav>'
       if(s.pair){
         const t=s.pair.peer
         body='<nav aria-label="Pause menu">'+row('resume','Resume','resume')+
@@ -245,7 +246,7 @@ export class Menu {
       footer=done?'':backHint
     }
     if(this.page==='controls'){
-      const keys=[['Accelerate',['W','↑']],['Brake / Reverse',['S','↓']],['Steer',['A','D','←','→']],['Handbrake',['Space']],['Nitro',['Shift']],['Garage',['G']],...(this.app.party?.online?[['Online party',['O']]]:[]),['Tour / Sport',['J']],['Signal left / right',['[',']']],['Paddles down / up',['Z','X']],['Recover & repair',['R']],['Camera',['C']],['Look left / right',['Q','E']],['Look back',['B']],['Cruise',['V']],...(canada?[['Alpine sprints',['T']]]:[]),['Photo mode',['P']],['Toggle HUD',['H']],['Sound / Next song',['M','N']],['Fullscreen',['F']],['Pause',['Esc']]]
+      const keys=[['Accelerate',['W','↑']],['Brake / Reverse',['S','↓']],['Steer',['A','D','←','→']],['Handbrake',['Space']],['Nitro',['Shift']],['Garage',['G']],...(this.app.party?.online?[['Online party',['O']]]:[]),['Tour / Sport',['J']],['High beams',['L']],['Signal left / right',['[',']']],['Paddles down / up',['Z','X']],['Recover & repair',['R']],['Camera',['C']],['Look left / right',['Q','E']],['Look back',['B']],['Cruise',['V']],...(canada?[['Alpine sprints',['T']],['Mountain courier',['K']]]:[]),['Photo mode',['P']],['Toggle HUD',['H']],['Sound / Next song',['M','N']],['Fullscreen',['F']],['Pause',['Esc']]]
       body='<div class="stack">'+stats(keys.map(([name,keys])=>[name,keys.map(v=>'<kbd>'+v+'</kbd>').join('')]))+'<div class="detail">Controller · Left stick to steer. Triggers for throttle and brake. Right stick to look around or pull it down to look back. LB and RB shift in Paddles mode. A for the handbrake, B for nitro, Y for camera, X for recovery and Menu to pause. In Photo mode, press C to cycle through three exterior views and four cabin views. Use F and G or LB and RB for aperture and focus.</div></div>'
       if(matchMedia('(pointer:coarse)').matches){
         const sliding=p.steering===0
@@ -306,6 +307,23 @@ export class Menu {
         (site.view?row('sitePhoto','Landmark photo','photo'):'')+row('back','Back','left')+'</div>'
       footer=backHint
     }
+    if(this.page==='couriers'){
+      body='<div class="stack"><div class="kicker">'+car.name+' &nbsp; / &nbsp; Solo deliveries</div>'+
+        deliveries.map((route,i)=>{
+          const best=this.app.couriers.best(route,car.id)
+          return row('job-'+i,route.name,'#0'+(i+1),best?medal(route,best)+' · '+timeStr(best):km((route.end-route.start)/1000))
+        }).join('')+'<p class="detail">Stop in both marked boxes. Center the car to earn time bonuses. There is no cutoff.</p>'+
+        row('back','Back','left')+'</div>'
+      footer=backHint
+    }
+    if(this.page==='job'){
+      const r=deliveries[this.jobIndex],best=this.app.couriers.best(r,car.id)
+      body='<div class="stack"><div class="kicker">'+r.cargo+' &nbsp; / &nbsp; '+km((r.end-r.start)/1000)+'</div>'+
+        '<div class="subhead">'+r.name+'</div><p class="detail">Brake to a stop in the right lane. Wait for the pickup, then head for the drop-off. Each centered stop cuts 2 s. If you overshoot, reverse or recover for +3 s.</p>'+
+        stats([['Pick up',r.from],['Deliver to',r.to],['Gold target',timeStr(r.gold)],['Personal best',best?timeStr(best):'—']])+
+        row('startJob','Start on throttle','resume')+row('back','Back','left')+'</div>'
+      footer=backHint
+    }
     if(this.page==='sprints'){
       const series=this.app.sprints.standings(car.id)
       body='<div class="stack"><div class="kicker">'+car.name+' &nbsp; / &nbsp; '+series.total+' of 18 points</div>'+
@@ -357,7 +375,18 @@ export class Menu {
         this.app.sectors.table(s,this.app.trial,p)+row('back','Back','left')+'</div>'
       footer=backHint
     }
-    if(this.page==='finish'&&s.sprint){
+    if(this.page==='finish'&&s.courier){
+      const job=s.courier,r=job.route,t=job.result(s)
+      const stop=({error,bonus})=>(bonus?'−2 s · ':'')+(error<.015?'On center':(error*(p.imperial?3.28084:1)).toFixed(1)+(p.imperial?' ft':' m')+' off center')
+      labelsMap.finish='Delivered'
+      body='<div class="stack"><div class="kicker">'+r.name+' &nbsp; / &nbsp; '+(this.app.record?'New personal best':car.name)+'</div>'+
+        '<div class="subhead">'+medal(r,t)+' &nbsp; '+timeStr(t)+'</div>'+
+        stats([['Pickup',stop(job.stops[0])],['Drop-off',stop(job.stops[1])],['Drive time',timeStr(s.runTime)],
+          ['Penalties','+'+s.penalty+' s'],['Personal best',timeStr(this.app.couriers.best(r,car.id))]])+
+        row('nextJob','Next delivery','parcel')+row('restartNow','Retry','restart')+
+        row('couriers','All deliveries','timer')+row('leaveCourier','Free drive','road')+'</div>'
+      footer=hints(['select','Select','Enter'],['back','Retry','Esc'])
+    }else if(this.page==='finish'&&s.sprint){
       const run=s.sprint,r=run.route,t=run.result(s)
       const series=this.app.sprints.standings(car.id)
       labelsMap.finish=medal(r,t)
@@ -461,7 +490,7 @@ export class Menu {
   }
   async act(name,step=1){
     const app=this.app,p=app.prefs,s=app.state
-    const event=s.racing||s.competing||s.sprint
+    const event=s.racing||s.competing||s.courier||s.sprint
     if(this.busy||this.page==='photo'&&app.saving&&name!=='back'&&name!=='resume')return
     if(this.page==='settings'&&name==='nextTab')name='tab-'+((this.group+1)%groups.length)
     if(this.page==='settings'&&name.startsWith('tab-')){
@@ -552,8 +581,20 @@ export class Menu {
     if(event&&(name.startsWith('site-')||name.startsWith('sector-')||['siteNow','travelNow','bookmarkNow','race','raceNow','lookouts','trialNow'].includes(name)))return
     if(s.competing&&['trial','endTrial','endTrialNow'].includes(name))return
     if(!s.competing&&['endRace','endRaceNow','standings'].includes(name))return
+    if(name==='couriers'||name.startsWith('job-')||['startJob','nextJob','leaveCourier'].includes(name)){
+      if(!canada||s.pair||s.racing||s.competing||s.sprint)return
+      if(name==='couriers')this.go('couriers',s.courier?deliveries.indexOf(s.courier.route):0)
+      else if(name.startsWith('job-')){
+        this.jobIndex=Number(name.slice(4))
+        if(deliveries[this.jobIndex])this.go('job')
+      }else if(name==='startJob'&&deliveries[this.jobIndex])app.restart(deliveries[this.jobIndex].start,'courier')
+      else if(s.courier&&name==='nextJob')app.restart(deliveries[(deliveries.indexOf(s.courier.route)+1)%deliveries.length].start,'courier')
+      else if(s.courier&&name==='leaveCourier')app.restart(s.d,'drive')
+      return
+    }
+    if(s.courier&&['trial','endTrial','endTrialNow','freeNow','sitePhoto'].includes(name))return
     if(name==='sprints'||name.startsWith('sprint-')||name==='startSprint'||name==='nextSprint'||name==='leaveSprint'){
-      if(!canada||s.pair||s.racing||s.competing)return
+      if(!canada||s.pair||s.racing||s.competing||s.courier)return
       if(name==='sprints')this.go('sprints',s.sprint?courses.indexOf(s.sprint.route):0)
       else if(name.startsWith('sprint-')){
         this.sprintIndex=Number(name.slice(7))

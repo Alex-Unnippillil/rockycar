@@ -1,3 +1,4 @@
+import {Courier} from './courier.js'
 import {Nitro,RoadGoals} from './nitro.js'
 import {Sprint,courses} from './sprints.js'
 import {climate} from './climate.js'
@@ -50,7 +51,7 @@ export class Drive {
   select(i){
     if(!garage[i])throw RangeError('Unknown vehicle')
     const changed=i!==this.vehicleId
-    if(changed&&(this.competing||this.sprint)&&this.started&&!this.finished)return
+    if(changed&&(this.competing||this.courier||this.sprint)&&this.started&&!this.finished)return
     if(changed&&!this.racing){
       // A replacement body keeps the road position and wheel motion.
       this.bodyWear=this.alignment=this.damage=this.hitTimer=this.scrape=this.grinding=0
@@ -71,8 +72,9 @@ export class Drive {
   }
   reset(distance=0,mode=this.mode){
     if(mode!=='pair')this.pair=null
+    this.courier=mode==='courier'?new Courier(distance):null
     this.sprint=mode==='sprint'?new Sprint(courses.find(c=>c.start===distance)??courses[0]):null
-    const d=mode==='race'?0:this.sprint?.route.start??clamp(distance,0,LENGTH)
+    const d=mode==='race'?0:this.courier?.route.start??this.sprint?.route.start??clamp(distance,0,LENGTH)
     this.cleanPasses=0
     this.nitro=new Nitro()
     this.goals=new RoadGoals()
@@ -114,7 +116,7 @@ export class Drive {
     if(this.finished)return
     this.hitHistory.clear()
     this.pair?.resetCar()
-    const penalty=(this.racing||this.sprint)&&this.started&&!this.wrecked?3:0
+    const penalty=(this.racing||this.courier||this.sprint)&&this.started&&!this.wrecked?3:0
     if(this.sprint)this.sprint.combo=0
     this.cleanPasses=0
     this.goals.breakChain()
@@ -123,7 +125,7 @@ export class Drive {
     // Search backwards, never skip metres of the timed course. Stay in
     // the forward lane and clear both wrecks and following traffic.
     const l=this.pair?.host?-1.786:1.786
-    let d=this.d
+    let d=this.courier?.recover(this.d)??this.d
     for(let i=0;i<21;i++){
       const occupied=this.nearby.some(t=>{
         if(!t.active||abs(t.l-l)>2.57)return false
@@ -149,7 +151,7 @@ export class Drive {
     this.event('recover',{penalty})
   }
   toggleCruise(){
-    if(this.pair?.racing||this.racing||this.competing||this.sprint||this.finished||this.wrecked)return false
+    if(this.pair?.racing||this.racing||this.competing||this.courier||this.sprint||this.finished||this.wrecked)return false
     this.autopilot=!this.autopilot
     this.passing=null
     this.nextPlan=0
@@ -215,7 +217,7 @@ export class Drive {
     this.cleanPasses=0
     this.goals.breakChain()
     this.nitro.release()
-    const penalize=!wasWrecked&&(this.racing||this.sprint)&&this.started&&data.deltaV>=1
+    const penalize=!wasWrecked&&(this.racing||this.courier||this.sprint)&&this.started&&data.deltaV>=1
     data.penalty=penalize?(data.critical?8:data.traffic?3:1):0
     this.penalty+=data.penalty
     this.event('impact',data)
@@ -242,7 +244,7 @@ export class Drive {
       return
     }
     const active=control.throttle||control.brake||control.hand||abs(control.turn)>.12
-    if(this.competing||this.sprint){
+    if(this.competing||this.courier||this.sprint){
       this.autopilot=false
       if(!this.started&&!(control.throttle>.01)){
         this.time+=dt
@@ -292,6 +294,7 @@ export class Drive {
     this.peak=max(this.peak,this.kmh)
     this.legPeak=max(this.legPeak,this.kmh)
     this.prevHeading=heading(this.d)
+    if(this.courier){this.courier.advance(this,dt);return}
     if(this.sprint){
       // Keep the last crossing and the result on the same fixed tick.
       if(this.d>=this.sprint.route.end){

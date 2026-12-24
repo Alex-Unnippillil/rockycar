@@ -1,3 +1,4 @@
+import {lane as bayLane,halfLane,halfBay} from './courier.js'
 import {canada,world} from './world/world-registry.js'
 import * as T from 'three'
 import {highland} from './crinale.js'
@@ -18,6 +19,7 @@ attribute vec3 tone;
   varying vec2 crossSection;
 #endif
 #ifdef RAIL
+  uniform float clock,wind;
   attribute vec4 enamel;
   varying vec4 vScuff;
 #endif
@@ -29,6 +31,14 @@ void main(){
     crossSection=extraWidth;
   #endif
   P=position;
+  #ifdef RAIL
+    if(uv.x== -5.5){
+      float t=uv.y;
+      float wave=clock*4.123-5.6*t;
+      P.x+=t*(.26*sin(wave)+.37*sin(1.83*clock));
+      P.y+=t*(.119*cos(wave)+.57*clamp(wind,0.,1.)*t);
+    }
+  #endif
   #ifdef BROOK
     P.y+=elevation(uv,tone);
   #endif
@@ -46,13 +56,14 @@ varying vec2 coord;
 varying vec3 paint;
 `
 const glint=/*glsl*/`
-uniform float timedRun;
+uniform float timedRun,highBeam;
+uniform vec3 delivery;
 uniform vec4 cars[6];
 uniform vec4 lampOutput[7];
 uniform vec3 axes[6];
 uniform float brakePower,lampsOn;
 uniform vec4 crashLight;
-vec3 localLight(vec3 w,vec3 p,vec3 axis,float brake,float lamps,float grain,vec4 bulbs,out float ao){
+vec3 localLight(vec3 w,vec3 p,vec3 axis,float brake,float lamps,float grain,vec4 bulbs,float high,out float ao){
   vec3 delta=w-p;
   vec2 q=vec2(dot(delta.xz,vec2(-axis.z,axis.x)),dot(delta.xz,axis.xz));
   float d=abs(q.x);
@@ -71,8 +82,12 @@ vec3 localLight(vec3 w,vec3 p,vec3 axis,float brake,float lamps,float grain,vec4
   float fall=exp(-abs(q.y+2.25)*1.46);
   float streak=exp(-abs(q.y+2.644)*.596-rr*rr*23.42);
   vec3 tail=vec3(1.,.049,.021)*(fall*exp(-rr*rr*4.)+.39*streak)*(.187+.591*brake);
-  vec3 head=vec3(1.,.943,.788)*(.088+.56*lamps);
+  vec3 head=vec3(1.,.943,.788)*(.088+.56*max(lamps,high));
   float cone=smoothstep(1.1,3.8,q.y)*(1.-smoothstep(5.,34.,q.y))*exp(-rr*rr/(.27+q.y*q.y*.037));
+  if(high>.5){
+    float throwLight=smoothstep(5.,15.,q.y)*(1.-smoothstep(33.,88.,q.y));
+    cone+=throwLight*.77*exp(-rr*rr/(.98+q.y*q.y*.018));
+  }
   // Light from the far lamp fades into each cone as the beams overlap.
   float overlap=.215+.134*max(0.,q.y);
   float project=smoothstep(-overlap,overlap,q.x);
@@ -248,6 +263,25 @@ void main(){
       base=mix(base,gold+grain*.124,cover*brass*(1.-smoothstep(.124,.482,spanAA)));
     }
   }
+  // Project the service markings directly onto the crowned, banked
+  // pavement. No decal mesh, depth fighting or additional render pass.
+  vec3 marker=vec3(0.);
+  if(delivery.x>0.&&abs(d-delivery.x)<36.){
+    float acrossBay=abs(coord.x-${bayLane.toFixed(2)});
+    float delta=d-delivery.x;
+    float border=max(acrossBay-${halfLane.toFixed(2)},abs(delta)-${halfBay.toFixed(2)});
+    float aa=clamp(max(fw,spanAA)*.52,.012,.39);
+    float bars=1.-smoothstep(.078-aa,.094+aa,abs(border+.056));
+    float center=(1.-smoothstep(.076-aa,.1+aa,abs(abs(delta)-1.75)))*(1.-smoothstep(.61,1.55,acrossBay));
+    float arrows=1.-smoothstep(.105-aa,.13+aa,abs(mod(delta+acrossBay*.81,5.)-2.5));
+    arrows*=step(-29.,delta)*step(delta,-9.)*(1.-smoothstep(.93,1.1,acrossBay));
+    vec3 ink=mix(vec3(1.,.525,.063),vec3(.031,1.,.749),delivery.y);
+    float fill=(1.-smoothstep(-.14,0.,border))*(.11+.3*delivery.z);
+    float weight=max(max(bars,center),max(arrows,fill));
+    base=mix(base,ink+grain*.17,weight*.88);
+    marker=ink*weight*(.4+.25*nightMix);
+    lines=max(lines,weight);
+  }
   float toothAA=clamp(fwidth(coord.x),.001,.173);
   if(paint.r<-.61){
     float along=(1.+paint.r)*2.;
@@ -267,7 +301,7 @@ void main(){
   base*=1.-.15*seal;
   float occlusion=1.-.38*smoothstep(3.96,4.588,roadside)-.109*shoulder;
   float ao;
-  vec3 artificial=localLight(P,playerPos,playerDir,brakePower,max(inside,lampsOn),grain,lampOutput[0],ao);
+  vec3 artificial=localLight(P,playerPos,playerDir,brakePower,max(inside,lampsOn),grain,lampOutput[0],highBeam,ao);
   if(crashLight.w>0.){
     vec3 q=crashLight.xyz-P;
     artificial+=vec3(1.,.317,.059)*crashLight.w*.63/(.31+dot(q,q));
@@ -277,7 +311,7 @@ void main(){
     vec3 dp=car.xyz-P;
     if(dot(dp,dp)<1089.){
       float a;
-      artificial+=localLight(P,car.xyz,axes[i],car.w,max(inside,lampsOn),grain,lampOutput[i+1],a);
+      artificial+=localLight(P,car.xyz,axes[i],car.w,max(inside,lampsOn),grain,lampOutput[i+1],0.,a);
       ao*=a;
     }
   }
@@ -353,7 +387,7 @@ void main(){
     float bar=exp(-width*.94-max(0.,dl-1.12)*.81);
     c+=paint*(.07*pool*lampPhase+bar*(.048+.205*puddle))*smoothstep(.06,.434,h);
   }
-  c+=artificial*(.21+moisture*.31+fine*.14);
+  c+=artificial*(.21+moisture*.31+fine*.14)+marker;
   c*=ao;
   gl_FragColor=vec4(aerial(c,P),1.);
 }`
@@ -590,6 +624,8 @@ void main(){
     float front=pow(incidence,9.);
     float glint=front*(.212+.75*dusk+.36*rainCloud);
     c=mix(c,c*paint,.236)+paint*prism*(coord.y+glint);
+  }else if(coord.x== -5.5){
+    c+=paint*.15;
   }else c+=paint*coord.y;
   if(vScuff.a>.006){
     // Torn edges run parallel with the motion of the body.
@@ -606,7 +642,7 @@ void main(){
 }`
 const signFrag=/*glsl*/`
 uniform sampler2D signs;
-uniform float lampsOn,damp;
+uniform float lampsOn,damp,highBeam;
 void main(){
   vec3 n=safeNorm(N);
   vec3 view=normalize(cameraPosition-P);
@@ -632,7 +668,7 @@ void main(){
     float across=abs(dot(delta.xz,vec2(-playerDir.z,playerDir.x)));
     float beam=smoothstep(.7,8.,along)*(1.-smoothstep(42.,96.,along));
     beam*=1.-smoothstep(.15,.43,across/max(1.,along));
-    float glow=pow(sat(dot(n,view)),6.)*(.053+.114*dusk+.054*rainCloud+.146*lampsOn*beam);
+    float glow=pow(sat(dot(n,view)),6.)*(.053+.114*dusk+.054*rainCloud+(.146*lampsOn+.31*highBeam)*beam);
     c=base*min(vec3(1.014),ambient+(.357+glow));
     if(near>.0){
       // The clamp rails are bonded to the reverse. Only the laminate and

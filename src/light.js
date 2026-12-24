@@ -27,7 +27,7 @@ export async function fetchMaps(names,onLoad,images){
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),M=()=>new T.Matrix4(),U=value=>({value})
 export class LightRig {
   constructor(textures){
-    this.u={...textures,timedRun:U(0),sun:U(V()),keyLight:U(V()),bounce:U(V()),mist:U(V()),
+    this.u={...textures,timedRun:U(0),delivery:U(V()),highBeam:U(0),sun:U(V()),keyLight:U(V()),bounce:U(V()),mist:U(V()),
       shadeVP:U(M()), shadeDepth:U(null), shadePixel:U(1/2048), passId:U(0),
       shadeLastVP:U(M()), shadeLast:U(null), shadeHistory:U(0),
       probe:U(null),mirrorMap:U(null), mirrorVP:U(M()),
@@ -56,6 +56,7 @@ export class LightRig {
     u.snowLine.value=this.snowLine??(this.season===2?130:this.season===3?331:435)
     u.hazeBoost.value=(this.extraFog??0)+this.local.mountainFog*.012
     u.rain.value=rain
+    u.wind.value=.18+.37*cover+.43*rain
     u.damp.value=wetness
     u.rainCloud.value=cover
     const a=this.twilight??(this.style==='sunset'||night?1:this.style==='journey'?smooth(12500,23500,d):0)

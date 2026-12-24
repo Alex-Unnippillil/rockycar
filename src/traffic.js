@@ -279,7 +279,7 @@ export function updateTraffic(s,dt){
     }else add(s.pair.peer)
     return
   }
-  if(!s.trafficEnabled||s.racing||s.sprint){
+  if(!s.trafficEnabled||s.racing||s.courier||s.sprint){
     if(s.traffic.length){
       for(const t of s.traffic)t.active=false
       s.traffic.length=0

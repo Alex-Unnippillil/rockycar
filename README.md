@@ -2,13 +2,13 @@
 
 <div align="center">
 
-**[Play Canadian Rocky Racer](https://alex-unnippillil.github.io/rockycar/)** &nbsp; · &nbsp; [Online multiplayer](#online-multiplayer) &nbsp; · &nbsp; [Summit](#summit) &nbsp; · &nbsp; [Alpine sprints](#alpine-sprints) &nbsp; · &nbsp; [Instruments](#instruments) &nbsp; · &nbsp; [Garage](#garage) &nbsp; · &nbsp; [Controls](#controls) &nbsp; · &nbsp; [Route guide](#route-guide) &nbsp; · &nbsp; [Run locally](#run-locally)
+**[Play Canadian Rocky Racer](https://alex-unnippillil.github.io/rockycar/)** &nbsp; · &nbsp; [Mountain courier](#mountain-courier) &nbsp; · &nbsp; [Online multiplayer](#online-multiplayer) &nbsp; · &nbsp; [Summit](#summit) &nbsp; · &nbsp; [Alpine sprints](#alpine-sprints) &nbsp; · &nbsp; [Instruments](#instruments) &nbsp; · &nbsp; [Garage](#garage) &nbsp; · &nbsp; [Controls](#controls) &nbsp; · &nbsp; [Route guide](#route-guide) &nbsp; · &nbsp; [Run locally](#run-locally)
 
 </div>
 
 # Canadian Rocky Racer
 
-Drive west from the Calgary foothills to Revelstoke on a **24 km mountain road**. Host an online party for **two to four drivers** or take the wheel in solo mode. Start in the **Raven Kairo S** and follow six stages through the Canadian Rockies. Press **T** to jump into a short Alpine sprint. You can also race five rivals, chase a full-route time or cruise from any of fifteen scenic starts.
+Drive west from the Calgary foothills to Revelstoke on a **24 km mountain road**. Host an online party for **two to four drivers** or take the wheel in solo mode. Start in the **Raven Kairo S** and follow six stages through the Canadian Rockies. Press **T** to jump into a short Alpine sprint. You can also race five rivals, chase a full-route time or cruise from any of 21 scenic starts.
 
 [![The Vesta R approaching the truss at sunset after rain](docs/screens/online/dusk.webp)](https://alex-unnippillil.github.io/rockycar/)
 
@@ -17,6 +17,28 @@ Drive west from the Calgary foothills to Revelstoke on a **24 km mountain road**
 | Lake Louise | Yoho in winter | Kicking Horse Canyon |
 | :---: | :---: | :---: |
 | [![Glacial water from the overlook](docs/screens/lake.webp)](docs/screens/lake.webp) | [![Kairo S in snowfall](docs/screens/snow.webp)](docs/screens/snow.webp) | [![Elevated crossing at sunset](docs/screens/canyon.webp)](docs/screens/canyon.webp) |
+
+## Mountain courier
+
+Press **K** in free drive, tap **Courier** at the start or choose **Pause → Mountain courier**. Pick any of the three solo routes. The clock starts when you accelerate. Follow the minimap to the amber pickup, then bring the cargo to the teal drop-off.
+
+[![Braking for the mail depot on a wet road](docs/screens/courier/approach.jpg)](https://alex-unnippillil.github.io/rockycar/)
+
+| Job | Pickup | Drop-off | Distance | Gold |
+| --- | --- | --- | ---: | ---: |
+| Prairie express | Mail depot | Creek post | 1.07 km | 44 s |
+| Bow River rescue | Boat house | Rescue base | 1.17 km | 51 s |
+| Summit relay | Weather lab | Radar tower | 1.45 km | 59 s |
+
+**Stop in the right lane.** The braking cue accounts for speed and road grip. Stay in the marked box for 0.65 seconds to load or unload. You can keep the brake held. A centered stop takes 2 seconds off your time. Pickup restores up to half a tank of nitro.
+
+Missed a box? Reverse back in, or press **R** or tap the return prompt to restart the approach with a 3-second penalty. Traffic and cruise control are off for deliveries. Pause freezes the clock. Each car has separate best times. Finishing offers another job, a retry or free drive at your current location.
+
+| Prairie mail depot | Bow River boat house | Kicking Horse radar tower |
+| :---: | :---: | :---: |
+| [![Parcel lockers and cedar porch](docs/screens/courier/mail-depot.webp)](docs/screens/courier/mail-depot.webp) | [![Rescue canoes at sunset](docs/screens/courier/boat-house.webp)](docs/screens/courier/boat-house.webp) | [![Mountain radar station](docs/screens/courier/radar-tower.webp)](docs/screens/courier/radar-tower.webp) |
+
+The six stations also appear along the regular drive. Use **Pause → Route map → Scenic starts** and choose **Landmark photo** at a station to orbit it. Watch the windsock lift in the rain. Press **L** to extend the headlights at night and press it again for automatic lighting. The switch is also in **Settings → View**.
 
 ## Online multiplayer
 
@@ -136,6 +158,8 @@ The [customization screen](docs/screens/ui/customize.jpg) saves paint and trim f
 | O | Open online multiplayer or manage the current party |
 | G | Open garage during free drive |
 | J | Toggle Tour and Sport handling |
+| K | Choose a Mountain courier route during free drive |
+| L | Toggle high beams and automatic lighting |
 | V | Toggle cruise control in free drive |
 | T | Choose an Alpine sprint during free drive |
 | Z / X | Shift down / up in paddle mode |
@@ -186,6 +210,8 @@ Open the local URL printed by Vite. For a single-file offline copy, run `npm run
 | `npm test` | Run the project regression suite |
 | `npm run verify:party` | Join four browsers, reconnect a guest and exercise host controls |
 | `npm run verify:party-ui` | Drive with two WebGL clients after building for Pages |
+| `npm run verify:courier` | Check pickup, delivery, travel, headlights and landmark views on a Pages build |
+| `npm run profile:road` | Count draw calls and reflections on repeatable wet and dry drives |
 | `npm run verify:light` | Check the tire alert and render three fixed views after building for Pages |
 | `npm run verify:drive` | Drive the full course with all six cars |
 | `npm run dev:reference` | Explore the original Passo Sera world |

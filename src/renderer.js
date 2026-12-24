@@ -1,3 +1,4 @@
+import {serviceTime} from './courier.js'
 import {Outcrops,scanData} from './world/canada/outcrops.js'
 import {Freight} from './world/canada/freight.js'
 import {GateMarkers} from './gate-markers.js'
@@ -21,7 +22,7 @@ import {loadLampGlass} from './lamp-glass.js'
 import {ondaData} from './onda.js'
 import {Riva} from './riva.js'
 import {readRiva} from './riva-records.js'
-import {profiles,renderPixelCap,screenScale,effectPlan,reflectionSchedule} from './fidelity.js'
+import {profiles,renderPixelCap,screenScale,effectPlan,reflectionSchedule,reusePavement} from './fidelity.js'
 import {reflectionBand} from './reflection-band.js'
 import {signage} from './signage.js'
 import {surfaceMaterials} from './surface.js'
@@ -123,6 +124,7 @@ export class Renderer {
     this.mirrorScale=.712
     this.frame=0
     this.roadFrame=this.paintFrame=-5
+    this.mirrorRotation=new T.Quaternion()
     this.probeMark=-Infinity
     this.nextFace=0
     this.lightMark=-Infinity
@@ -383,7 +385,8 @@ export class Renderer {
     // A slide rotates the body, not the camber under the contact patch.
     const cross=tilt-.00234*l,x=Math.sin(h),z=Math.cos(h)
     this.car.params.roadNormal.value.set(-slope*x-cross*z,1,slope*z-cross*x).normalize()
-    const brake=s.brakeLight??s.brake??0,light=Math.max(this.u.nightMix.value,this.u.under.value,s.lamps||0,this.u.dusk.value*.62,this.u.rainCloud.value*.895)
+    const brake=s.brakeLight??s.brake??0,autoLight=Math.max(this.u.nightMix.value,this.u.under.value,s.lamps||0,this.u.dusk.value*.62,this.u.rainCloud.value*.895)
+    const light=this.highBeams?1:autoLight
     this.car.pose(s.rearWheel??s.wheel??0,s.steer||0,s.pitch||0,s.roll||0,s.heave||0,brake,light,s.reverseLight,s.frontWheel,s.ride,shutter?s:null)
     this.car.params.nitroHeat.value=s.nitro?.power??0
     this.car.params.directionLamp.value=s.signalPhase||0
@@ -400,7 +403,8 @@ export class Renderer {
     buddy.updateMatrixWorld()
     const u=this.u
     u.playerPos.value.copy(this.car.position);u.playerDir.value.set(Math.sin(a),0,-Math.cos(a))
-    u.brakePower.value=brake;u.lampsOn.value=light
+    u.brakePower.value=brake;u.lampsOn.value=autoLight
+    u.highBeam.value=Number(!!this.highBeams)
     u.forest.value=blend(d,forests,76)
   }
   // Each party seat has the same bodywork and deformation mesh as the
@@ -615,6 +619,9 @@ export class Renderer {
     this.stream(d)
     this.barriers.apply(s.rails,this.chunks,this.index)
     this.rig.update(d,time)
+    const job=s.courier
+    if(job&&!s.finished)this.u.delivery.value.set(job.next,job.stops.length,job.dwell/serviceTime)
+    else this.u.delivery.value.set(0,0,0)
     this.u.timedRun.value=Number(!!(s.racing||s.competing||s.pair?.racing))
     this.forte?.update(d,time)
     this.cascade.update(d,this.nature.density)
@@ -672,11 +679,20 @@ export class Renderer {
       this.reflections(d)
       this.paintFrame=this.frame
     }
-    if(reframe||(schedule&1)&&this.u.damp.value>.001){
+    // The shader reprojects each road fragment with the matrix stored
+    // with its texture. Sub-frame changes need no duplicate mirror draw.
+    const reuse=!reframe&&!still&&!orbit&&!this.incident&&reusePavement(
+      time-this.mirrorTime,d-this.mirrorMark,s.l-this.mirrorLane,s.yaw-this.mirrorYaw,
+      this.camera.quaternion.dot(this.mirrorRotation),this.camera.fov-this.mirrorFov)
+    if(reframe||(schedule&1)&&!reuse&&this.u.damp.value>.001){
       this.roadFrame=this.frame
       this.mirror(d)
       this.mirrorMark=d
       this.mirrorYaw=s.yaw
+      this.mirrorLane=s.l
+      this.mirrorTime=time
+      this.mirrorRotation.copy(this.camera.quaternion)
+      this.mirrorFov=this.camera.fov
     }
     this.hadOrbit=!!orbit
     this.wasLooking=this.look.enabled
@@ -701,7 +717,7 @@ export class Renderer {
       cover.geometry=this.car.shell.geometry
       cover.visible=!!(this.bodyDepth!==false&&restore)
     }
-    const combined=this.mergeStrips!==false&&this.adaptive&&!around&&!still
+    const combined=this.mergeStrips!==false&&!around&&!still
     if(combined)this.bands.begin(this.camera)
     try{
       this.r.render(this.scene,this.camera)

@@ -2,12 +2,13 @@
 // survey seed keeps the recorded tree and road object positions unchanged.
 import {signPocket} from './sign-sites.js'
 import {cascadeClearing} from './falls-site.js'
-import {widening,CHUNK,TAU,blend,bridges,towns,tunnels,forests,creekExtent,creekWidth,creekHead,
+import {stationYard,widening,CHUNK,TAU,blend,bridges,towns,tunnels,forests,creekExtent,creekWidth,creekHead,
   drift,random,ranges,heading,noise,smooth,clamp} from './route.js'
 
 const {abs,min,max,sin,cos,atan2,sqrt}=Math
 function protectedView(d,s){
   if(ranges(d,bridges,28)||ranges(d,tunnels,12)||ranges(d,towns,6))return true
+  if(s>0&&stationYard(d,8))return true
   if(s<0)return d>8657&&d<8890||d>17058&&d<17224||d>18198&&d<18271||d>23878&&d<24135
   return d>18161&&d<18216||d>17264&&d<17294||d>23944&&d<24021
 }
@@ -22,7 +23,7 @@ export function beds(index,ground,put){
       const water=id===30
       const a=abs(l)
       if(a<=4.74+widening(d)||a>21.884||drift(d,l)>.154&&id>=29)return
-      if(cascadeClearing(d,l,r+.351))return
+      if(cascadeClearing(d,l,r+.351)||s>0&&stationYard(d,8))return
       // The centre always remains inside the bed, including on the
       // steepest cut. Follow only part of the grade for exposed plates.
       const centre=ground(d,l)

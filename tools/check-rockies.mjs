@@ -88,7 +88,7 @@ try{
     await page.keyboard.press('Escape')
     await page.click('[data-action=route]')
     await page.click('[data-action=lookouts]')
-    await page.click('[data-action=site-5]')
+    await page.getByText('Wildlife crossing',{exact:true}).click()
     await page.click('[data-action=siteNow]')
     await page.waitForFunction(()=>state.d>=9412&&state.d<9422&&!app.menu.page)
     await page.keyboard.press('c')

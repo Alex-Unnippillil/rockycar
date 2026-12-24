@@ -99,6 +99,13 @@
   #hud .nextLeg{gap:.4em}
   #hud #remain{padding-left:.2em}
   #hud.inEvent .routeUnit{display:none}
+  /* A driver's next stop and remaining distance must stay visible. */
+  #hud.inEvent.courier .routeUnit{display:block;min-width:0;max-width:calc(100vw - var(--safeL) - var(--safeR) - 144px)}
+  #hud.inEvent.courier .objectiveTitle,#hud.inEvent.courier .waypoint{display:none}
+  #hud.inEvent.courier .quick{position:absolute;right:0;top:calc(100% + 12px)}
+  #hud.inEvent.courier .nextLeg{display:grid;gap:.25em;margin-top:0}
+  #hud.inEvent.courier #remain{padding-left:0;margin:0}
+  #hud.inEvent.courier #timer{font-size:12px}
   #hud.inEvent .quick{top:3.24rem}
   #hud.inEvent #fps{display:none}
 }
@@ -154,6 +161,9 @@
 @media (pointer:coarse) and (max-height:430px) and (orientation:landscape){
   #hud:not(.inEvent) #signal:not([hidden]){top:max(env(safe-area-inset-top),8px);max-width:31vw}
   #hud.inEvent #signal:not([hidden]){top:calc(var(--bottom) + 52px)}
+}
+@media (pointer:coarse) and (min-width:591px) and (max-width:1023px){
+  #hud.inEvent.courier #signal:not([hidden]){top:calc(var(--bottom) + 84px)}
 }
 @media (pointer:coarse) and (max-width:460px){
   #hud:not(.inEvent) #signal:not([hidden]){top:calc(var(--bottom) + 86px);min-width:51vw}

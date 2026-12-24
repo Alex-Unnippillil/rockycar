@@ -2,7 +2,7 @@
 // Kept independent of the existing tree RNG: seeding the tussocks will never
 // move a bridge, an outcrop or the tree that shelters them.
 import {Vector3,Matrix4} from 'three'
-import {CHUNK,blend,bridges,towns,tunnels,forests,drift,creekWidth,creekHead,creekExtent,random,noise,ranges,heading} from './route.js'
+import {stationYard,CHUNK,blend,bridges,towns,tunnels,forests,drift,creekWidth,creekHead,creekExtent,random,noise,ranges,heading} from './route.js'
 import {signPocket} from './sign-sites.js'
 import {cascadeClearing} from './falls-site.js'
 
@@ -24,7 +24,7 @@ export function footholds(index,ground,plant,trees){
   function grow(d,l,kind,rate,moisture,wild){
     const p=ground(d,l)
     if(p.y<.34||moisture>.22&&p.y<creekHead(d)+.022)return
-    if(drift(d,l)>.029||cascadeClearing(d,l,1.581))return
+    if(stationYard(d,l)||drift(d,l)>.029||cascadeClearing(d,l,1.581))return
     const width=rate*(.812+.379*rnd()),length=rate*(.914+.502*rnd())
     const height=rate*(wild?.776+.286*rnd():.651+.441*rnd())
     // The fitted patch is orthogonal, with X across the local hillside

@@ -67,3 +67,11 @@ export function reflectionSchedule(frame,skip,moving,busy,roadTravel,headingChan
   const paint=paintTravel>3.77||paintTravel>.62&&(paintAge>=4||paintAge>=2&&!road&&!busy)
   return Number(road)|(Number(paint)<<1)
 }
+
+// Keep the main pass at monitor cadence. Reproject only for small motions
+// under one 60 Hz interval. Camera rotation is a quaternion dot product,
+// so q and -q represent the same view. Missing history fails closed.
+export function reusePavement(age,travel,side,yaw,alignment,zoom){
+  return age>0&&age<.0165&&Math.abs(travel)<.92&&Math.abs(side)<.135&&
+    Math.abs(yaw)<.019&&Math.abs(alignment)>.999967&&Math.abs(zoom)<.42
+}

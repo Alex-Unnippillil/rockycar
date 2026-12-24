@@ -1,4 +1,4 @@
-import {SprintBook} from './sprints.js'
+import {EventBook,SprintBook} from './sprints.js'
 import {savedPlate} from './registration.js'
 import {starter,restoredCar} from './vehicles.js'
 import {installInspector} from './world/inspector.js'
@@ -35,7 +35,7 @@ const saveKey=world.key+'-1'
 function settings(){
   const p={
     ...savedPlate(),
-    sky:0,weather:0,season:0,layout:0,difficulty:0,camera:0,car:starter,assist:0,gearbox:0,goals:true,nitroMode:matchMedia('(pointer:coarse)').matches?1:0,chase:0,quality:0,dynamic:true,frameLimit:monitorMode,traffic:true,hands:true,imperial:!canada,vibration:false,cinematic:!matchMedia('(prefers-reduced-motion: reduce)').matches,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,
+    sky:0,weather:0,season:0,layout:0,difficulty:0,camera:0,car:starter,assist:0,gearbox:0,goals:true,nitroMode:matchMedia('(pointer:coarse)').matches?1:0,chase:0,quality:0,highBeams:false,dynamic:true,frameLimit:monitorMode,traffic:true,hands:true,imperial:!canada,vibration:false,cinematic:!matchMedia('(prefers-reduced-motion: reduce)').matches,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,
     steering:0,reach:1,controlSize:1,contrast:1,leftPedals:false,
     muted:false,track:0,rival:0,sfx:.8,music:.38,fps:false,best:0,paints:garage.map(c=>c.tint),designs:garage.map(()=>designFor())
   }
@@ -76,6 +76,7 @@ export class Strada {
     this.renderPose=new RenderPose(this.state)
     this.trial=new Trial()
     this.sprints=new SprintBook(staging)
+    this.couriers=new EventBook(staging,'courier')
     this.sectors=new SectorBook(staging)
     this.journey=new Journey(staging)
     this.audio=new AudioDirector(this.prefs)
@@ -191,7 +192,7 @@ export class Strada {
   invalidate(){this.dirty=true}
   clearInput(){this.pacer.reset();this.renderPose.reset();this.display.reset();this.input.clear();this.state.request=0;this.step=0;this.last=0;this.resetStats()}
   resetStats(){this.stats={start:0,count:0,steady:0,seconds:0,fast:0,lag:0}}
-  restart(distance=this.state.sprint?.route.start??0,mode=this.state.mode){
+  restart(distance=this.state.courier?.route.start??this.state.sprint?.route.start??0,mode=this.state.mode){
     this.state.difficulty=this.prefs.difficulty
     this.state.reset(distance,mode)
     this.journey.begin(this.state)
@@ -211,7 +212,7 @@ export class Strada {
     this.applyPrefs()
   }
   async select(id){
-    if(id===this.state.vehicleId||(this.state.competing||this.state.racing||this.state.sprint)&&this.state.started)return
+    if(id===this.state.vehicleId||(this.state.competing||this.state.racing||this.state.courier||this.state.sprint)&&this.state.started)return
     await this.game.changeCar(id,this.prefs.paints[id])
     this.state.select(id)
     this.prefs.car=id
@@ -259,6 +260,7 @@ export class Strada {
     climate(s,light.weather,s.d)
     g.rig.style=style
     g.camIndex=p.camera;g.motion=p.motion
+    g.highBeams=p.highBeams
     g.boostFov=p.motion&&!this.reducedMotion.matches
     g.chaseOffset=[0,1.12,-.56][p.chase]
     if(s.pair||!p.cinematic||this.reducedMotion.matches)s.incident=null
@@ -271,7 +273,7 @@ export class Strada {
     s.goalsEnabled=!!p.goals
     if(!s.manual)s.request=0
     if(!s.competing)s.difficulty=p.difficulty
-    s.trafficEnabled=p.traffic&&!s.racing&&!s.competing&&!s.sprint&&!s.pair
+    s.trafficEnabled=p.traffic&&!s.racing&&!s.competing&&!s.courier&&!s.sprint&&!s.pair
     s.updateTraffic(0)
     this.trial.show(s,p.rival)
     this.audio.apply()
@@ -331,6 +333,7 @@ export class Strada {
       this.menu.show(name)
     }
     if(name==='party'&&this.party.online&&(s.mode==='drive'||s.pair?.party))this.menu.show('party')
+    if(name==='couriers'&&canada&&s.mode==='drive')this.menu.show('couriers')
     if(name==='sprints'&&canada&&s.mode==='drive')this.menu.show('sprints')
     if(name==='sound'){
       p.muted=!p.muted
@@ -350,6 +353,11 @@ export class Strada {
       if(s.mode==='drive'||!s.started)this.menu.show('garage',s.vehicleId)
       else this.hud.toast('Finish this event to change cars')
     }
+    if(name==='beams'){
+      this.game.highBeams=p.highBeams=!p.highBeams
+      this.save()
+      this.hud.toast(p.highBeams?'High beams on':'Automatic headlights',1.4)
+    }
     if(name==='handling'){
       p.assist=1-p.assist
       this.applyPrefs()
@@ -359,6 +367,7 @@ export class Strada {
     if(name==='upshift'||name==='downshift')s.paddle(name==='upshift'?1:-1)
     if(name==='pilot'){
       if(s.pair?.racing)this.hud.toast('Cruise is off during online races')
+      else if(s.courier)this.hud.toast('Cruise is off during deliveries')
       else if(s.sprint)this.hud.toast('Cruise is off during sprints')
       else if(s.competing)this.hud.toast('Cruise is off during races')
       else if(s.racing)this.hud.toast('Cruise is off during time trials')
@@ -381,6 +390,10 @@ export class Strada {
   event(type,data){
     const {state:s,hud,game:g}=this
     this.audio.cue(type,data)
+    if(type==='pickup'){
+      this.audio.cue('confirm')
+      hud.toast('Loaded'+(data.bonus?'   −2 s':'')+(data.gain>.009?'   +'+Math.round(100*data.gain)+'% nitro':''),1.55)
+    }
     if(type==='goal'){
       const bonus=Math.round(data.gain*100)
       hud.toast('Goal '+data.round+' complete'+(bonus?'   +'+bonus+'% nitro':''),1.9)
@@ -405,6 +418,7 @@ export class Strada {
       if(data.penalty>0)hud.toast('Impact   +'+data.penalty+' s',1.45)
     }
     if(type==='recover'){
+      this.hud.nextMap=0
       this.renderPose.reset()
       this.input.feedback.stop()
       g.crashes.reset(s)
@@ -419,8 +433,8 @@ export class Strada {
     if(type==='split')hud.toast(this.sectors.notice(s,this.trial,this.prefs.rival,this.prefs.imperial),3)
     if(type==='finish'){
       if(s.pair){this.menu.show(s.pair.party?'party':'duoFinish');return}
-      if(s.sprint){
-        this.record=this.sprints.finish(s)
+      if(s.courier||s.sprint){
+        this.record=(s.courier?this.couriers:this.sprints).finish(s)
         this.menu.show('finish')
         return
       }
@@ -498,7 +512,7 @@ export class Strada {
       this.journey.checkpoint(s)
       this.input.feedback.flush(now)
       if(s.racing&&!s.finished)this.trial.show(s,this.prefs.rival)
-      const active=!!s.pair||s.wrecked||s.autopilot||Math.abs(s.vel)>.12||s.idle<1.6||(s.racing||s.competing||s.sprint)&&s.started
+      const active=!!s.pair||s.wrecked||s.autopilot||Math.abs(s.vel)>.12||s.idle<1.6||(s.racing||s.competing||s.courier||s.sprint)&&s.started
       if(!active&&!this.dirty&&now-this.lastDraw<65)return
       if(!this.pacer.present(now,frameRates[this.prefs.frameLimit],this.dirty||s.finished))return
       if(active)this.measure(now,(now-this.lastDraw)*.001)

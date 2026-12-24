@@ -24,8 +24,9 @@ try{
         function overlap(a,b){
           return a?.width&&b?.width&&a.bottom>b.top+1&&a.right>b.left+1&&b.bottom>a.top+1&&b.right>a.left+1
         }
+        app.menu.jobIndex=1
         app.menu.sprintIndex=5
-        for(const name of ['pause','settings','route','lookouts','workshop','garage','controls','sprints','sprintInfo','race','trial','photo','restart']){
+        for(const name of ['pause','settings','route','lookouts','workshop','garage','controls','couriers','job','sprints','sprintInfo','race','trial','photo','restart']){
           app.menu.show(name)
           for(const el of document.querySelectorAll('.row,.panel,.hints,h1,.specTitle,.vehiclePicker,.settingTabs,.panel .brand')){
             const r=el.getBoundingClientRect()
@@ -36,11 +37,28 @@ try{
           if(overlap(box('.hints'),box('.panel nav,.panel .stack')))issues.push([name,'footer'])
         }
         app.menu.close()
+        // Studio mode skips the live signaling service. Reserve space for
+        // the real Pages shortcut as well when checking the start row.
+        app.hud.online=true
         for(const d of [0,9420,14302]){
           state.reset(d)
           app.hud.update(state,performance.now(),0)
           if(overlap(box('.routeUnit'),box('.quick')))issues.push(['hud',d,'quick actions'])
         }
+        const shortcuts=box('.quickPlay')
+        if(shortcuts.width&&shortcuts.right>innerWidth)issues.push(['hud','event shortcuts'])
+        state.reset(18,'courier')
+        state.d=state.courier.next+13
+        state.started=true
+        app.hud.update(state,performance.now(),0)
+        if(!box('#remain').width)issues.push(['courier','missing distance'])
+        if(overlap(box('#timer'),box('.routeUnit')))issues.push(['courier','clock'])
+        if(overlap(box('#timer'),box('.quick')))issues.push(['courier','pause button'])
+        if(overlap(box('#signal'),box('.quick')))issues.push(['courier','repair button'])
+        if(overlap(box('#timer'),box('#signal')))issues.push(['courier','return shortcut'])
+        if(!document.getElementById('signal').textContent.includes('return'))issues.push(['courier','no return'])
+        state.reset(0,'drive')
+        app.hud.update(state,performance.now(),0)
         if(matchMedia('(pointer:coarse)').matches){
           const n=box('[data-hold=nitro]')
           for(const name of ['hand','throttle','brake','steer']){
@@ -53,7 +71,7 @@ try{
       })
       if(issues.length)errors.push({touch,width,height,issues})
     }
-    console.log(touch?'Touch':'Mouse',errors)
+    console.log(touch?'Touch':'Mouse',JSON.stringify(errors))
     await page.close()
   }
   assert.deepEqual(errors,[])

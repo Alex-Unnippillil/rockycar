@@ -412,11 +412,35 @@ kbd{font:450 1em/1 var(--body);display:inline-flex;align-items:center;justify-co
 .quickPlay button kbd{font:inherit;font-size:.8em;border:1px solid #ffffff6e;padding:.24em .46em;border-radius:3px}
 .quickPlay button:hover{background:var(--action)}
 .quickPlay button:hover svg{color:white}
+.quickPlay #quickCourier{border-color:#ffb65e}
+.quickPlay #quickCourier svg{color:#ffc876}
+#hud.courier{--accent:#ffc15a}
+#hud.courier.loaded{--accent:#6ffadb}
+.courier :is(.routeUnit,#timer){border-color:var(--accent)}
+.courier :is(#remain,.waypoint){color:var(--accent)}
+.courier #rival{font-weight:650}
+@media(max-width:590px){
+  #hud.inEvent.courier .quick{top:calc(100% + 12px)}
+  #hud.inEvent.courier #signal:not([hidden]){top:calc(var(--bottom) + 120px)}
+}
+.courier.braking #rival{color:#fff;background:#b4222e;padding:.21em .45em}
+@media(max-width:476px){
+  #hud .quickPlay{max-width:calc(100vw - var(--edge)*2);gap:4px}
+  #hud .quickPlay button{gap:4px;padding-inline:.58em;white-space:nowrap}
+  #hud .quickPlay button kbd{display:none}
+  #hud .quickPlay button svg{width:1em}
+  #hud.courier .objective .routeUnit{max-width:calc(100vw - 14em - 2 * var(--edge))}
+  #hud.courier .objective .nextLeg{flex-wrap:wrap;gap:.1em .4em}
+  #hud.courier #next{font-size:12px}
+}
 #hud.sprinting{--accent:#69f5d9}
 #hud.sprinting.speedGate{--accent:#ffca5b}
 .sprinting :is(#remain,.waypoint){color:var(--accent)}
 .sprinting .routeUnit{border-color:var(--accent)}
 @media(pointer:coarse){.quickPlay button kbd{display:none}.quickPlay button{min-height:3.12em}}
+@media(min-height:461px){
+  .routeUnit:has(#quickCourier:not([hidden])) #now.in{top:calc(100% + 4.65em)}
+}
 @media(max-height:460px){.quickPlay{display:none}}
 @media(max-width:600px){
   .sprinting .objective .routeUnit{max-width:calc(100vw - 14.5em - 2 * var(--edge))}

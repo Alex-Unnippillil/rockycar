@@ -1,5 +1,6 @@
 import {canada} from './world/world-registry.js'
 import {icon} from './icons.js'
+import {halfBay} from './courier.js'
 import {tireMessage} from './casing.js'
 import {touchLayout,setTouch} from './touch.js'
 import {Chart} from './chart.js'
@@ -44,6 +45,7 @@ export class HUD{
           <div class="objectiveTitle"><span id="stage" aria-label="Stage"></span><span id="place"></span><span class="trackRule"><i id="progress"></i></span></div>
           <div class="nextLeg">`+waypoint+`<span id="next"></span><span id="remain">4.0 km</span></div>
           <div class="quickPlay"><button id="quickSprint" data-do="sprints" hidden>`+icon('flag',16)+`Alpine sprints<kbd>T</kbd></button>
+          <button id="quickCourier" data-do="couriers" hidden>`+icon('parcel',16)+`Courier<kbd>K</kbd></button>
           <button id="quickOnline" data-do="party" hidden>`+icon('duo',16)+`Online<kbd>O</kbd></button></div>
           <div id="roadGoal" hidden></div>
           <div id="partner"  hidden></div>
@@ -123,24 +125,27 @@ export class HUD{
   }
   update(s,now,fps){
     const section=stageAt(s.d)
-    const run=s.sprint
-    const dest=run?.route.end??Math.min(LENGTH,(section+1)*STAGE)
+    const run=s.sprint,job=s.courier
+    const dest=job?.next??run?.route.end??Math.min(LENGTH,(section+1)*STAGE)
     const v=s.kmh*(this.imperial?.621371:1)
     const racing=s.competing&&s.race
     const quick=canada&&!s.started&&s.mode==='drive'&&!s.autopilot&&!this.compact
     if($('quickOnline').hidden===!!(quick&&this.online))$('quickOnline').hidden=!(quick&&this.online)
+    if($('quickCourier').hidden===quick)$('quickCourier').hidden=!quick
     if($('quickSprint').hidden===quick)$('quickSprint').hidden=!quick
-    if(this.current!==section||this.mode!==s.mode||this.run!==run){
+    if(this.current!==section||this.mode!==s.mode||this.run!==run||this.job!==job){
+      this.job=job
+      this.root.classList.toggle('courier',!!job)
       this.run=run
       this.root.classList.toggle('sprinting',!!run)
       this.current=section;this.mode=s.mode
       text($('stage'),String(section+1).padStart(2,'0'))
-      text($('place'),run?run.route.name:sections[section].name)
+      text($('place'),job?job.route.name:run?run.route.name:sections[section].name)
       text($('next'),sections[section+1]?.name||finishName)
-      $('timer').hidden=!(s.racing||racing||run)
+      $('timer').hidden=!(s.racing||racing||run||job)
       $('standing').hidden=!racing
-      text($('discipline'),run?'Sprint':racing?'Road race':'Time trial')
-      this.root.classList.toggle('inEvent',!!(racing||s.racing||run))
+      text($('discipline'),job?'Courier':run?'Sprint':racing?'Road race':'Time trial')
+      this.root.classList.toggle('inEvent',!!(racing||s.racing||run||job))
       this.nextMap=0
     }
     this.root.classList.toggle('rolling',s.started)
@@ -180,11 +185,20 @@ export class HUD{
         text($('next'),next?(next.l<-.5?'Left':next.l>.5?'Right':'Center')+target:'Finish')
         this.root.classList.toggle('speedGate',!!target)
       }
-      text($('remain'),lengthLabel((next?.d??dest)-s.d,this.imperial))
-      $('progress').style.transform='scaleX('+clamp(run?(s.d-run.route.start)/(dest-run.route.start):(s.d-section*STAGE)/STAGE,.01,1)+')'
+      if(job)text($('next'),job.target)
+      text($('remain'),lengthLabel(job?Math.abs(dest-s.d):(next?.d??dest)-s.d,this.imperial))
+      $('progress').style.transform='scaleX('+clamp(job?(s.d-job.route.start)/(job.route.end-job.route.start):run?(s.d-run.route.start)/(dest-run.route.start):(s.d-section*STAGE)/STAGE,.01,1)+')'
       if(!$('fps').hidden)text($('fps'),fps>0?Math.round(fps)+' FPS':'— FPS')
     }
-    if(run){
+    if(job){
+      const cue=job.cue(s)
+      this.root.classList.toggle('loaded',!!job.stops.length)
+      this.root.classList.toggle('braking',cue==='Brake now'||cue==='Reverse')
+      text($('chrono'),timeStr(job.result(s)))
+      text($('rival'),(job.stops.length?'2':'1')+' / 2   '+cue)
+      $('rival').classList.toggle('ahead',job.dwell>0)
+      text($('penalty'),s.penalty?'+'+s.penalty+' s':'')
+    }else if(run){
       text($('chrono'),timeStr(run.result(s)))
       text($('rival'),run.hits+' / '+run.route.gates.length+' gates'+(run.combo>1?'   ×'+run.combo:''))
       $('rival').classList.toggle('ahead',run.combo>1)
@@ -237,9 +251,10 @@ export class HUD{
     const tire=tireMessage(s)
     const mechanical=!!(tire||s.engineDamage>.27||s.tireDamage?.some(w=>w>.38))
     const touch=this.isTouch.matches
-    const repair=!!(s.wrecked||tire||mechanical&&!this.hot)
+    const missed=job&&s.d-job.next>halfBay&&!s.wrecked&&!tire&&!mechanical
+    const repair=!!(missed||s.wrecked||tire||mechanical&&!this.hot)
     const note=s.wrecked?'Recovering in '+Math.max(1,Math.ceil(timeToRepair(s)))+' s':
-      tire||(this.hot?'Brake temperature high':mechanical?(s.engineDamage>.27?'Engine damage':'Wheel damage'):'')
+      missed?'Stop behind you':tire||(this.hot?'Brake temperature high':mechanical?(s.engineDamage>.27?'Engine damage':'Wheel damage'):'')
     let mask=s.ride?.burstMask||0
     if(note)for(let i=0;i<4;i++)if(s.tireDamage?.[i]>.38||s.ride?.wheels[i]?.pressure<.81)mask|=1<<i
     const burst=s.ride?.burstMask||0
@@ -251,8 +266,8 @@ export class HUD{
       el.disabled=!repair
       if(!note){el.textContent='';el.removeAttribute('aria-label');return}
       // Only fixed HUD copy and locally computed numerical values are drawn.
-      const mark=mask?axleDiagram(mask,burst):icon(this.hot&&!repair?'brake':'car',22)
-      const hint=touch?'Tap to repair':'Press R to repair'
+      const mark=missed?icon('restart',22):mask?axleDiagram(mask,burst):icon(this.hot&&!repair?'brake':'car',22)
+      const hint=missed?(touch?'Tap to return +3 s':'R to return +3 s'):touch?'Tap to repair':'Press R to repair'
       el.setAttribute('aria-label',note+(repair?'. '+hint:''))
       el.classList.toggle('severe',!!burst||s.wrecked)
       el.innerHTML=mark+'<span><b>'+note+'</b>'+(repair?'<small>'+hint+'</small>':'')+'</span>'

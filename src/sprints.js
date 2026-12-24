@@ -68,9 +68,10 @@ export class Sprint {
 
 // Storage is optional. Session bests still work in a file browser that
 // rejects localStorage, and each vehicle has its own records.
-export class SprintBook {
-  constructor(staging=false){
-    this.key=world.key+'-sprints-1'
+export class EventBook {
+  constructor(staging=false,kind='sprint'){
+    this.kind=kind
+    this.key=world.key+'-'+kind+'s-1'
     this.records={}
     this.staging=staging
     if(!staging)try{
@@ -82,6 +83,18 @@ export class SprintBook {
     const t=this.records[id+'-'+route.start]
     return Number.isFinite(t)&&t>0?t:0
   }
+  finish(s){
+    const run=s[this.kind]
+    if(!s.finished||!run)return false
+    const {route}=run,id=s.car.id
+    const value=run.result(s),previous=this.best(route,id)
+    if(!Number.isFinite(value)||value<=0||previous&&previous<=value)return false
+    this.records[id+'-'+route.start]=value
+    if(!this.staging)try{localStorage.setItem(this.key,JSON.stringify(this.records))}catch{}
+    return true
+  }
+}
+export class SprintBook extends EventBook {
   standings(id){
     const stages=courses.map(route=>{
       const best=this.best(route,id)
@@ -93,14 +106,5 @@ export class SprintBook {
     const complete=stages.every(t=>t.best)
     const time=complete?stages.reduce((sum,t)=>sum+t.best,0):0
     return {stages,total,time}
-  }
-  finish(s){
-    if(!s.finished||!s.sprint)return false
-    const {route}=s.sprint,id=s.car.id
-    const value=s.sprint.result(s),previous=this.best(route,id)
-    if(previous&&previous<=value)return false
-    this.records[id+'-'+route.start]=value
-    if(!this.staging)try{localStorage.setItem(this.key,JSON.stringify(this.records))}catch{}
-    return true
   }
 }

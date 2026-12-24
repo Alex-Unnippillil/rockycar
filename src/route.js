@@ -1,4 +1,5 @@
 import {canada,world} from './world/world-registry.js'
+import {depots} from './world/canada/depots.js'
 import {reaches,pads} from './world/canada/route.js'
 import {Vector3, MathUtils} from 'three'
 export const {clamp,lerp}=MathUtils
@@ -299,6 +300,15 @@ export function channel(d){
   const right=mix(-center+width,22+noise(d*.054,12)*4,crossing)
   return {center,width,left,right,level:r.level,fade,name:r[4]}
 }
+// Station lots do not overlap. Resolve their centers by meter so every
+// terrain and vegetation sample avoids a scan over all the buildings.
+const lot=new Uint16Array(LENGTH+32)
+if(canada)for(const at of pads)lot.fill(at,at-13,at+14)
+export function stationYard(d,l){
+  if(l<5.1||l>21)return false
+  const at=lot[Math.floor(d)]
+  return !!at&&Math.abs(at-d)<(l>7?8.2:3.8)&&depots.includes(at)
+}
 function inlandHeight(d,l){
   const x=Math.abs(l),base=altitude(d)
   const grass=1-smooth(3430,4170,d)
@@ -330,9 +340,13 @@ function inlandHeight(d,l){
       if(reach)y=mix(y,Math.max(y,floor),reach*r.fade*(1-smooth(45,74,a)))
     }
   }
-  if(l>6&&l<30)for(const at of pads){
-    if(Math.abs(at-d)>13)continue
-    const pad=(1-smooth(7,13,Math.abs(at-d)))*smooth(6,10,l)*(1-smooth(21,30,l))
+  const at=l>5.1&&l<30&&lot[Math.floor(d)]
+  if(at){
+    // The porch reaches the shoulder. Cut a level approach across the
+    // entire yard, including the narrow terrain strip below the stair.
+    const yard=depots.includes(at)
+    const rise=yard?smooth(5.1,6.24,l):smooth(6,10,l)
+    const pad=(1-smooth(yard?9:7,13,Math.abs(at-d)))*rise*(1-smooth(21,30,l))
     y=mix(y,altitude(at)+bank(at)*9+.12,pad)
   }
   // Cut the bank under the added shoulder. Ground triangles run from

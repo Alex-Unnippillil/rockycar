@@ -23,12 +23,12 @@ import {faces} from '../src/sign-layout.js'
 import {climate,weatherNames} from '../src/climate.js'
 import {world} from '../src/world/world-registry.js'
 
-test('The compressed corridor has six destinations and fifteen travel points',()=>{
+test('The compressed corridor has six destinations and twenty-one travel points',()=>{
   assert.equal(world.id,'canada')
   assert.deepEqual([LENGTH,STAGE,CHUNK,PAVE,RAIL],[24000,4000,80,4.25,4.68])
   assert.deepEqual(sections.map(s=>s.start),[0,4000,8000,12000,16000,20000])
   assert.equal(finishName,'Revelstoke')
-  assert.equal(lookouts.length,15)
+  assert.equal(lookouts.length,21)
   for(const item of lookouts)assert(item.d>=0&&item.d<LENGTH&&item.section===sections[Math.floor(item.d/STAGE)].name)
 })
 test('Route and verge lines advance monotonically, with finite pitches and banking',()=>{
@@ -313,7 +313,7 @@ test('Photogrammetry meshes clear the barriers even at their widest vertex',()=>
 
 test('The landmark cameras use surveyed locations, trusses stay on the bridge and pontoons clear the shore',()=>{
   const sites=lookouts.filter(s=>s.view)
-  assert.equal(sites.length,3)
+  assert.equal(sites.length,9)
   for(const site of sites){
     const orbit=landmarkView(site)
     assert(orbit.target.toArray().every(Number.isFinite))

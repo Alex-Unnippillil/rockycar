@@ -1,5 +1,7 @@
 // Append fixed works to the existing 80 m road packets. Geometry is emitted
 // once per station, including when a deck straddles a chunk boundary.
+import {station} from './stations.js'
+import {depots} from './depots.js'
 import {heading,altitude,terrainHeight,roadPoint,sidePoint,groundPoint,random,channel,bridges,ranges,tunnels,bank} from '../../route.js'
 import {windpumps,floatDocks,trussSpans,ranches,crossings,sheds,cabins,granaries,fireTowers,marinas,railStations} from './route.js'
 const wood=[.365,.212,.131], pale=[.804,.751,.601], red=[.572,.119,.071]
@@ -116,7 +118,7 @@ function foothills(b,d){
   if(d%4===0){
     for(const side of [-1,1]){
       const x=side*9
-      if(ranches.some(a=>Math.abs(a-d)<5)&&side===1)continue
+      if(side===1&&(ranches.some(a=>Math.abs(a-d)<5)||depots.some(a=>Math.abs(a-d)<9)))continue
       const p=groundPoint(d,x,.57)
       b.box(p,.16,1.652,.15,heading(d),wood,-1)
       for(const y of [.44,.82,1.2])beam(b,groundPoint(d,x,y),groundPoint(d+4,x,y),.085,.13,wood,-1)
@@ -483,6 +485,7 @@ export function canadianWorks(b,start){
   for(let d=start;d<start+80;d+=2)foothills(b,d)
   const owns=d=>d>=start&&d<start+80
   for(const d of [...ranches,...cabins])if(owns(d))homestead(b,d,cabins.includes(d))
+  for(let i=0;i<depots.length;i++)if(owns(depots[i]))station(b,i,beam)
   for(const [d,l] of granaries)if(owns(d))grainBins(b,d,l)
   for(const [d,l] of fireTowers)if(owns(d))lookout(b,d,l)
   for(const d of marinas)if(owns(d))marina(b,d)

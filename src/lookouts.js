@@ -16,10 +16,15 @@ export const lookouts=(world.landmarks??[
   [23910,'Punta Stella','Roll into the final bend beside the lighthouse and its turning beacon.']
 ]).map(([d,name,description,view])=>({d,name,description,view,section:sections[stageAt(d)].name}))
 
-// Compose the three scenic starts around the landmark. The parked car
+// Compose scenic starts around the landmark. The parked car
 // remains at the entry point and the camera can orbit without moving it.
 export function landmarkView(site){
   const common={title:site.name,focus:0,aperture:0,overlook:true}
+  if(site.view==='depot'){
+    const at=site.d+20,radar=at>17000,tower=at>18000
+    return {...common,bearing:heading(at),target:groundPoint(at,13.4,tower?7.34:radar?5.46:3.15),
+      azimuth:.84,pitch:radar?.09:.138,radius:tower?27:radar?24:19.3,fov:radar?43:39}
+  }
   if(site.view==='pump')return {...common,bearing:heading(56),target:groundPoint(56,17,7.3),
     azimuth:1.07,pitch:.17,radius:29,fov:42}
   if(site.view==='dock'){

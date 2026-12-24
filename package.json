@@ -17,6 +17,8 @@
     "verify:drive": "node tools/endurance.mjs",
     "verify:party": "node tools/check-party.mjs",
     "verify:party-ui": "node tools/check-party-ui.mjs",
+    "profile:road": "node tools/profile-road.mjs",
+    "verify:courier": "node tools/check-courier.mjs",
     "verify:light": "node tools/check-road-light.mjs",
     "verify:rockies": "node tools/check-rockies.mjs",
     "generate:terrain": "node tools/crinale.mjs && node tools/riva.mjs && node tools/relief.mjs",

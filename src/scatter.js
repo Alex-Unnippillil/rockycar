@@ -1,5 +1,5 @@
 import {canada,world} from './world/world-registry.js'
-import {widening,channel} from './route.js'
+import {widening,channel,stationYard} from './route.js'
 import {crossings,sheds,pads,landmarkClearing} from './world/canada/route.js'
 import {Matrix4,Quaternion,Euler,Vector3 as V} from 'three'
 import {signPocket} from './sign-sites.js'
@@ -13,6 +13,12 @@ import {beds} from './bedding.js'
 import {footholds} from './argine-sites.js'
 export {cuts}
 export const STRIDE=20
+// Evaluate once for every tree generation worker, not once for every tree.
+const openings=[...crossings,...sheds,...pads].map(at=>[at,sheds.includes(at)?32:12])
+function inOpening(d){
+  for(let i=0;i<openings.length;i++)if(Math.abs(openings[i][0]-d)<openings[i][1])return true
+  return false
+}
 const crown=[[17.37,19.37],[18.54,19.09],[16.42,22.58],[11.125,22.224],[3.957,16.827]]
 const firstTrees=[
   [-4.6,7.32,2,16.4,2.52],[1.68,-7.12,2,18.733,1.947],[6.68,6.68,0,17.3,1.31],
@@ -80,10 +86,10 @@ export function scatter(index){
     if(p.y<.28||l< -31||Math.abs(l)<10.4&&ranges(d,tunnels,14))return
     if(canada){
       if(d>11800&&d<11855&&l<0&&l> -16)return
-      const water=channel(d);if(l<0&&water&&p.y<water.level+.32)return
+      if(l<0){const water=channel(d);if(water&&p.y<water.level+.32)return}
       if(d<3610&&noise(d*.059,l*.081)<.31)return
       if(d>3610&&noise(d*.03,l*.07)<.54)id=3
-      if(Math.abs(l)<22&&[...crossings,...sheds,...pads].some(at=>Math.abs(at-d)<(sheds.includes(at)?32:12)))return
+      if(Math.abs(l)<22&&inOpening(d))return
       if(id===3)h*=1.075
     }
     const scale=h/[17.37,17.39,20.26,20.5,14.92][id]
@@ -139,7 +145,7 @@ export function scatter(index){
       1.26*h*Math.abs(Math.sin(roll))*Math.cos(yaw)+1.21*h*Math.abs(Math.sin(tilt)*Math.sin(yaw)))
     let l=s*(offset+widening(d)+footprint)+(s>0&&id<9?creekExtent(d)*(creekWidth(d)-4.993):0)
     if(h>.25)l+=s*signPocket(d,l,1.24*depth+.6*w,footprint*.937)
-    if(cascadeClearing(d,l,Math.min(5.5,depth)))return
+    if(stationYard(d,l)||l>0&&id<9&&stationYard(d,8)||cascadeClearing(d,l,Math.min(5.5,depth)))return
     if(plaza(d,l)||s>0&&d>17269&&d<17286&&id<9)return
     if(s<0&&d>17060&&d<17220&&h>1.14)return
     const base=ground(d,l,-h*(s>0?.48:.411))
@@ -211,6 +217,7 @@ export function scatter(index){
       if(plaza(d,l)||id===14&&Math.abs(d-12)<1.9&&s>0)continue
       const before=n
       put(id,p,w,h,w,u(0,TAU),u(.696,1.131),u(.91,1.141),u(-.216,.201),u(-.21,.21))
+      if(stationYard(d,l)){n=before;continue}
       if(h>.55&&signPocket(d,l,w*.63,w*.53)>.02){
         // Keep low flowers in the verge wherever the flower heads stay
         // below the sign face. Shrink taller plants instead of clearing a
