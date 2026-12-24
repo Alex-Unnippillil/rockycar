@@ -19,7 +19,7 @@ Run `npm run generate:labels` with FFmpeg and Playwright Chromium available. Set
 
 ## Photographs and comparisons
 
-Field captures come from actual rendered game frames. The loading sequence uses nine of them. The baseline photographs in this archive came from the untouched import. To create another matched set from the reference build and Canada, use the following shell commands in order. Save existing photographs before replacing them. Run each browser process separately on machines with limited GPU memory.
+Field captures come from actual rendered game frames at 1600 × 900. The loading sequence uses nine of them. The matched comparison pairs stay at 960 × 540 so the viewpoints remain comparable. The baseline photographs in this archive came from the untouched import. To create another matched set from the reference build and Canada, use the following shell commands in order. Save existing photographs before replacing them. Run each browser process separately on machines with limited GPU memory.
 
 ```sh
 VITE_STRADA_WORLD=reference npm run build -- --outDir temp/original
@@ -29,11 +29,20 @@ node tools/capture-rockies.mjs --field
 node tools/load-plates.mjs
 npm run portable
 npm run verify:portable
+node tools/check-plates.mjs
 OUTPUT=docs/screens node tools/check-rockies.mjs --laps
 node tools/comparison.mjs --check
 ```
 
 The optional lake-west take is for review. The gallery uses eight reference frames, eight matching Canadian frames and 16 other Canadian scenes. The script produces docs/COMPARISON.html with relative paths and temp/Canadian-Rocky-Racer-Comparison.html with embedded WebP data. Keep docs/screens beside the first file. The second opens by itself.
+
+## Interface and loading screens
+
+The interface uses local Space Grotesk and Barlow Condensed fonts. The colour variables in `src/style.css` distinguish red marks, light text and darker button backgrounds. The canvas maps share `src/palette.js`. The branding test checks the route colour against the inline logo, favicon and CSS. Vehicle paint and registration artwork have independent palettes.
+
+The first scene is part of `index.html`. The offline builder embeds its WebP so the poster can appear before the asset archive finishes decoding. The loader then alternates two image elements. Only a decoded frame can advance the visible location and scene number. The progress bar and its accessible value follow asset decoding and renderer preparation independently of the slideshow. Reduced motion disables the fades.
+
+When changing a location, keep the capture name in `tools/load-plates.mjs` aligned with its landmark in `src/plates.js`. Rebuild before checking the nine frames in Chromium. For the desktop and mobile menu checks, run `node tools/check-layout.mjs`.
 
 ## Canadian Rocky Racer distribution
 

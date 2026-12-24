@@ -20,7 +20,7 @@ const field=[
  ['river',9110,'Railway','Bow Valley crossing','The rail line runs beneath the stone arches.'],
  ['wildlife',9420,'Overpass','The wildlife crossing','A planted deck carries the tree line over both lanes.'],
  ['autumn',11900,'Autumn','Larch season','Warm foliage catches the afternoon sun.'],
- ['lake',14232,'Lake Louise','High above Lake Louise','The raised photo camera looks over the car toward the glacial lake.'],
+ ['lake',14302,'Lake Louise','High above Lake Louise','The raised photo camera looks over the car toward the glacial lake.'],
  ['divide',15926,'Divide','Across the Divide','Westbound traffic passes the British Columbia marker.'],
  ['night',16248,'Night','Yoho after dark','Headlamps pick out the tunnel approach and the double yellow lines.'],
  ['snow',17168,'Snow','Winter in the high pass','Heavy snowfall with the Surge R under the moving gondola.'],
@@ -29,7 +29,7 @@ const field=[
  ['shed',20259,'Snow shed','Avalanche gallery','The first covered section is just ahead in the trees.'],
  ['fog',20762,'Fog','Mountain fog','Low cloud reduces visibility over the cable-stayed crossing.'],
  ['rain',4102,'Rain','Rain along the creek','Heavy rain in the hood camera as the road passes the cascade.'],
- ['finish',23835,'Revelstoke','The last sign west','The Boreal 82 reaches the final section in sunset light.']
+ ['finish',23835,'Revelstoke','Sunset in Revelstoke','The Boreal 82 rounds the final bend in sunset light.']
 ].map(([id,d,tag,title,note])=>[d,title,note,id+'.webp',null,tag])
 const template=await readFile('docs/viewer.template.html','utf8')
 const logo=(await readFile('index.html','utf8')).match(/<div class="brand">(<svg.*?<\/svg>)/)[1]
@@ -53,9 +53,18 @@ if(process.argv.includes('--check')){
    page.on('pageerror',e=>errors.push(e))
    await page.goto(pathToFileURL(resolve(file)).href)
    const count=await page.evaluate(async()=>{
-    const sources=photos.flat().flatMap(row=>row.slice(3,5)).filter(Boolean)
-    for(const url of sources){const img=new Image();img.src=url;await img.decode();if(img.naturalWidth!==960||img.naturalHeight!==540)throw Error('Capture dimensions')}
-    return sources.length
+    let frames=0
+    for(const [group,rows] of photos.entries()){
+      for(const url of rows.flatMap(row=>row.slice(3,5)).filter(Boolean)){
+        const img=new Image()
+        img.src=url
+        await img.decode()
+        const [width,height]=group===0?[960,540]:[1600,900]
+        if(img.naturalWidth!==width||img.naturalHeight!==height)throw Error('Capture dimensions')
+        frames++
+      }
+    }
+    return frames
    })
    assert.equal(count,32)
    await page.click('[data-part="0"]')

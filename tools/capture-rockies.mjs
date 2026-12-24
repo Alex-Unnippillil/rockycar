@@ -8,7 +8,8 @@ const target=process.env.OUTPUT||'docs/screens'
 await mkdir(target,{recursive:true})
 const server=portable?null:await preview({build:{outDir:process.env.DIST||'dist'},preview:{host:'127.0.0.1',port:0}})
 const browser=await chromium.launch({executablePath:process.env.CHROME,headless:true,args:['--no-sandbox',...(process.env.SWIFT?['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']:[])]})
-const page=await browser.newPage({viewport:{width:960,height:540}})
+const field=process.argv.includes('--field')
+const page=await browser.newPage({viewport:field?{width:1600,height:900}:{width:960,height:540}})
 const errors=[]
 page.on('console',m=>{if(m.type()==='error'){console.log(m.text().slice(0,900));errors.push(m.text())}})
 page.on('pageerror',e=>{console.error(e);errors.push(e)})
@@ -19,21 +20,21 @@ try{
  await page.goto(url+'?test=1')
  await page.waitForFunction(()=>window.ready,{},{timeout:90000})
  console.log('Ready',Date.now()-t0,'ms',browser.version())
- if(process.argv.includes('--field')){
+ if(field){
    // name, station, weather, season, camera, sky, car, photo pose
    const takes=[
-     ['ranch',69,3,0,1,'afternoon',0],
+     ['ranch',69,3,0,0,'afternoon',1,{azimuth:-.64,pitch:.18,height:.88,radius:7.4,fov:35}],
      ['falls',4040,3,3,0,'afternoon',0],
-     ['bow',5946,3,0,0,'afternoon',0,{azimuth:-1.41,pitch:.79,height:1,radius:32,fov:69,overlook:true}],
-     ['wildlife',9420,3,0,0,'afternoon',0],
-     ['lake',14232,3,0,0,'afternoon',0,{azimuth:-1.08,pitch:.69,height:.91,radius:23,fov:63,overlook:true}],
+     ['bow',5946,3,0,0,'afternoon',1,{azimuth:-1.41,pitch:.79,height:1,radius:32,fov:69,overlook:true}],
+     ['wildlife',9420,3,0,0,'afternoon',1],
+     ['lake',14302,3,0,0,'afternoon',0,{azimuth:-1.38,pitch:.61,height:.91,radius:30,fov:64,overlook:true}],
      ['divide',15926,3,0,0,'afternoon',0],
-     ['lake-west',14302,3,0,0,'afternoon',0,{azimuth:-1.38,pitch:.61,height:.91,radius:30,fov:64,overlook:true}],
+     ['lake-west',14232,3,0,0,'afternoon',0,{azimuth:-1.08,pitch:.69,height:.91,radius:23,fov:63,overlook:true}],
      ['river',9110,3,0,0,'afternoon',0,{azimuth:-1.25,pitch:.58,height:1,radius:37,fov:62,overlook:true}],
      ['snow',17168,10,2,0,'afternoon',1],
-     ['canyon',17904,3,0,1,'sunset',1],
+     ['canyon',17904,3,0,1,'sunset',2],
      ['shed',20259,3,0,1,'afternoon',1],
-     ['finish',23835,1,0,0,'sunset',2],
+     ['finish',23835,1,0,0,'sunset',2,{azimuth:.39,pitch:.222,height:1,radius:7.35,fov:38}],
      ['fog',20762,8,0,3,'afternoon',2],
      ['cockpit',17404,3,0,4,'afternoon',2],
      ['rain',4102,2,0,2,'afternoon',1],
@@ -47,7 +48,7 @@ try{
        state.season=game.rig.season=season
        game.rig.weather=w
        show(d,style,v,orbit)
-       return game.r.domElement.toDataURL('image/webp',.94)
+       return game.r.domElement.toDataURL('image/webp',.79)
      },take)
      await writeFile(target+'/'+take[0]+'.webp',Buffer.from(data.split(',')[1],'base64'))
      console.log(take[0],take[1],data.length)
