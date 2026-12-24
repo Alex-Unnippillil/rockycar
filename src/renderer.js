@@ -28,7 +28,8 @@ import {surfaceMaterials} from './surface.js'
 import {Landscape} from './landscape.js'
 import {corridor} from './road.js'
 import {RoadBands} from './road-bands.js'
-import {vehicleData,Motor,lineup} from './motor.js'
+import {proxyFor} from './vehicles.js'
+import {vehicleData,Motor,garage} from './motor.js'
 import {ContactTrails} from './contact-trails.js'
 import {Leaves} from './leaves.js'
 import {Rainfall} from './weather.js'
@@ -60,6 +61,14 @@ import {loadFunivia} from './funivia.js'
 import {loadBridges} from './bridges.js'
 import {loadBasin} from './basin.js'
 import {CHUNK,roadPoint,heading,curve,grade,bank,clamp,smooth,blend,forests,mix} from './route.js'
+
+// Extra reflections travel with the corresponding car, off the startup path.
+async function garageModel(id){
+  if(id<3)return vehicleData(id)
+  const [body,proxy]=await Promise.all([vehicleData(id),vehicleData(proxyFor(id),true)])
+  body.proxy=proxy
+  return body
+}
 
 const V=T.Vector3, M=T.Matrix4
 const defaultViews=[
@@ -136,14 +145,14 @@ export class Renderer {
     const notify=()=>this.report?.(++count/(surfaceFiles.length+26))
     const [maps,data,habitat,lite,loam,windTable,rocks]=await Promise.all([
       fetchMaps([...surfaceFiles,'botany.webp'],notify,images),
-      vehicleData(initial).then(v=>{notify();return v}),habitatData(),
+      garageModel(initial).then(v=>{notify();return v}),habitatData(),
       fetchFleet(vehicleData),boscoData().then(t=>{notify();return t}),ondaData().then(t=>{notify();return t}),
       canada?scanData():null
     ])
     maps.bosco={value:loam}
     maps.onda={value:windTable}
     this.trafficData=lite
-    this.rival=new Rival(this.scene,lite)
+    this.rival=new Rival(this.scene,lite.slice(0,3),id=>this.model(id).then(m=>m.proxy))
     this.trafficPool=new Map()
     this.localCars=[]
     this.standby=lite.map(()=>[])
@@ -229,11 +238,11 @@ export class Renderer {
   }
   model(id){
     if(this.data[id])return Promise.resolve(this.data[id])
-    if(!this.models.has(id))this.models.set(id,vehicleData(id).then(model=>this.data[id]=model)
+    if(!this.models.has(id))this.models.set(id,garageModel(id).then(model=>this.data[id]=model)
       .finally(()=>this.models.delete(id)))
     return this.models.get(id)
   }
-  async changeCar(id,tint=lineup[id].tint){
+  async changeCar(id,tint=garage[id].tint){
     if(!this.data[id])await this.model(id)
     prepareCoachView(this.data[id])
     this.crashes?.reset()
@@ -266,7 +275,7 @@ export class Renderer {
       car.shell.add(z)
       car.cover=z
       // The puddle pass only needs a lighter silhouette.
-      const reflector=new Motor(this.trafficData[id],this.u,common,tint)
+      const reflector=new Motor(this.data[id].proxy??this.trafficData[id],this.u,common,tint)
       reflector.traverse(o=>o.layers.set(8))
       reflector.renderOrder=-38
       pair={car,reflector}
@@ -376,6 +385,7 @@ export class Renderer {
     this.car.params.roadNormal.value.set(-slope*x-cross*z,1,slope*z-cross*x).normalize()
     const brake=s.brakeLight??s.brake??0,light=Math.max(this.u.nightMix.value,this.u.under.value,s.lamps||0,this.u.dusk.value*.62,this.u.rainCloud.value*.895)
     this.car.pose(s.rearWheel??s.wheel??0,s.steer||0,s.pitch||0,s.roll||0,s.heave||0,brake,light,s.reverseLight,s.frontWheel,s.ride,shutter?s:null)
+    this.car.params.nitroHeat.value=s.nitro?.power??0
     this.car.params.directionLamp.value=s.signalPhase||0
     setCoat(this.car.params,s)
     this.car.updateAero?.(s)
@@ -493,14 +503,15 @@ export class Renderer {
       const lead=look?heading(d+12+speed*8)-a:
         mix(heading(d+11),heading(d+17+speed*12),.31+.28*speed)-a
       const rot=a+(s.camYaw??s.yaw??0)*(look?.87:.42)
-      const z=v.z+(look?0:(relAspect-1)*1.13+speed*.28)
+      const z=v.z+(look?0:(relAspect-1)*1.13+speed*.28+(this.chaseOffset??0))
       const y=v.y+(!look?(relAspect-1)*.52:0)
       const da=rot+(look?.04:.213)*lead
       cam.position.copy(this.car.position)
       cam.position.x-=Math.sin(rot)*z
       cam.position.z+=Math.cos(rot)*z
       cam.position.y+=y-g*z+(s.shake||0)
-      cam.fov=v.fov+(relAspect-1)*(look?8:14)+speed*(look?6:this.motion?6.8:3.4)
+      cam.fov=v.fov+(relAspect-1)*(look?8:14)+speed*(look?6:this.motion?6.8:3.4)+
+        (this.boostFov&&!orbit&&!look?5.2*(s.nitro?.power??0):0)
       cam.rotation.set(Math.atan(g)-v.tilt+(s.pitch||0)*.32,-da,(s.camRoll||0)+bank(d)*.48,'YXZ')
     }
     if(this.debugCamera)setCamera(cam,d,this.debugCamera)

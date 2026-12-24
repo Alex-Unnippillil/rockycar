@@ -309,6 +309,8 @@ export function updateTraffic(s,dt){
         s.cleanPasses=canada||s.time-s.lastPass<35?s.cleanPasses+1:1
         s.bestPasses=max(s.bestPasses,s.cleanPasses)
         s.lastPass=s.time
+        s.nitro?.add(.22)
+        if(s.goalsEnabled)s.goals.pass()
         s.event('overtake',s.cleanPasses)
       }
       s.event('pass',abs(s.l-t.l))

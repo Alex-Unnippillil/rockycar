@@ -93,7 +93,7 @@ export function resetRace(s){
     s.traffic.push(t)
     order.push(entry(t.name,t.grid,t.id,t.tint,t.d,t))
   }
-  const player=entry('You',6,s.carId,null,s.d,null)
+  const player=entry('You',6,s.vehicleId??s.carId,null,s.d,null)
   order.push(player)
   s.race={order,player,difficulty:level,total:order.length,place:order.length,
     gap:order[0].d-s.d,ahead:0,behind:null,leaderGapTime:null,elapsed:0,nextPlan:0}

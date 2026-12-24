@@ -137,7 +137,7 @@ export class RoadPair {
   }
   frame(s,p,now,paused){
     const stamp=this.stamp=max(this.stamp+1,round(now))
-    const id=s.carId,order=p.designs[id]
+    const id=s.carId,slot=s.vehicleId??id,order=p.designs[slot]
     const flags=(paused?1:0)|(s.wrecked?2:0)|(s.finished?4:0)|(s.reverseLight?8:0)|(this.safe>0?16:0)
     const tyres=s.ride?.burstMask||0
     let hits=this.pending
@@ -145,7 +145,7 @@ export class RoadPair {
       this.scar.row[11]=q(clamp(s.time-this.scar.time,0,1.75))
       hits=[this.scar.row,...hits]
     }
-    const frame=[this.motion,stamp,id,p.paints[id],...order,q(s.d),q(s.l),q(s.vel),q(s.sideVel),
+    const frame=[this.motion,stamp,id,p.paints[slot],...order,q(s.d),q(s.l),q(s.vel),q(s.sideVel),
       q(wrap(s.yaw)),q(s.rot),q(s.steer),q(s.pitch),q(s.roll),q(s.heave),q(s.brakeLight||0),
       q(wrap(s.frontWheel)),q(wrap(s.rearWheel)),flags,this.life,this.ack,tyres,q(s.bodyWear),hits]
     if(this.motion===2)frame.push(runningState(s))

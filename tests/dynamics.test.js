@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import {Drive,TICK} from '../src/drive.js'
 import {heading,LENGTH,STAGE,random} from '../src/route.js'
 import {setup} from '../src/chassis.js'
-import {lineup} from '../src/motor.js'
+import {lineup,garage} from '../src/motor.js'
 import {roadWidth,barrierContact,vehicleContact} from '../src/contact.js'
 
 const {abs,cos,sin,hypot,max,min}=Math
@@ -33,7 +33,7 @@ function frameMomentum(a,b){
   for(const body of [a,b]){
     const id=body===a?a.carId:b.id
     const u=body===a?a.vel:b.speed
-    const v=body.sideVel,mass=lineup[id].weight
+    const v=body.sideVel,mass=(body===a?garage[a.vehicleId]:lineup[id]).weight
     const angle=heading(body.d)+body.yaw+(body===b&&b.sign<0?Math.PI:0)
     p.north+=mass*(u*cos(angle)-v*sin(angle))
     p.east+=mass*(u*sin(angle)+v*cos(angle))
@@ -200,9 +200,10 @@ test('A seeded sample of oblique contacts neither adds energy nor loses linear m
   const {s}=fixture({traffic:true,start:98})
   const t=s.traffic[0],rng=random(18234)
   let contacts=0
-  for(let n=0;n<640;n++){
+  for(let n=0;n<1280;n++){
+    s.select(n%garage.length)
     Object.assign(s,{
-      carId:n%3,d:98,l:0,vel:12+rng()*48,sideVel:6*rng()-3,
+      d:98,l:0,vel:12+rng()*48,sideVel:6*rng()-3,
       yaw:rng()*.49-.245,rot:rng()-.5,wrecked:false,contact:null,hitTimer:0
     })
     Object.assign(t,{
@@ -219,7 +220,7 @@ test('A seeded sample of oblique contacts neither adds energy nor loses linear m
     assert.ok(after.energy<=before.energy+.001)
     assert.ok(abs(s.contact.point[0])<s.car.edge+.06&&abs(s.contact.point[2])<2.45)
   }
-  assert.ok(contacts>300)
+  assert.ok(contacts>600)
 })
 
 test('A moving head-on crash never swaps lanes, and the repaired car can drive away',()=>{

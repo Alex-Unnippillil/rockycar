@@ -167,7 +167,7 @@ export async function fullCar(id){
 }
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
   const lines=['// BEGIN generated chase ranges','// Each pair gives triangles to keep, then triangles to skip.','const ranges=[']
-  for(let id=0;id<3;id++){
+  for(let id=0;id<6;id++){
     const data=await fullCar(id)
     const {rule}=analyse(data)
     const {vertices,triangles,hash,visible,steps}=rule

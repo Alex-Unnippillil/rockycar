@@ -4,5 +4,8 @@
   {"id":"strix-rs","name":"Strix RS","year":"1982","type":"Turbocharged V6","power":362,"weight":1150,"speed":278,"grip":0.98,"edge":0.955,"tint":3,"legacy":"boreal-82"},
   {"id":"taiga-estate","name":"Taiga Estate"},
   {"id":"atlas-4x","name":"Atlas 4X"},
-  {"id":"orion-van","name":"Orion Van"}
+  {"id":"orion-van","name":"Orion Van"},
+  {"id":"avion-gt","name":"Avion GT","year":"2026","type":"Club sport flat six","power":592,"weight":1395,"speed":318,"grip":1.13,"edge":0.994,"tint":2},
+  {"id":"vesta-r","name":"Vesta R","year":"2026","type":"Race-prepared V10","power":758,"weight":1360,"speed":346,"grip":1.21,"edge":1.04,"tint":4},
+  {"id":"talon-xr","name":"Talon XR","year":"1985","type":"Rally turbo V6","power":407,"weight":1215,"speed":264,"grip":1.11,"edge":0.955,"tint":7}
 ]

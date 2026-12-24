@@ -422,3 +422,7 @@ kbd{font:450 1em/1 var(--body);display:inline-flex;align-items:center;justify-co
   .sprinting .nextLeg #remain{padding:0;flex-shrink:0}
   .sprinting .objective .nextLeg{flex-wrap:wrap;gap:.2em .4em}
 }
+.medal{display:inline-block;width:.85em;height:.85em;border-radius:50%;margin-right:.32em;box-shadow:inset 0 0 0 .1em #ffffff4f,0 1px 3px #0008}
+.medal.m3{background:linear-gradient(135deg,#fff8b2,#e6a223)}
+.medal.m2{background:linear-gradient(135deg,#f5fbff,#8a9bb0)}
+.medal.m1{background:linear-gradient(135deg,#ffc29b,#a55626)}

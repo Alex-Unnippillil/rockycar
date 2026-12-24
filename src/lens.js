@@ -49,7 +49,7 @@ export class PhotoLens{
     const facing=axis.dot(toward)
     const extent=Math.sqrt(.78+3.46*facing*facing)
     const range=cam.position.distanceTo(car.position)
-    this.focus=orbit.focus?88:Math.max(1.34,range-extent*.78)
+    this.focus=orbit.focus?88:orbit.target?cam.position.distanceTo(orbit.target):Math.max(1.34,range-extent*.78)
     this.radius=clamp(focal/(2*stops[orbit.aperture]),.0015,.032)
   }
   sample(cam,index){

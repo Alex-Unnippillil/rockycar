@@ -1,9 +1,10 @@
+import {Nitro,RoadGoals} from './nitro.js'
 import {Sprint,courses} from './sprints.js'
 import {climate} from './climate.js'
 import {stepCoat} from './patina.js'
 import {RailHistory} from './rails.js'
 import {resetRide} from './ride.js'
-import {lineup} from './motor.js'
+import {garage,platformFor} from './vehicles.js'
 import {clamp,heading,stageAt,STAGE,LENGTH} from './route.js'
 import {setup,resetChassis,setRatio,stepChassis,suspension} from './chassis.js'
 import {barrierContact,vehicleContact,mechanicalDamage,WRECK_DELTA_V} from './contact.js'
@@ -35,18 +36,20 @@ export class Drive {
     this.difficulty=0
     this.manual=false
     this.trafficEnabled=true
+    this.goalsEnabled=true
     this.wetness=1
     this.weather=null
     this.rain=0
     // Optional CPU sampler shared with the wheel spray and sound. Takes
     // (lateral metres, distance metres), returns a 0..1 standing water mask.
     this.sampleWater=null
-    this.carId=0
+    this.vehicleId=0
     this.mode='drive'
     this.reset()
   }
   select(i){
-    const changed=i!==this.carId
+    if(!garage[i])throw RangeError('Unknown vehicle')
+    const changed=i!==this.vehicleId
     if(changed&&(this.competing||this.sprint)&&this.started&&!this.finished)return
     if(changed&&!this.racing){
       // A replacement body keeps the road position and wheel motion.
@@ -59,9 +62,9 @@ export class Drive {
       this.incident=null
       this.contact=null
     }
-    this.carId=i
+    this.vehicleId=i
     if(this.competing&&this.race)this.race.player.carId=i
-    if(changed)resetRide(this)
+    if(changed){resetRide(this);this.nitro.release()}
     this.gear=1
     this.shift=0
     this.rpm=clamp(this.setRatio(true),955,this.maxRPM)
@@ -71,6 +74,8 @@ export class Drive {
     this.sprint=mode==='sprint'?new Sprint(courses.find(c=>c.start===distance)??courses[0]):null
     const d=mode==='race'?0:this.sprint?.route.start??clamp(distance,0,LENGTH)
     this.cleanPasses=0
+    this.nitro=new Nitro()
+    this.goals=new RoadGoals()
     this.bestPasses=0
     this.lastPass=-Infinity
     this.hitHistory.clear()
@@ -81,10 +86,13 @@ export class Drive {
     if(this.weather!=null)climate(this,this.weather,d)
     resetChassis(this)
     resetTraffic(this,d)
-    this.select(this.carId)
+    this.select(this.vehicleId)
     this.updateTraffic(0)
   }
-  get car(){return lineup[this.carId]}
+  // Derive the platform from the selected body so collision mass, wheelbase
+  // and the drivetrain cannot refer to different cars.
+  get carId(){return platformFor(this.vehicleId)}
+  get car(){return garage[this.vehicleId]}
   get maxRPM(){return setup[this.carId].redline}
   get kmh(){return abs(this.vel)*3.6}
   get timing(){return this.runTime+this.penalty}
@@ -109,6 +117,8 @@ export class Drive {
     const penalty=(this.racing||this.sprint)&&this.started&&!this.wrecked?3:0
     if(this.sprint)this.sprint.combo=0
     this.cleanPasses=0
+    this.goals.breakChain()
+    this.nitro.release()
     this.penalty+=penalty
     // Search backwards, never skip metres of the timed course. Stay in
     // the forward lane and clear both wrecks and following traffic.
@@ -203,6 +213,8 @@ export class Drive {
     }
     if(this.sprint)this.sprint.combo=0
     this.cleanPasses=0
+    this.goals.breakChain()
+    this.nitro.release()
     const penalize=!wasWrecked&&(this.racing||this.sprint)&&this.started&&data.deltaV>=1
     data.penalty=penalize?(data.critical?8:data.traffic?3:1):0
     this.penalty+=data.penalty
@@ -253,6 +265,8 @@ export class Drive {
     this.scrape*=exp(-dt*9.71)
     this.grinding=clamp(this.grinding+(this.scrape>.33?1.31:-2.42)*dt,0,1)
     if(this.wrecked)this.wreckTime+=dt
+    const startD=this.d
+    this.nitro.step(this,control,dt)
     const count=subdivisions(this,dt)
     const h=dt/count
     for(let i=0;i<count;i++){
@@ -273,6 +287,7 @@ export class Drive {
       }
     }
     if(this.weather!=null)climate(this,this.weather,this.d)
+    this.goals.advance(this,startD,dt)
     stepCoat(this,dt)
     this.peak=max(this.peak,this.kmh)
     this.legPeak=max(this.legPeak,this.kmh)

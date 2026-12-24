@@ -57,9 +57,10 @@ export class Sprint {
         this.longest=Math.max(this.longest,this.combo)
         const perfect=error<=.55
         if(perfect)this.perfect++
+        const fill=s.nitro?.add(perfect?.16:.06)??0
         const reward=(perfect?.5:0)+Math.min(4,this.combo-1)*.15
         this.bonus+=reward
-        s.event('gate',{perfect,reward,combo:this.combo})
+        s.event('gate',{perfect,reward,combo:this.combo,fill})
       }
     }
   }
@@ -80,6 +81,18 @@ export class SprintBook {
   best(route,id){
     const t=this.records[id+'-'+route.start]
     return Number.isFinite(t)&&t>0?t:0
+  }
+  standings(id){
+    const stages=courses.map(route=>{
+      const best=this.best(route,id)
+      const award=best?medal(route,best):''
+      const points=({Gold:3,Silver:2,Bronze:1})[award]??0
+      return {best,award,points}
+    })
+    const total=stages.reduce((sum,t)=>sum+t.points,0)
+    const complete=stages.every(t=>t.best)
+    const time=complete?stages.reduce((sum,t)=>sum+t.best,0):0
+    return {stages,total,time}
   }
   finish(s){
     if(!s.finished||!s.sprint)return false

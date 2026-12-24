@@ -126,7 +126,7 @@ await group('riva',new Riva(await habitatData(),u).root)
 for(const [part,glsl] of Object.entries(cockpitShaders))await verify('cabin-'+part,new T.ShaderMaterial(glsl))
 const optics=new Optics({},u)
 for(const [i,p] of optics.passes.entries())await verify('post'+i,p.material)
-for(const [id,lite] of [[0,false],[1,false],[2,true]]){
+for(const [id,lite] of [[0,false],[1,false],[2,true],[3,false],[4,false],[5,false]]){
   const data=await vehicleData(id,lite)
   const car=new Motor(data,u,common,0)
   await verify('coupe'+id,car.material)

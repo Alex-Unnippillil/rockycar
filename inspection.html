@@ -2,7 +2,7 @@
 <body><script type=module>
 import * as T from 'three'
 import {localVehicles} from './src/vehicles.js'
-import {vehicleData,Motor,lineup} from './src/motor.js'
+import {vehicleData,Motor,lineup,garage} from './src/motor.js'
 const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true})
 document.body.append(r.domElement);r.setSize(innerWidth,innerHeight)
 let gl=r.getContext()
@@ -41,7 +41,7 @@ vec3 ambientLight(vec3 n,vec3 p){return vec3(.51,.523,.578)+n.y*.18;}
 float surfaceLight(vec3 p,vec3 n){return 1.;}
 vec3 aerial(vec3 c,vec3 p){return c;}
 `
-const cars=await Promise.all([...lineup,...localVehicles].map(async(a,i)=>new Motor(await vehicleData(i,i>=3),cm,lib,a.tint??[4,3,6][i-3])))
+const cars=await Promise.all([...lineup,...localVehicles,...garage.slice(3)].map(async(a,i)=>new Motor(await vehicleData(i>=6?i-3:i,i>=3&&i<6),cm,lib,a.tint??[4,3,6][i-3])))
 for(const car of cars)car.material.fragmentShader=car.material.fragmentShader.replace('aerial(color,P),tag','aerial(color,P),1.')
 const floor=new T.Mesh(new T.PlaneGeometry(60,60),new T.ShaderMaterial({
   vertexShader:`varying vec2 ground;

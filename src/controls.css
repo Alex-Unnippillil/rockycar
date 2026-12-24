@@ -162,3 +162,32 @@
 @media(max-height:360px) and (max-width:670px){
   #hud #signal:not([hidden]){padding:.32em .52em .32em .69em;gap:.48em;max-width:30vw}
 }
+
+/* Keep the charge indicator readable in the cockpit and off the road. */
+#hud{--ice:#78f4e0;--charge:100%}
+#hud.boosting{--ice:#adffff}
+#nitroMeter{
+ position:absolute;left:50%;bottom:var(--bottom);transform:translateX(-50%);width:14.1em;
+ font-size:clamp(11px,.85vw,17px);font-weight:600;color:var(--ice);background:var(--glass);
+ border:1px solid var(--line);border-radius:4px;padding:.58em .82em .68em;box-shadow:0 3px 16px #0003
+}
+#nitroMeter>div:first-child{display:flex;align-items:center;gap:.38em}
+#boostState{letter-spacing:.085em;text-transform:uppercase;font-weight:750;font-style:italic}
+#nitroKey{font-size:.88em;margin-left:.4em;color:white;border-color:#ffffff42}
+#charge{margin-left:auto;color:white;font-variant-numeric:tabular-nums}
+.reservoir{height:.42em;margin-top:.45em;background:#ddebff36;transform:skewX(-19deg);mask:repeating-linear-gradient(90deg,#000 0 calc(10% - 2px),transparent 0 10%)}
+.reservoir i{display:block;height:100%;width:var(--charge);background:currentColor}
+.boosting #nitroMeter{background:#093644e0;border-color:#6af7f6bd;box-shadow:0 0 1.4em #20ddf632}
+#roadGoal{padding-top:.56em;margin-top:.59em;border-top:1px solid var(--line);font-size:.76em;font-weight:600;color:var(--ice);letter-spacing:.02em;white-space:normal}
+@media(pointer:coarse){
+ #nitroMeter{display:none}
+ #touch button[data-hold="nitro"]{
+   position:absolute;bottom:max(50px,calc(var(--u)*.97));left:0;width:max(44px,calc(var(--u)*.83));height:max(44px,calc(var(--u)*.83));
+   display:flex;flex-direction:column;justify-content:center;gap:3px;font-size:12px;border-radius:50%;
+   background:linear-gradient(0deg,#0e605c var(--charge),#161e29 var(--charge));box-shadow:inset 0 0 0 1.5px var(--ice)
+ }
+ #hud.leftPedals #touch button[data-hold="nitro"]{left:auto;right:0}
+ #hud.boosting #touch button[data-hold="nitro"]{background:#a5feff;color:#052c3e}
+ #reserve{font-size:10px;line-height:1;font-weight:650}
+}
+@media(max-height:420px){#roadGoal{font-size:10px;margin-top:.34em;padding-top:.36em}}

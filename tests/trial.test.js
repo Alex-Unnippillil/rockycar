@@ -124,17 +124,18 @@ test('Rival uses lightweight geometry on the main view only and fades before any
   globalThis.fetch=async path=>new Response(await readFile(new URL('../public/'+path,import.meta.url)))
   try{
     const scene=new T.Scene()
-    const rival=new Rival(scene,await Promise.all([0,1,2].map(i=>vehicleData(i,true))))
+    const rival=new Rival(scene,await Promise.all([0,1,2,6,7,8].map(i=>vehicleData(i,true))))
     const s=new Drive();s.reset(0,'trial')
     s.rival=line.sample(100)
     s.d=s.rival.d-10
-    for(let id=0;id<3;id++){
+    for(let id=0;id<6;id++){
       s.rival.id=id
       rival.update(s,false)
       assert.equal(scene.children.length,1)
       const car=rival.car
       assert(car.visible&&car.data.lite)
-      assert.equal(car.data.id,id)
+      assert.equal(car.data.id,id%3)
+      assert.equal(car.data.slot,id)
       assert(car.position.distanceTo(roadPoint(s.rival.d,s.rival.l))<.013)
       car.traverse(o=>assert.equal(o.layers.mask,128))
       assert.equal(rival.uniforms.power.value,1)

@@ -44,7 +44,8 @@ export class HUD{
           <div class="objectiveTitle"><span id="stage" aria-label="Stage"></span><span id="place"></span><span class="trackRule"><i id="progress"></i></span></div>
           <div class="nextLeg">`+waypoint+`<span id="next"></span><span id="remain">4.0 km</span></div>
           <button id="quickSprint" data-do="sprints" hidden>`+icon('flag',16)+`Alpine sprints<kbd>T</kbd></button>
-          <div id="partner" hidden></div>
+          <div id="roadGoal" hidden></div>
+          <div id="partner"  hidden></div>
           <div class="now" id="now" role="status"></div>
         </div>
       </div>
@@ -72,7 +73,12 @@ export class HUD{
         <span id="vehicleName"></span>
         <div class="assists"><span id="abs">ABS</span><span id="driveMode">Tour</span><span id="tcs">TCS</span></div>
       </div>
-      <strong id="duoCount" hidden aria-live="polite"></strong>
+      <div id="nitroMeter" aria-label="Nitro">
+        <div><svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1h6L9 7h4l-10 9 3-7H2Z"/></svg>
+        <b id="boostState">Nitro</b><kbd id="nitroKey">Shift</kbd><span id="charge"></span></div>
+        <div class="reservoir"><i></i></div>
+      </div>
+      <strong id="duoCount"  hidden aria-live="polite"></strong>
       <button class="signal" id="signal" aria-live="polite" data-do="recover" hidden disabled></button>
       `+touchLayout()
     this.chart=new Chart()
@@ -92,6 +98,7 @@ export class HUD{
     $('fps').hidden=!p.fps
     $('paddles').hidden=!p.gearbox
     setTouch(this.root,p)
+    this.tap=p.nitroMode===1
     this.imperial=p.imperial
     this.compact=p.layout===1
     this.root.classList.toggle('compact',this.compact)
@@ -136,7 +143,28 @@ export class HUD{
     }
     this.root.classList.toggle('rolling',s.started)
     this.expire(now)
+    const n=s.nitro
+    if(n){
+      const percent=Math.round(100*n.charge)
+      if(this.percent!==percent){
+        this.percent=percent
+        this.root.style.setProperty('--charge',percent+'%')
+        text($('charge'),percent+'%')
+        text($('reserve'),percent+'%')
+      }
+      this.root.classList.toggle('boosting',n.active)
+      text($('boostState'),n.active?'Boost':n.empty?'Release':n.latched?'Armed':n.cooldown>0?'Cooling':percent<100?'Refill':'Nitro')
+      text($('nitroKey'),(this.tap?'Tap ':'')+(this.pad?'B':'Shift'))
+    }
     if(now>=this.nextMap){
+      const goal=s.goals,show=!!goal&&s.mode==='drive'&&s.goalsEnabled&&s.started&&!s.wrecked&&!s.autopilot&&!this.compact
+      $('roadGoal').hidden=!show
+      if(show){
+        const rem=Math.max(0,goal.target-goal.progress)
+        const task=goal.kind===0?'Stay clean · '+lengthLabel(rem,this.imperial):
+          goal.kind===1?'Hold '+(this.imperial?'68 mph':'110 km/h')+' · '+rem.toFixed(1)+' s':'Make a clean pass'
+        text($('roadGoal'),'Goal '+(goal.round+1)+'  ·  '+task)
+      }
       // The Aster and Kairo show the route on their passenger-side
       // display. Keep the HUD map on the classic car and on narrow views
       // where the in-dash display is outside the camera's field of view.

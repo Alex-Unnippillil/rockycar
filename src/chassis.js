@@ -1,4 +1,3 @@
-import {lineup} from './motor.js'
 import {resetRide,sampleRide} from './ride.js'
 import {stepAero,stepBrakes} from './thermals.js'
 import {bank,clamp,curve,grade,heading,mix,smooth,tunnelShade,LENGTH} from './route.js'
@@ -95,8 +94,11 @@ function powertrain(s,cfg,dt){
   const hp=s.car.power
   const power=hp*745.7*.893/s.car.weight
   const coupledSpeed=cfg.gears[max(0,s.gear-1)]/3.6
+  // Feed the extra torque through the clutch, damage and tyre friction
+  // model. A longer final ratio is unnecessary within this speed envelope.
+  const nitro=s.nitro?.active?s.nitro.power:0
   const demand=back?-s.driveLoad*5.31*smooth(11.9,10.43,speed):
-    s.driveLoad*power*torque/coupledSpeed*(1-.83*shiftCut)*smooth(s.car.speed+2,s.car.speed-5,s.kmh)
+    s.driveLoad*power*(1+.63*nitro)*torque/coupledSpeed*(1-.83*shiftCut)*smooth(s.car.speed+2,s.car.speed-5,s.kmh)
   const drag=power/(s.car.speed/3.6)**3*speed*speed*.89+s.ride.wingDragN/s.car.weight
   const rolling=.129+.005*speed+s.ride.drag
   // A loaded steel rail or rubbed sidewall consumes power while contact
@@ -197,7 +199,7 @@ export function resetChassis(s){
 // Relative yaw rotates the body from the centreline tangent. Turning on a
 // banked curve changes this tangent even with both wheels pointed straight.
 export function stepChassis(s,input,dt){
-  const cfg=setup[s.carId],car=lineup[s.carId]
+  const cfg=setup[s.carId],car=s.car
   const auto=s.autopilot,tour=s.assist==='tour'
   const pilot=auto||tour
   const hand=s.wrecked?0:clamp(+input.hand||0,0,1)

@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict'
+import {garage} from '../src/vehicles.js'
 import {Drive,TICK} from '../src/drive.js'
 import {LENGTH} from '../src/route.js'
 const drive=new Drive()
 drive.trafficEnabled=false
 drive.weather=0
-for(let id=0;id<3;id++){
+for(let id=0;id<garage.length;id++){
   drive.select(id);drive.reset(0);drive.toggleCruise()
   let steps=0
   while(!drive.finished&&steps<175000){

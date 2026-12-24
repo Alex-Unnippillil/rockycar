@@ -10,7 +10,9 @@ export const stages=[
 ].map(([name,label],i)=>({name,label,start:i*4000}))
 export const landmarks=[
   [0,'Calgary Foothills','Head west through the ranches toward the Front Ranges.'],
+  [34,'Prairie windpump','Watch for the steel windpump above the ranch fence on the right.','pump'],
   [680,'Jumpingpound Creek','Cross the first valley with the plains behind you.'],
+  [738,'Creek truss','Drive between the red steel frames over Jumpingpound Creek.','truss'],
   [4050,'Kananaskis Falls','Find the cascade on the right past the timber rail.'],
   [5840,'Bow River','Look across the turquoise water from the bridge.'],
   [8880,'Banff railway','Look over the side of the arch toward the railway.'],
@@ -20,6 +22,7 @@ export const landmarks=[
   [17168,'Yoho high country','Watch the gondola cabins cross the snowy pass.'],
   [17770,'Kicking Horse Canyon','Cross above the river and the rail line.'],
   [20210,'Rogers snow shed','Drive through the avalanche gallery.'],
+  [23432,'Columbia float dock','Look below the village for a high-wing floatplane moored beside the sailboats.','dock'],
   [23720,'Revelstoke','Follow the Columbia into the last bend.']
 ]
 export const crossings=[9462,11682]
@@ -30,13 +33,16 @@ export const pads=[...ranches,...cabins]
 export const granaries=[[81,-22],[354,26],[1210,19],[1876,-23],[2694,26],[3571,-22]]
 export const fireTowers=[[5632,19],[9539,24],[12031,19],[16862,21],[20277,16],[23202,21]]
 export const marinas=[8779,12635,13945,14590,15662,17251,23454]
+export const windpumps=[[56,17],[428,-19],[1248,-18],[1895,19],[2559,-21],[3625,-18]]
+export const floatDocks=[8779,13945,17251,23454]
+export const trussSpans=[[764,860],[5936,6024],[17904,18024],[22560,22656]]
 export const railStations=[9124,17988]
 
 // Keep the foundations and the approach from the road free of tree trunks.
 export function landmarkClearing(d,l){
   if(l<0&&l> -47&&marinas.some(at=>d>at-52&&d<at+25))return true
   if(l>0&&l<33&&fireTowers.some(([at])=>d>at-36&&d<at+12))return true
-  return granaries.some(([at,x])=>Math.abs(at-d)<13&&Math.abs(l-x)<10)
+  return windpumps.some(([at,x])=>Math.abs(at-d)<10&&Math.abs(l-x)<7)||granaries.some(([at,x])=>Math.abs(at-d)<13&&Math.abs(l-x)<10)
 }
 // Banks expressed as positive distances to the left of the centreline.
 // Bridge decks and abutments retain their original survey.

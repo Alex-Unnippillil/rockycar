@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {carFile,lineup,restoredCar,starter} from '../src/vehicles.js'
+import {carFile,garage,proxyFor,lineup,restoredCar,starter} from '../src/vehicles.js'
 import vehicles from '../src/vehicles.json' with {type:'json'}
 import {existsSync} from 'node:fs'
 
@@ -24,5 +24,12 @@ test('Every manifest key resolves to the published STR1 variants',()=>{
       assert.ok(name.startsWith(v.id)&&existsSync(new URL('../public/models/'+name,import.meta.url)))
     }
   }
-  assert.throws(()=>carFile(4),RangeError)
+  assert.equal(garage.length,6)
+  for(const [i,v] of garage.entries()){
+    assert.equal(restoredCar({vehicle:v.id}),i)
+    assert.equal(carFile(i),v.id+'.car')
+    assert.equal(carFile(proxyFor(i),true),v.id+'-lite.car')
+    assert.ok(existsSync(new URL('../public/models/'+carFile(i),import.meta.url)))
+  }
+  assert.throws(()=>carFile(garage.length),RangeError)
 })

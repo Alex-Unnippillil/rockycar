@@ -18,7 +18,7 @@ import {Trial} from './trial.js'
 import {climate} from './climate.js'
 import {Renderer} from './renderer.js'
 import {Drive,TICK} from './drive.js'
-import {lineup,colours,paint} from './motor.js'
+import {garage,colours,paint} from './motor.js'
 import {clamp,tunnelShade,sections} from './route.js'
 import {Input} from './input.js'
 import {HUD} from './hud.js'
@@ -34,15 +34,15 @@ const saveKey=world.key+'-1'
 function settings(){
   const p={
     ...savedPlate(),
-    sky:0,weather:0,season:0,layout:0,difficulty:0,camera:0,car:starter,assist:0,gearbox:0,quality:0,dynamic:true,frameLimit:monitorMode,traffic:true,hands:true,imperial:!canada,vibration:false,cinematic:!matchMedia('(prefers-reduced-motion: reduce)').matches,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,
+    sky:0,weather:0,season:0,layout:0,difficulty:0,camera:0,car:starter,assist:0,gearbox:0,goals:true,nitroMode:matchMedia('(pointer:coarse)').matches?1:0,chase:0,quality:0,dynamic:true,frameLimit:monitorMode,traffic:true,hands:true,imperial:!canada,vibration:false,cinematic:!matchMedia('(prefers-reduced-motion: reduce)').matches,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,
     steering:0,reach:1,controlSize:1,contrast:1,leftPedals:false,
-    muted:false,track:0,rival:0,sfx:.8,music:.38,fps:false,best:0,paints:lineup.map(c=>c.tint),designs:lineup.map(()=>designFor())
+    muted:false,track:0,rival:0,sfx:.8,music:.38,fps:false,best:0,paints:garage.map(c=>c.tint),designs:garage.map(()=>designFor())
   }
   if(staging)return p
   let data
   try{data=JSON.parse(localStorage.getItem(saveKey))}catch{}
   if(!data)return p
-  const caps={steering:1,reach:2,controlSize:2,contrast:2,layout:1,difficulty:1,sky:canada?3:2,weather:canada?12:3,season:3,car:lineup.length-1,assist:1,gearbox:1,camera:4,quality:profiles.length-1,frameLimit:2,rival:2,track:tracks.length-1}
+  const caps={steering:1,reach:2,controlSize:2,contrast:2,layout:1,difficulty:1,sky:canada?3:2,weather:canada?12:3,season:3,car:garage.length-1,assist:1,gearbox:1,nitroMode:1,chase:2,camera:4,quality:profiles.length-1,frameLimit:2,rival:2,track:tracks.length-1}
   for(const key in p){
     const value=data[key]
     if(typeof value==='boolean'&&typeof p[key]==='boolean')p[key]=value
@@ -55,7 +55,7 @@ function settings(){
   p.car=restoredCar(data)
   Object.assign(p,savedPlate(data))
   p.paints=p.paints.map((col,i)=>normalizedPaint(colours,col,data.paints?.[i]))
-  p.designs=lineup.map((_,i)=>designFor(data.designs?.[i]))
+  p.designs=garage.map((_,i)=>designFor(data.designs?.[i]))
   return p
 }
 function fatal(e){
@@ -167,7 +167,7 @@ export class Strada {
     g.scale=1;g.nature.density=1;g.resize()
     window.show=(d=0,style='afternoon',view=0,orb=null,l=1.38)=>{
       const cpuStart=performance.now()
-      s.select(g.car.data.id)
+      s.select(g.car.data.slot??g.car.data.id)
       s.weather=g.rig.weather
       s.reset(d);s.l=l;s.lamps=tunnelShade(d)
       g.rig.style=style;g.camIndex=view
@@ -183,7 +183,7 @@ export class Strada {
     window.show()
   }
   save(){
-    if(!staging)try{localStorage.setItem(saveKey,JSON.stringify({...this.prefs,displayVersion:1,vehicle:lineup[this.prefs.car].id}))}catch{}
+    if(!staging)try{localStorage.setItem(saveKey,JSON.stringify({...this.prefs,displayVersion:1,vehicle:garage[this.prefs.car].id}))}catch{}
   }
   invalidate(){this.dirty=true}
   clearInput(){this.pacer.reset();this.renderPose.reset();this.display.reset();this.input.clear();this.state.request=0;this.step=0;this.last=0;this.resetStats()}
@@ -208,7 +208,7 @@ export class Strada {
     this.applyPrefs()
   }
   async select(id){
-    if(id===this.state.carId||(this.state.competing||this.state.racing||this.state.sprint)&&this.state.started)return
+    if(id===this.state.vehicleId||(this.state.competing||this.state.racing||this.state.sprint)&&this.state.started)return
     await this.game.changeCar(id,this.prefs.paints[id])
     this.state.select(id)
     this.prefs.car=id
@@ -217,7 +217,7 @@ export class Strada {
     this.invalidate()
   }
   applyDesign(){
-    const id=this.state.carId
+    const id=this.state.vehicleId
     this.game.car.setPaint(this.prefs.paints[id])
     this.state.railPaint=paint(this.prefs.paints[id]).toArray()
     this.game.car.setDesign(this.prefs.designs[id])
@@ -256,12 +256,16 @@ export class Strada {
     climate(s,light.weather,s.d)
     g.rig.style=style
     g.camIndex=p.camera;g.motion=p.motion
+    g.boostFov=p.motion&&!this.reducedMotion.matches
+    g.chaseOffset=[0,1.12,-.56][p.chase]
     if(s.pair||!p.cinematic||this.reducedMotion.matches)s.incident=null
     g.cockpit.imperial=!!p.imperial
     g.cockpit.hands=p.hands
     this.quality()
     s.assist=p.assist?'sport':'tour'
     s.manual=p.gearbox===1
+    s.tapNitro=p.nitroMode===1
+    s.goalsEnabled=!!p.goals
     if(!s.manual)s.request=0
     if(!s.competing)s.difficulty=p.difficulty
     s.trafficEnabled=p.traffic&&!s.racing&&!s.competing&&!s.sprint&&!s.pair
@@ -338,6 +342,15 @@ export class Strada {
       s.indicate(name==='leftSignal'?-1:1)
       this.invalidate()
     }
+    if(name==='garage'&&!s.pair){
+      if(s.mode==='drive'||!s.started)this.menu.show('garage',s.vehicleId)
+      else this.hud.toast('Finish this event to change cars')
+    }
+    if(name==='handling'){
+      p.assist=1-p.assist
+      this.applyPrefs()
+      this.hud.toast(p.assist?'Sport handling':'Tour handling',1.3)
+    }
     if(name==='recover')s.recover()
     if(name==='upshift'||name==='downshift')s.paddle(name==='upshift'?1:-1)
     if(name==='pilot'){
@@ -363,10 +376,14 @@ export class Strada {
   event(type,data){
     const {state:s,hud,game:g}=this
     this.audio.cue(type,data)
+    if(type==='goal'){
+      const bonus=Math.round(data.gain*100)
+      hud.toast('Goal '+data.round+' complete'+(bonus?'   +'+bonus+'% nitro':''),1.9)
+    }
     if(type==='gate'){
       const label=data.miss?'Gate missed':data.slow?'Below target':data.perfect?'Perfect':'Clean gate'
       const value=data.penalty?'+'+data.penalty+' s':(data.combo>1?'×'+data.combo+'   ':'')+(data.reward?'−'+data.reward.toFixed(2)+' s':'')
-      hud.toast(label+'   '+value,1.38)
+      hud.toast(label+'   '+value+(data.fill>.009?'   +'+Math.round(data.fill*100)+'% N₂O':''),1.38)
     }
     if(type==='overtake'){
       const streak=data>1?'Clean passes   ×'+data:'Clean pass'
@@ -447,10 +464,11 @@ export class Strada {
       this.resetStats()
     }
     const input=this.input.read()
+    this.hud.pad=this.input.controller
     if(s.pair)this.duo.tickGate()
     if(g.look.update(input,seconds,!!this.menu.page,this.reducedMotion.matches))this.invalidate()
     const parked=!s.pair&&!s.time&&!s.started&&!s.autopilot&&s.rain<.01&&!(s.snow>.01)&&
-      !s.indicator&&!input.brake&&!input.hand&&!input.throttle&&!input.turn
+      !s.indicator&&!input.brake&&!input.hand&&!input.nitro&&!input.throttle&&!input.turn
     const still=this.inspector?.open||!!this.menu.page||parked||this.duo.locked
     if(this.still!==still){
       this.still=still

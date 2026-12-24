@@ -1,4 +1,4 @@
-import {carFile,starter,lineup} from '../src/vehicles.js'
+import {carFile,starter,garage,proxyFor} from '../src/vehicles.js'
 import {world} from '../src/world/world-registry.js'
 import {createHash} from 'node:crypto'
 import {gzipSync} from 'node:zlib'
@@ -6,7 +6,7 @@ import {readFile} from 'node:fs/promises'
 import path from 'node:path'
 import assert from 'node:assert/strict'
 
-// Batch files that are requested together. Keep the two additional hero
+// Batch files that are requested together. Keep the additional hero
 // cars independent, so visiting the garage is still optional. Already
 // compressed files (e.g. dashboard and terrain) keep their original URLs.
 const sets=[
@@ -16,7 +16,7 @@ const sets=[
     'pietra','porto','rami','sottobosco','stella'].map(n=>n+'.bin')],
   ['settlements',['villages.bin']],
   ['shores',['riva'+world.suffix+'.bin']],
-  ...lineup.flatMap((v,i)=>i===starter?[]:[[v.id,[carFile(i)]]])
+  ...garage.flatMap((v,i)=>i===starter?[]:[[v.id,i<3?[carFile(i)]:[carFile(i),carFile(proxyFor(i),true)]]])
 ]
 export async function buildPacks(root){
   const files={},groups=[],content=new Map(),hints=[]
@@ -39,7 +39,7 @@ export async function buildPacks(root){
     groups.push(['./'+file,data.length,paths.length])
     total+=data.length
     transfers+=z.length
-    if(!lineup.some(v=>v.id===id))hints.push(file)
+    if(!garage.some(v=>v.id===id))hints.push(file)
   }
   const manifest={files,groups}
   const markup=[

@@ -22,7 +22,8 @@ function coverage(speed,radius,count,split){
 
 export function attachRolling(car){
   const {params,data}=car,id=data.variant??data.id
-  const [lip,width,count]=profile[id]??profile[0]
+  const [lip,width,stock]=profile[id]??profile[0]
+  const count=data.slot>=3&&id<3?[5,7,8][id]:stock
   const split=id===0||id===1||id===3
   const alignment=new Vector4(0,0,0,-1),motion=new Vector2(),glow=new Vector4(0,0,0,0)
   params.wheelAlignment={value:alignment}

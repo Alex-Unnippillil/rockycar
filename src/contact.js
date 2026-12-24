@@ -20,7 +20,7 @@ function proxy(s,isPlayer){
   const id=isPlayer?s.carId:s.id
   const angle=heading(s.d)+s.yaw+(!isPlayer&&s.sign<0?PI:0)
   const c=cos(angle),r=sin(angle),u=isPlayer?s.vel:s.speed,v=s.sideVel
-  const mass=lineup[id].weight
+  const mass=(isPlayer?s.car??lineup[id]:lineup[id]).weight
   return {s,id,isPlayer,x:-pos.z,y:pos.x,c,r,im:1/mass,ii:1/(mass*setup[id].inertia),
     vx:c*u-r*v,vy:r*u+c*v,omega:s.rot}
 }
@@ -249,7 +249,7 @@ export function receiveReaction(s,t,hit){
   s.notifyContact({
     force:clamp(.065+deltaV/12.3,.065,1),side,traffic:true,point:[x,.549,z],normal:[nx,0,nz],
     speed,deltaV,energyJ,normalImpulse,tangentImpulse,slipSpeed,closing,scrape,other:t,
-    otherPoint:[ox,.549,oz],otherNormal:[onx,0,onz],otherDeltaV:deltaV*lineup[s.carId].weight/lineup[t.id].weight,
+    otherPoint:[ox,.549,oz],otherNormal:[onx,0,onz],otherDeltaV:deltaV*(s.car??lineup[s.carId]).weight/lineup[t.id].weight,
     critical:deltaV>=WRECK_DELTA_V&&!s.wrecked
   })
 }

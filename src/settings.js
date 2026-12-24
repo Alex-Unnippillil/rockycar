@@ -20,6 +20,8 @@ export const groups=[
   ['Driving',[
     ['assist','Handling','Tour helps you hold a line. Sport gives the rear wheels more freedom to slide.'],
     ['gearbox','Transmission','Shift manually with paddles or let the gearbox choose.'],
+    ['nitroMode','Nitro','Use Shift, controller B or the N₂O button with the accelerator. Tap mode stops on a second press, braking or an empty tank.'],
+    ['goals','Road goals','Complete optional challenges in free drive to earn extra nitro.'],
     ['traffic','Road traffic','Add passing cars and oncoming traffic in free drive.'],
     ['rival','Time trial rival','Follow your best run or the reference car.'],
     ['cinematic','Crash camera','Briefly slow down the view after a major collision.'],
@@ -27,6 +29,7 @@ export const groups=[
   ]],
   ['View',[
     ['camera','Camera','Choose where to sit. Cycle cameras while driving with C.'],
+    ['chase','Chase distance','Move both exterior chase cameras closer or farther back.'],
     ['hands','Driver gloves','Show the driver’s hands in the cockpit.'],
     ['sky','Lighting','Journey changes the sun as you drive the route.'],
     ['weather','Weather','Weather affects visibility, surface moisture and tyre grip.'],

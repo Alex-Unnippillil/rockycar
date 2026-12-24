@@ -17,7 +17,7 @@ try{
   page.on('console',m=>{if(m.type()==='error')errors.push(m.text())})
   page.on('pageerror',e=>errors.push(String(e)))
   await page.goto(vite.resolvedUrls.local[0]+'inspection.html')
-  await page.waitForFunction(()=>window.ready,null,{timeout:15000})
+  await page.waitForFunction(()=>window.ready,null,{timeout:90000})
   const need=process.argv.slice(2)
   for(const [i,{id}] of vehicles.entries()){
     for(const [name,...args] of [
@@ -25,7 +25,7 @@ try{
       ['side',6.6,1.22,0,26,.72],['quarter',4,1.78,5.32,27,.68],
       ['top',0,7,.6,46,.5],
       ['nose',0,.40,-3.26,21,.34,'BC'],
-      ['plate',0,.45,3.28,21,[.389,.407,.344,.428,.457,.475][i],'NL']]){
+      ['plate',0,.45,3.28,21,[.389,.407,.344,.428,.457,.475,.389,.407,.344][i],'NL']]){
       if(need.length&&!need.includes(i+name)&&!need.includes(name))continue
       const result=await page.evaluate(args=>window.inspect(...args),[i,...args])
       if(result.error||errors.length)throw Error('WebGL error '+result.error)

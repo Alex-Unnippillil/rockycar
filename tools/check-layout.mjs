@@ -14,7 +14,7 @@ try{
     page.on('pageerror',e=>errors.push(e.message))
     page.on('console',m=>{if(m.type()==='error'||/GL_INVALID|WebGL: INVALID/.test(m.text()))errors.push(m.text())})
     await page.goto(server.resolvedUrls.local[0]+'?test=1&hud=1')
-    await page.waitForFunction(()=>window.ready,null,{timeout:180000})
+    await page.waitForFunction(()=>window.ready,null,{timeout:360000})
     await page.evaluate(()=>document.fonts.ready)
     for(const [width,height] of [[320,568],[390,844],[568,320],[667,375],[844,390],[768,1024],[1024,576],[1280,720],[1440,900]]){
       await page.setViewportSize({width,height})
@@ -40,6 +40,14 @@ try{
           state.reset(d)
           app.hud.update(state,performance.now(),0)
           if(overlap(box('.routeUnit'),box('.quick')))issues.push(['hud',d,'quick actions'])
+        }
+        if(matchMedia('(pointer:coarse)').matches){
+          const n=box('[data-hold=nitro]')
+          for(const name of ['hand','throttle','brake','steer']){
+            if(overlap(n,box('[data-hold='+name+']')))issues.push(['nitro',name])
+          }
+          const hit=document.elementFromPoint(n.x+n.width/2,n.y+n.height/2)
+          if(hit?.closest('[data-hold]')?.dataset.hold!=='nitro')issues.push(['nitro','covered'])
         }
         return issues
       })

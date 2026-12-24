@@ -36,7 +36,9 @@ const fragment=/*glsl*/`
   }
 `
 export class Rival{
-  constructor(scene,models){
+  constructor(scene,models,load){
+    this.load=load
+    this.requested=new Set()
     this.scene=scene
     this.models=models
     this.uniforms={power:{value:0},braking:{value:0}}
@@ -70,7 +72,14 @@ export class Rival{
     const gap=t?(rear?s.d-t.d:t.d-s.d):-500
     const visible=t&&s.racing&&!s.finished&&!t.cut&&!t.ended&&!orbit&&gap>3.1&&gap<192
     if(!visible){if(this.car)this.car.visible=false;return}
-    if(this.car?.data.id!==t.id)this.create(t.id)
+    // The rival can be a saved drive in a car the player has yet to
+    // download. Display the matching platform while the new mesh loads.
+    if(!this.models[t.id]&&this.load&&!this.requested.has(t.id)){
+      this.requested.add(t.id)
+      this.load(t.id).then(v=>{this.models[t.id]=v}).catch(()=>{})
+    }
+    const id=this.models[t.id]?t.id:t.id%3
+    if(this.car?.data!==this.models[id])this.create(id)
     const car=this.car
     car.visible=true
     this.uniforms.power.value=smooth(3.1,7.6,gap)*(1-smooth(112,192,gap))

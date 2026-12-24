@@ -9,9 +9,9 @@ import {analyse,fullCar} from '../tools/coach-lod.mjs'
 // CPU geometry only. The test reconstructs the opaque sheet boundaries
 // from the actual STR1 files, independent of the stored run table.
 const cars=[]
-for(let i=0;i<3;i++)cars.push(await fullCar(i))
+for(let i=0;i<6;i++)cars.push(await fullCar(i))
 const vehicle=data=>new Motor(data,{},'',0)
-const expected=[36773,31266,39456]
+const expected=[36773,31266,39456,36709,31266,39488]
 // Avoid formatting several megabytes of geometry in identity failures.
 const same=(a,b)=>assert.ok(a===b,'Expected the same object')
 const distinct=(a,b)=>assert.ok(a!==b,'Expected different objects')
@@ -47,7 +47,7 @@ for(const data of cars)test(data.label+' omits only triangles screened for the e
   const p=source.attributes.position
   for(const key of Object.keys(source.attributes))same(compact.attributes[key],source.attributes[key])
   same(compact.boundingSphere,source.boundingSphere)
-  assert.equal((raw.length-idx.length)/3,expected[data.id])
+  assert.equal((raw.length-idx.length)/3,expected[data.slot])
   let kept=0,skipped=0,referenced=0
   const used=new Uint8Array(p.count)
   for(let j=0;j<raw.length;j+=3){
@@ -69,7 +69,7 @@ for(const data of cars)test(data.label+' omits only triangles screened for the e
     }
   }
   assert.equal(kept,idx.length)
-  assert.equal(skipped,expected[data.id])
+  assert.equal(skipped,expected[data.slot])
   assert.ok(referenced<p.count*.9)
   const total=(raw.length+4*data.wheel.index.count+data.calipers.index.length)/3
   assert.ok(skipped/total>.175)

@@ -14,8 +14,8 @@ import {attachRolling,rollingVertex,rollingFragment} from './rolling.js'
 import {selectRims} from './rim.js'
 import {attachCabin,glazing} from './glazing.js'
 
-import {lineup,carFile} from './vehicles.js'
-export {lineup}
+import {lineup,garage,platformFor,carFile} from './vehicles.js'
+export {lineup,garage}
 export const colours=[
   ['Titanium','#626a76'],['Maple red','#d22a18'],['Larch gold','#fab128'],['Black spruce','#0c5850'],
   ['Porcelain','#d6d3cc'],['Midnight','#15191f'],['Glacier blue','#19639f'],['Fireweed','#6f1223'],
@@ -51,9 +51,12 @@ export async function vehicleData(id,lite=false){
     g.computeBoundingSphere()
     return g
   }
-  const variant=id
-  const label=localVehicles[id-3]??lineup[id]?.name
-  return prepareCalipers({id:id%3,variant,label,lite,offset,radius,frontRadius,rear,front,tail,body:group(),wheel:group()})
+  const platform=platformFor(id)
+  const local=lite&&id>=3&&id<6
+  const slot=lite&&id>=6?id-3:id
+  const variant=local?id:platform
+  const label=local?localVehicles[id-3]:garage[slot].name
+  return prepareCalipers({id:platform,slot,variant,label,lite,offset,radius,frontRadius,rear,front,tail,body:group(),wheel:group()})
 }
 const vertexShader=/*glsl*/`
 varying vec3 vLocal,vWorld,vNormal,vFace;
@@ -79,7 +82,7 @@ uniform float odometer,damp,rain;
 uniform sampler2D beads,registrationMap;
 uniform vec2 plateY;
 uniform samplerCube probe;
-uniform float brake, lamps, interiorShade, reverse, directionLamp, studioLight;
+uniform float brake, lamps, interiorShade, reverse, directionLamp, studioLight, nitroHeat;
 #ifdef LITE
 uniform vec4 mirrorLamps;
 #endif
@@ -224,6 +227,19 @@ void main(){
   film=smoothstep(.32,.731,textureGrain.b*.46+splatter.g*.64+noise*.741)*dirtMask;
   streak=smoothstep(.348,.76,textureGrain.r*.57+splatter.g*.78)*dirtMask;
   base*=1.+noise*(.068+.12*float(m==6))-.041*drip;
+  // Directional mill marks on brightwork fade into the specular lobe
+  // at driving distances. Keep them fixed to the moving metal.
+  float brush=(tex.y+.017*textureGrain.g)*181.;
+  float brushed=(1.-smoothstep(.19,.65,fwidth(brush)))*metal;
+  float ridge=sin(brush*6.283185);
+  base*=1.+brushed*(.093*ridge+.11*noise);
+  N=normalize(N+B*(.026*ridge*brushed));
+  // Weather stripping and satin trim have a stippled rubber finish.
+  if((m==2||m==6)&&vWheel.x<0.){
+    float tooth=(splatter.g-.5)*.44;
+    base*=1.+tooth;
+    N=normalize(N+tooth*(Tn*noise+B*.27));
+  }
   if(m==14){
     // 2/2 twill. Integrate the two tow directions as soon as either
     // fibre bundle is smaller than a fragment.
@@ -425,6 +441,8 @@ void main(){
     color+=vec3(1.48*t,.686*t*t,.113*t*t*t);
   }
 #ifndef LITE
+  // Heat blooms on the inner lip, leaving the rolled metal edge exposed.
+  if(m==21)color+=nitroHeat*mix(vec3(.2,.81,1.38),vec3(.98,.31,.086),occ)*(1.42-occ);
   // Injection-moulded optical cells behind the rear lens. Integrate the
   // fine repeat back to a continuous light guide beyond the garage.
   float cellWidth=fwidth(vLocal.x);
@@ -494,6 +512,7 @@ export class Motor extends T.Group{
     const uniforms=this.params={...common,paintRGB:{value:paint(tint)},brake:{value:0},lamps:{value:0},reverse:{value:0},interiorShade:{value:1}}
     uniforms.directionLamp={value:0}
     uniforms.studioLight={value:0}
+    uniforms.nitroHeat={value:0}
     uniforms.registrationMap={value:plateTexture()}
     uniforms.plateY={value:registrationHeight(data.variant??data.id)}
     uniforms.coachFinish={value:new T.Vector4(0,0,0,data.id)}

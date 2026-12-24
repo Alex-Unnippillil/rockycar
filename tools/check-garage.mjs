@@ -6,7 +6,7 @@ import {mkdir} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import {world} from '../src/world/world-registry.js'
 import {provinces} from '../src/registration.js'
-import {lineup,starter} from '../src/vehicles.js'
+import {garage,starter} from '../src/vehicles.js'
 
 const server=await preview({base:'./',preview:{host:'127.0.0.1',port:4186}})
 const url=server.resolvedUrls.local[0]+'?diagnostics=1'
@@ -33,7 +33,7 @@ const ready=async()=>{
   // Freeze the simulation between deterministic screenshots on software GL.
   await page.evaluate(()=>app.saving=true)
 }
-const info=()=>page.evaluate(()=>[state.carId,game.car.params.registrationMap.value.name,!!game.car.frontPlate?.visible])
+const info=()=>page.evaluate(()=>[state.vehicleId,game.car.params.registrationMap.value.name,!!game.car.frontPlate?.visible])
 try{
   await page.addInitScript(key=>{
     if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({vehicle:'retired',car:0,province:'invalid'}))
@@ -59,15 +59,15 @@ try{
   await page.click('[data-action=frontPlate]')
   assert.deepEqual(await info(),[starter,'BC',false])
   await page.keyboard.press('Escape')
-  for(const i of [0,1,2]){
+  for(const i of [0,1,2,3,4,5]){
     await page.click('[data-action=car-'+i+']')
-    await page.waitForFunction(i=>state.carId===i&&!app.menu.busy,i)
-    assert.equal(await page.evaluate(()=>game.car.data.label),lineup[i].name)
+    await page.waitForFunction(i=>state.vehicleId===i&&!app.menu.busy,i)
+    assert.equal(await page.evaluate(()=>game.car.data.label),garage[i].name)
   }
   console.log('Before reload',await page.evaluate(key=>JSON.parse(localStorage.getItem(key))?.vehicle,world.key+'-1'))
   await page.reload()
   await ready()
-  assert.deepEqual(await info(),[2,'BC',false])
+  assert.deepEqual(await info(),[5,'BC',false])
   console.log('Saved registration, front override and car survived reload')
   await page.evaluate(()=>{
     app.prefs.sky=3

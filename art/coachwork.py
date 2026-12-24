@@ -24,8 +24,10 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 import json
 FLEET=json.loads((ROOT/'src'/'vehicles.json').read_text())
-KEYS=[v['id'] for v in FLEET]
 args = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
+summit = 'summit' in args
+series = FLEET[6:] if summit else FLEET[:3]
+KEYS=[v['id'] for v in series]
 fast = 'quick' in args
 preview = 'preview' in args or fast
 if 'body' in args and 'low' in args:
@@ -39,7 +41,7 @@ bpy.context.preferences.filepaths.save_version = 0
 scene.unit_settings.system='METRIC'
 scene.name='Raven · Coachworks'
 
-MODELS = tuple(v['name'] for v in FLEET[:3])
+MODELS = tuple(v['name'] for v in series)
 LACQUER = ('Glacier blue','Maple red','Black spruce')
 material_cache = {}
 # Fixed shader slot order shared with motor.js and calipers.js.
@@ -709,6 +711,14 @@ def undertray():
 def glasshouseSections():
     # Height, upper rail distance from centre, plan-view crown of the windscreen,
     # tumblehome to the shoulder. These are independent from the side stampings.
+    if car==0 and summit:
+        # Avion's fastback canopy and longer rear window.
+        return (
+            [(-1.78,.918),(-1.61,1.007),(-1.31,1.117),(-.92,1.245),(-.56,1.309),(-.23,1.327),(.126,1.302),(.302,1.253),(.71,.976),(.968,.836),(1.132,.729)],
+            [(-1.78,.67),(-1.29,.526),(-.77,.555),(-.41,.585),(.16,.602),(.453,.623),(.737,.68),(1.132,.762)],
+            [(-1.72,.087),(-.74,.039),(-.15,-.021),(.30,-.101),(.84,-.215),(1.132,-.286)],
+            [(-1.72,.82),(-1.14,.86),(-.55,.857),(.11,.856),(.63,.843),(1.132,.803)],
+            [(-1.718,-.606,.91),(.243,.977,.956)],(-1.29,.93))
     if car==0:
         return (
             [(-1.78,.918),(-1.66,1.041),(-1.43,1.257),(-1.28,1.323),(-.98,1.35),(-.664,1.367),(-.405,1.372),(-.12,1.369),(.148,1.338),(.305,1.281),(.5,1.154),(.76,.966),(.968,.836),(1.132,.729)],
@@ -910,6 +920,8 @@ STAMP = {
 
 def legend(name,text,fn,x,z,h,w,pitch,gauge,mat,slant=0,raised=False,stamped=False):
     """Mitred miniature lettering in the local x,z plane."""
+    if summit:
+        text={'ASTER':'AVION','KAIRO':'VESTA','S':'R','STRIX':'TALON','RS':'XR'}.get(text,text)
     weights=[.54 if ch==' ' else 1 for ch in text]
     origin=x-.5*(sum(weights)-1)*pitch
     verts=[]; faces=[]
@@ -2896,6 +2908,89 @@ def strixRally():
              lambda y,t:scoop(side,(y,mix(-.003,.087*smooth(-.531,-.147,y),t))),PAINT,rev=side<0)
 
 
+def avionClub():
+    # Fixed window slats, with two stiffeners and a high brake repeater.
+    grid('80 · Avion / roof panel',seq(-.91,.91,N(19,5)),seq(-.612,.155,N(19,6)),
+         lambda u,y:roof(y,u,.009),CARBON)
+    for i in range(7):
+        y=-1.568+i*.139
+        grid('80 · Avion / hatch louvre',seq(-1,1,N(20,7)),
+             [(-.088,.073),(-.084,.084),(-.044,.074),(.072,.017),(.065,.006),(-.071,.061)],
+             lambda u,p:roof(y+p[0],u*.878,p[1]-.018*u**4),PIANO,closedV=True)
+    for side in (-1,1):
+        tube('80 · Avion / louvre rail',[roof(y,side*.842,.042) for y in seq(-1.642,-.601,N(16,6))],
+             .018,ALLOY,N(8,4))
+        rail=[onSide(side,y,.239,.044) for y in seq(-.915,.759,N(19,5))]
+        tube('80 · Avion / side splitter',rail,.042,CARBON,N(10,5))
+        tube('80 · Avion / splitter edge',[(x+side*.034,y,z+.019) for x,y,z in rail],.009,PAINT,N(7,4))
+    tube('80 · Avion / repeater',[roof(-.654,u,.032) for u in seq(-.398,.398,10)],.012,STOP)
+    extractor('80 · Avion / hood outlets',.356,1.247,.118,.566,.083,6)
+
+
+def vestaSport():
+    # Staggered two-element foil, swan-neck pylons and skinned end fences.
+    for y,z,chord in [(-2.037,1.239,.284),(-2.248,1.298,.127)]:
+        section=[(.5,.012),(.43,.028),(.1,.026),(-.46,.067),(-.5,.056),(-.22,.011),(.24,-.017),(.46,-.01)]
+        grid('81 · Vesta / inverted foil',seq(-1,1,N(38,10)),section,lambda u,p:
+             (.982*u,y+chord*p[0]+.037*u*u,z+p[1]+.019*u**4),CARBON,closedV=True)
+    for side in (-1,1):
+        for x,w,outline,mat in [
+            (.349,.033,[(-1.987,.928),(-1.775,.971),(-1.726,1.187),(-1.783,1.305),
+                       (-2.031,1.309),(-2.082,1.26),(-1.869,1.243),(-1.838,1.164)],ALLOY),
+            (.993,.017,[(-2.287,1.182),(-1.854,1.154),(-1.842,1.294),(-2.012,1.38),
+                       (-2.286,1.408),(-2.329,1.358)],PAINT)]:
+            plate('81 · Vesta / wing hardware',outline,lambda y,z,d:(side*(x+d),y,z),mat,w,.005,side<0)
+        for y,z in [(-1.914,1.256),(-2.097,1.283),(-2.203,1.337)]:
+            lathe('81 · Vesta / wing pins',(side*.997,y,z),'x',
+                  [(0,.012),(.005*side,.012),(.008*side,0)],STEEL,8,rev=side<0)
+        tube('81 · Vesta / fence accent',[(side*.995,y,z) for y,z in [(-2.284,1.204),(-2.094,1.191),(-1.863,1.171)]],
+             .009,RED)
+    # Centre ram duct over the intake runners, feeding from the roof.
+    for mat,section in [(PAINT,[(-1.714,.981),(-1.503,1.126),(-.85,1.283),(-.391,1.353),
+                              (-.21,1.343),(-.194,1.322),(-.269,1.309),(-.559,1.153)]),
+                        (DARK,[(-.214,1.18),(-.212,1.325)])]:
+        grid('81 · Vesta / ram inlet',seq(-1,1,N(21,8)),section,
+             lambda u,p:(u*(.175+.036*p[0]),p[0]-.033*u*u,p[1]-.126*u**6),mat,closedV=mat==PAINT)
+    tube('81 · Vesta / centre light',[(-.24,-2.178,1.242),(.24,-2.178,1.242)],.012,STOP)
+
+
+def talonSafari():
+    # Roof basket with slotted deck, straps, spare tyre and dished steel rim.
+    for side in (-1,1):
+        for y in (-.575,.068):
+            tube('82 · Talon / gutter clamps',[roof(y,.943*side),(.578*side,y,1.371),(.49*side,y,1.397)],
+                 .024,STEEL,N(9,4))
+        for z in (1.389,1.471):
+            tube('82 · Talon / basket edge',[(.569*side,-.691,z),(.569*side,.166,z)],.018,ALLOY)
+        for y in (-.665,-.251,.145):
+            block('82 · Talon / stanchion',(.567*side,y,1.429),(.038,.028,.115),PIANO,.004)
+        for axle,r in zip(axles,(wr,wf)):
+            block('82 · Talon / gravel flap',(side*.839,axle-r-.053,.211),(.241,.026,.283),RED,.007,(.1,0,0))
+            block('82 · Talon / flap retainer',(side*.839,axle-r-.054,.29),(.223,.031,.036),ALLOY,.005)
+            grid('82 · Talon / arch extension',seq(0,pi,N(28,10)),
+                 [(.028,.003),(.034,.024),(.079,.024),(.091,.002)],
+                 lambda a,p:onSide(side,axle+(r+p[0])*cos(a),r+(r+p[0])*sin(a),p[1]),PIANO,rev=side>0)
+    for y in seq(-.674,.154,8):
+        block('82 · Talon / roof rack',(0,y,1.395),(1.146,.048,.03),STEEL,.006)
+    origin=(0,-.268,1.409)
+    lathe('82 · Talon / spare',origin,'z',[(0,.269),(.025,.313),(.16,.313),(.189,.287),(.192,.209),(.163,.192)],TIRE,44)
+    lathe('82 · Talon / spare rim',origin,'z',[(.163,.201),(.191,.201),(.196,.187),(.126,.17),(.122,.046),(.175,.035),(.175,0)],SILVER,32)
+    for a in seq(0,tau,N(37,13))[:-1]:
+        block('82 · Talon / tread',(.31*cos(a),-.268+.31*sin(a),1.505),(.026,.042,.146),TIRE,.004,(0,.078,a))
+    for side in (-1,1):
+        tube('82 · Talon / spare straps',[(side*x,y,1.408+h) for x,y,h in
+            [(-.471,-.633,0),(-.235,-.455,.2),(.235,-.081,.2),(.471,.096,0)]],.018,RED)
+    # Four individually mounted driving lamps with bright fluted lenses.
+    tube('82 · Talon / light bar',[(-.511,2.127,.533),(-.47,2.232,.607),(.47,2.232,.607),(.511,2.127,.533)],.025,STEEL)
+    for x in (-.321,-.107,.107,.321):
+        o=(x,2.218,.704)
+        lathe('82 · Talon / housing',o,'y',[(.112,.052),(.032,.1),(-.024,.1),(-.033,.093),(-.033,.078)],PIANO,24,rev=True)
+        lathe('82 · Talon / bezel',o,'y',[(-.027,.093),(-.036,.088),(-.036,.078)],CHROME,24,rev=True)
+        lathe('82 · Talon / lens',o,'y',[(-.03,.08),(-.04,.055),(-.044,0)],WHITE if abs(x)<.2 else GOLD,24,rev=True)
+        for dx in (-.04,0,.04):
+            tube('82 · Talon / grille',[(x+dx,2.263,.631),(x+dx,2.263,.777)],.004,ALLOY,4)
+
+
 def trim():
     glasshouse()
     flanks()
@@ -2908,7 +3003,8 @@ def trim():
         larchOptics()
         chargeCooler()
         liftWing()
-        asterTouring()
+        if summit:avionClub()
+        else:asterTouring()
         roadDiffuser()
         bumperReturns()
     elif car==1:
@@ -2918,6 +3014,7 @@ def trim():
         surgeTail()
         surgeExits()
         kairoAero()
+        if summit:vestaSport()
         bumperReturns()
     else:
         classicTrim()
@@ -2925,7 +3022,8 @@ def trim():
         borealDeck()
         borealPopup()
         borealNose()
-        strixRally()
+        if summit:talonSafari()
+        else:strixRally()
     # Final STR1 island. The game slices off the four fixed calipers to move
     # them with their knuckles, independently of tyre spin or springs.
     brakeCalipers()
@@ -3045,12 +3143,13 @@ def wheel():
     w=(.145,.147,.128)[car]
     r=(.262,.273,.221)[car]
     o=(0,0,0)
+    spokeCount=(5,7,8)[car] if summit else (6,5,7)[car]
     tyre(w,r)
     rotor(r)
     if lod:
         lathe('33 · Metallic lip',o,'x',[(w-.074,r*.93),(w-.001,r),(w+.002,r*.911),(w-.024,r*.87)],SILVER,14)
         lathe('33 · Centre cap',o,'x',[(w-.014,.055),(w,.004)],ALLOY,12)
-        for a in seq(0,tau,(6,5,7)[car])[:-1]:
+        for a in seq(0,tau,spokeCount)[:-1]:
             def simple(p,u):
                 y,b,h,x=p
                 d=b+h*u
@@ -3091,8 +3190,10 @@ def wheel():
     else:
         fork=[(.039,0.,0.,.036,.125),(.065,0.,0.,.029,.127),(.092,0.,0.,.02,.116),
               (.124,0.,0.,.021,.097),(.151,0.,0.,.03,.086),(.175,0.,0.,.037,.08),(.191,0.,0.,.047,.07)]
+    if summit:
+        fork=[(d,-sweep,i*.72,o*.73,h) for d,sweep,i,o,h in fork]
     groups=[[],[]]
-    count=(6,5,7)[car]
+    count=spokeCount
     for a in seq(0,tau,count)[:-1]:
         def P(row,h):
             distance,sweep,inside,outside,rise=row
@@ -3385,7 +3486,7 @@ def build(i,low):
 only=sorted({int(c) for c in args if c.isdigit()}) or [0,1,2]
 if any(i>=len(MODELS) for i in only):
     raise ValueError('Valid chassis IDs are 0, 1 and 2.')
-save_scene=('low' not in args and
+save_scene=(not summit and 'low' not in args and
             ((not preview and len(only)==len(MODELS)) or 'scene' in args))
 for i in only:
     if 'body' not in args:build(i,True)

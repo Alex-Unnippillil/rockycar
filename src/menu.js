@@ -10,10 +10,10 @@ import {icon,brand} from './icons.js'
 import {apertures,focusLabels,cabinFocus} from './lens.js'
 import {interiorFirst,limitView,photoCount,photoLabels,photoView} from './photo-views.js'
 import {OrbitGesture} from './orbit.js'
-import {lookouts} from './lookouts.js'
+import {lookouts,landmarkView} from './lookouts.js'
 import {sections,LENGTH,STAGE,bridges,tunnels,altitude,clamp,timeStr,finishName} from './route.js'
 import {drawPlate,region,provinces} from './registration.js'
-import {lineup,colours} from './motor.js'
+import {garage,colours} from './motor.js'
 import {designOptions,designFor,raceNumbers} from './livery.js'
 import {weatherNames} from './climate.js'
 import {tracks} from './audio.js'
@@ -33,7 +33,7 @@ const labels={
   quality:qualityNames,frameLimit:['60 FPS','30 FPS','Monitor'],
   sky:canada?['Journey','Afternoon','Sunset','Night']:['Journey','Afternoon','Sunset'],season:seasons,weather:weatherNames,
   camera:['Chase','Wide','Hood','Bumper','Cockpit'],
-  track:tracks,assist:['Tour','Sport'],gearbox:['Automatic','Paddles'],rival:['Auto','Pace car','Off']
+  track:tracks,nitroMode:['Hold','Tap'],chase:['Standard','Far','Close'],assist:['Tour','Sport'],gearbox:['Automatic','Paddles'],rival:['Auto','Pace car','Off']
 }
 function drawRoute(s,imperial,bookmark){
   const c=$('routeMap').getContext('2d')
@@ -198,7 +198,7 @@ export class Menu {
     const focused=this.root.contains(document.activeElement)?document.activeElement?.dataset.action:null
     const labelsMap={sprints:'Alpine sprints',sprintInfo:'Sprint',lobby:'Private drive',duoFinish:finishName,exitPair:'End drive?',pause:'Pause',race:'Road race',standings:'Standings',endRace:'Leave race',settings:'Settings',garage:'Garage',workshop:'Customise',controls:'Controls',route:'The route',lookouts:'Scenic starts',viewpoint:'Travel',trial:'Time trial',finish:'Finish',splits:'Sector times',restart:'Restart',endTrial:'Leave trial',travel:'Travel',bookmark:'Continue'}
     const km=km=>(km*(p.imperial?.621371:1)).toFixed(1)+(p.imperial?' mi':' km')
-    const car=lineup[s.carId]
+    const car=garage[(s.vehicleId??s.carId)]
     const mark=this.app.journey.option(s)
     const bookmark=mark?row('bookmark','Saved drive','pin',km(mark/1000)):''
     const times=s.sectorTimes.length?row('splits','Sector times','flag'):''
@@ -236,13 +236,14 @@ export class Menu {
       footer=done?'':backHint
     }
     if(this.page==='controls'){
-      const keys=[['Accelerate',['W','↑']],['Brake / Reverse',['S','↓']],['Steer',['A','D','←','→']],['Handbrake',['Space']],['Signal left / right',['[',']']],['Paddles down / up',['Z','X']],['Recover & repair',['R']],['Camera',['C']],['Look left / right',['Q','E']],['Look back',['B']],['Cruise',['V']],...(canada?[['Alpine sprints',['T']]]:[]),['Photo mode',['P']],['Toggle HUD',['H']],['Sound / Next song',['M','N']],['Fullscreen',['F']],['Pause',['Esc']]]
-      body='<div class="stack">'+stats(keys.map(([name,keys])=>[name,keys.map(v=>'<kbd>'+v+'</kbd>').join('')]))+'<div class="detail">Controller · Left stick to steer. Triggers for throttle and brake. Right stick to look around or pull it down to look back. LB and RB shift in Paddles mode. A for the handbrake, Y for camera, X for recovery and Menu to pause. In Photo mode, press C to cycle through three exterior views and four cabin views. Use F and G or LB and RB for aperture and focus.</div></div>'
+      const keys=[['Accelerate',['W','↑']],['Brake / Reverse',['S','↓']],['Steer',['A','D','←','→']],['Handbrake',['Space']],['Nitro',['Shift']],['Garage',['G']],['Tour / Sport',['J']],['Signal left / right',['[',']']],['Paddles down / up',['Z','X']],['Recover & repair',['R']],['Camera',['C']],['Look left / right',['Q','E']],['Look back',['B']],['Cruise',['V']],...(canada?[['Alpine sprints',['T']]]:[]),['Photo mode',['P']],['Toggle HUD',['H']],['Sound / Next song',['M','N']],['Fullscreen',['F']],['Pause',['Esc']]]
+      body='<div class="stack">'+stats(keys.map(([name,keys])=>[name,keys.map(v=>'<kbd>'+v+'</kbd>').join('')]))+'<div class="detail">Controller · Left stick to steer. Triggers for throttle and brake. Right stick to look around or pull it down to look back. LB and RB shift in Paddles mode. A for the handbrake, B for nitro, Y for camera, X for recovery and Menu to pause. In Photo mode, press C to cycle through three exterior views and four cabin views. Use F and G or LB and RB for aperture and focus.</div></div>'
       if(matchMedia('(pointer:coarse)').matches){
         const sliding=p.steering===0
         body='<div class="stack touchGuide">'+
           [['steer','Steer',sliding?'Slide the wheel left or right. Release to centre it.':'Hold either direction. Slide between the two buttons to turn.'],
           ['brake','Pedals','Press the tall pedal for power or the wide one to brake. Hold the brake at a stop to reverse. Slide down to ease off.'],
+          ['brake','Nitro','Use N₂O with the accelerator. Change between tap and hold in Driving settings.'],
           ['rear','Cameras','Tap the viewfinder to switch views. Hold the mirror to look behind you.'],
           ['tune','Customise','Open Settings and select Touch to move the pedals or change steering and control size.'],
           ['restart','Repair','Tap a damage warning to repair your car. You can also choose Repair from Pause.']].map(([pic,title,desc])=>
@@ -255,9 +256,9 @@ export class Menu {
       footer=hints(['nextTab','Category','Q / E'],['decrease','Less','←'],['increase','More','→'],['back','Back','Esc'])
     }
     if(this.page==='garage'){
-      const paint=p.paints[s.carId]
-      const picker=lineup.map((v,i)=>
-        '<button class="row" data-action="car-'+i+'" aria-pressed="'+(i===s.carId)+'">'+v.name+'</button>').join('')
+      const paint=p.paints[(s.vehicleId??s.carId)]
+      const picker=garage.map((v,i)=>
+        '<button class="row" data-action="car-'+i+'" aria-pressed="'+(i===(s.vehicleId??s.carId))+'">'+v.name+'</button>').join('')
       body='<div class="stack"><div class="vehiclePicker" role="group" aria-label="Vehicle">'+picker+'</div>'+
         '<div class="specTitle"><strong>Raven '+car.name+'</strong><span>'+car.year+'</span></div>'+
         '<div class="detail">'+car.type+'</div>'+
@@ -267,7 +268,7 @@ export class Menu {
       footer=hints(['decrease','Car','←'],['increase','Car','→'],['front','Rotate','C'],['back','Done','Esc'])
     }
     if(this.page==='workshop'){
-      const paint=p.paints[s.carId],order=p.designs[s.carId]
+      const paint=p.paints[(s.vehicleId??s.carId)],order=p.designs[(s.vehicleId??s.carId)]
       body='<div class="stack"><div class="specTitle"><strong>Raven '+car.name+'</strong><span>'+
         (order[0]===2?'Nº '+raceNumbers[s.carId]:car.year)+'</span></div>'+
         finishes(paint)+adjust('repaint','Colour',colours[paint][0])+
@@ -292,21 +293,25 @@ export class Menu {
     if(this.page==='viewpoint'){
       const site=lookouts[this.site]
       body='<div class="stack"><div class="kicker">'+site.section+' &nbsp; / &nbsp; '+km(site.d/1000)+'</div><div class="subhead">'+site.name+'</div>'+
-        '<div class="detail">'+site.description+'</div><br>'+row('siteNow','Start drive','resume')+row('back','Back','left')+'</div>'
+        '<div class="detail">'+site.description+'</div><br>'+row('siteNow','Start drive','resume')+
+        (site.view?row('sitePhoto','Landmark photo','photo'):'')+row('back','Back','left')+'</div>'
       footer=backHint
     }
     if(this.page==='sprints'){
-      body='<div class="stack"><div class="kicker">'+car.name+' &nbsp; / &nbsp; Personal bests</div>'+
+      const series=this.app.sprints.standings(car.id)
+      body='<div class="stack"><div class="kicker">'+car.name+' &nbsp; / &nbsp; '+series.total+' of 18 points</div>'+
         courses.map((route,i)=>{
-          const best=this.app.sprints.best(route,car.id)
-          return row('sprint-'+i,route.name,'#0'+(i+1),best?timeStr(best):km((route.end-route.start)/1000))
-        }).join('')+row('back','Back','left')+'</div>'
+          const {best,award,points}=series.stages[i]
+          const badge=points?'<i class="medal m'+points+'" aria-label="'+award+'" title="'+award+'"></i>':''
+          return row('sprint-'+i,route.name,'#0'+(i+1),best?badge+timeStr(best):km((route.end-route.start)/1000))
+        }).join('')+'<p class="detail">'+(series.time?'Combined best · '+timeStr(series.time):'Gold earns 3 points, silver 2 and bronze 1. Finish all six to set a combined time.')+'</p>'+
+        row('back','Back','left')+'</div>'
       footer=backHint
     }
     if(this.page==='sprintInfo'){
       const r=courses[this.sprintIndex],best=this.app.sprints.best(r,car.id)
       body='<div class="stack"><div class="kicker">'+car.name+' &nbsp; / &nbsp; '+km((r.end-r.start)/1000)+'</div>'+
-        '<div class="subhead">'+r.name+'</div><p class="detail">Aim between the aqua flags. At amber gates, reach the speed shown. Centre hits and streaks cut your time. Missing a gate adds 3 s. Going too slowly adds 2 s.</p>'+
+        '<div class="subhead">'+r.name+'</div><p class="detail">Aim between the aqua flags. At amber gates, reach the speed shown. Each gate refills nitro. Centre hits and streaks cut your time. Missing a gate adds 3 s. Going too slowly adds 2 s.</p>'+
         stats([['Gates',r.gates.length],['Gold target',timeStr(r.gold)],['Personal best',best?medal(r,best)+' · '+timeStr(best):'—']])+
         row('startSprint','Start on throttle','resume')+row('back','Back','left')+'</div>'
       footer=backHint
@@ -345,12 +350,14 @@ export class Menu {
     }
     if(this.page==='finish'&&s.sprint){
       const run=s.sprint,r=run.route,t=run.result(s)
+      const series=this.app.sprints.standings(car.id)
       labelsMap.finish=medal(r,t)
       body='<div class="stack"><div class="kicker">'+r.name+' &nbsp; / &nbsp; '+(this.app.record?'New best':car.name)+'</div>'+
         '<div class="subhead">'+timeStr(t)+'</div>'+
         stats([['Gates cleared',run.hits+' / '+r.gates.length],['Perfect · Best streak',run.perfect+' · ×'+run.longest],
           ['Clock',timeStr(s.runTime)],['Penalties · Bonus','+'+s.penalty+' s · −'+run.bonus.toFixed(2)+' s'],
-          ['Personal best',timeStr(this.app.sprints.best(r,car.id))]])+
+          ['Personal best',timeStr(this.app.sprints.best(r,car.id))],
+          ['Series points',series.total+' / 18'],...(series.time?[['Combined best',timeStr(series.time)]]:[])])+
         row('nextSprint','Next sprint','flag')+row('restartNow','Retry','restart')+
         row('sprints','All sprints','chequers')+row('leaveSprint','Free drive','road')+'</div>'
       footer=hints(['select','Select','Enter'],['back','Retry','Esc'])
@@ -364,14 +371,15 @@ export class Menu {
     }else if(this.page==='finish'){
       body='<div class="stack"><div class="kicker">'+(s.racing?(this.app.record?'New personal best':'Time trial'):'Drive complete')+'</div><div class="subhead">'+finishName+'</div>'+
         stats([['Distance',km((LENGTH-s.entry)/1000)],['Time',timeStr(s.timing)],['Peak speed',Math.round(s.peak*(p.imperial?.621371:1))+(p.imperial?' mph':' km/h')],s.racing?['Penalties','+'+s.penalty+' s']:['Overtakes',String(s.passes)],
+          ...(!s.racing&&s.goals?.round?[['Road goals',String(s.goals.round)]]:[]),
           ...(!s.racing&&canada&&s.bestPasses?[['Best clean streak',String(s.bestPasses)]]:[])])+
         row('restartNow',s.racing?'Retry trial':'Drive again','restart')+times+(s.racing?row('freeNow','Free drive','road'):row('trialNow','Time trial','timer'))+row('photo','Photo mode','photo')+(s.racing?'':row('route','Route map','pin'))+'</div>'
       footer=hints(['select','Select','Enter'])
     }
     if(this.page==='photo'){
       const seated=!!this.orbit.seat
-      const title=photoLabels[this.photoIndex]+(seated?' · Drag to look around':' · Drag to orbit')
-      const focus=seated?cabinFocus:focusLabels
+      const title=(this.orbit.title??photoLabels[this.photoIndex])+(seated?' · Drag to look around':' · Drag to orbit')
+      const focus=seated?cabinFocus:this.orbit.target?['Landmark','Landscape']:focusLabels
       this.root.innerHTML='<div class="tip">'+title+' &nbsp; · &nbsp; Scroll or pinch to zoom</div>'+
         '<div class="focusRing"><button data-action="aperture" aria-label="Aperture" title="Aperture (F)">'+icon('iris',18)+apertures[this.orbit.aperture]+'</button>'+
         (this.orbit.aperture?'<button data-action="focus" aria-label="Focus distance" title="Focus distance (G)">'+icon('view',17)+focus[this.orbit.focus]+'</button>':'')+'</div><div class="hints">'+
@@ -388,7 +396,7 @@ export class Menu {
     // scrolling the first action into view skips the brief above a race grid.
     this.highlight(this.index,false,this.index!==0)
     if(focused&&(this.page==='garage'||this.page==='workshop')){
-      const key=focused.startsWith('car-')?'car-'+s.carId:focused
+      const key=focused.startsWith('car-')?'car-'+(s.vehicleId??s.carId):focused
       this.root.querySelector('[data-action="'+key+'"]')?.focus({preventScroll:true})
     }
   }
@@ -466,7 +474,7 @@ export class Menu {
     if(name==='increase'||name==='decrease'){
       const right=name==='increase'
       if(this.page==='garage'){
-        await this.act('car-'+((s.carId+lineup.length+(right?1:-1))%lineup.length))
+        await this.act('car-'+(((s.vehicleId??s.carId)+garage.length+(right?1:-1))%garage.length))
       }else if(this.page==='photo'){
         this.orbit.azimuth+=right?.139:-.139;limitView(this.orbit);app.invalidate()
       }else if(this.page==='lobby'&&['duo-car','duo-sector'].includes(this.items[this.index]?.dataset.action))this.act('select',right?1:-1)
@@ -557,12 +565,12 @@ export class Menu {
       app.setPaint();this.build();return
     }
     if(name==='factory'||name==='repaint'||name.startsWith('order-')){
-      const id=s.carId
+      const id=(s.vehicleId??s.carId)
       if(name==='factory'){
         p.province=provinces[0].code
         p.frontPlate=provinces[0].front
         p.designs[id]=designFor()
-        p.paints[id]=lineup[id].tint
+        p.paints[id]=garage[id].tint
       }else if(name==='repaint'){
         p.paints[id]=(p.paints[id]+step+colours.length)%colours.length
       }else{
@@ -572,7 +580,7 @@ export class Menu {
       app.setPaint();this.build();return
     }
     if(name.startsWith('paint-')){
-      p.paints[s.carId]=Number(name.slice(6))
+      p.paints[(s.vehicleId??s.carId)]=Number(name.slice(6))
       app.setPaint();this.build();return
     }
     if(name.startsWith('site-')){
@@ -580,9 +588,17 @@ export class Menu {
       if(Number.isInteger(i)&&lookouts[i]){this.site=i;this.go('viewpoint')}
       return
     }
-    if(name==='siteNow'){
+    if(name==='siteNow'||name==='sitePhoto'){
       const site=lookouts[this.site]
-      if(site&&this.page==='viewpoint')app.restart(site.d,'drive')
+      if(site&&this.page==='viewpoint'){
+        app.restart(site.d,'drive')
+        if(name==='sitePhoto'&&site.view){
+          this.show('photo')
+          this.photoIndex=-1
+          this.orbit=landmarkView(site)
+          this.build()
+        }
+      }
       return
     }
     if(name.startsWith('sector-')){
@@ -599,7 +615,7 @@ export class Menu {
       return
     }
     if(name==='travelNow'){app.restart(this.choice*STAGE,'drive');return}
-    if(name==='garage')this.go(name,s.carId)
+    if(name==='garage')this.go(name,(s.vehicleId??s.carId))
     else if(name==='trial'&&s.racing)this.go('endTrial')
     else this.go(name)
   }

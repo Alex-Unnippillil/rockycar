@@ -10,6 +10,14 @@ export function orbitCamera(cam,s,carPosition,orbit){
   const {d,l}=s,aspect=cam.aspect
   const a=orbit.azimuth*(orbit.garage&&l<0?-1:1)
   const cross=sin(a),reach=orbit.radius*cos(orbit.pitch)
+  if(orbit.target){
+    aim.copy(orbit.target)
+    const theta=a+orbit.bearing
+    cam.position.set(aim.x-reach*sin(theta),aim.y+orbit.radius*sin(orbit.pitch),aim.z+reach*cos(theta))
+    cam.lookAt(aim)
+    cam.fov=clamp(orbit.fov*Math.max(1,1.19/aspect),18,84)
+    return
+  }
   // Bridge lamps and truss chords cross a normal orbit. The overlook
   // lifts the lens above them and frames the far bank over the car.
   if(orbit.overlook&&!ranges(d,tunnels,35)){

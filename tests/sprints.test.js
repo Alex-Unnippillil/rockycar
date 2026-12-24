@@ -62,7 +62,7 @@ test('No sprint clock before launch, traffic, cruise control or mid-run car swit
 
 test('Every Alpine sprint can be finished with each playable vehicle and records stay separate',{skip:!canada},()=>{
   const book=new SprintBook(true)
-  for(const route of courses)for(const id of [0,1,2]){
+  for(const route of courses)for(const id of [0,1,2,3,4,5]){
     const s=new Drive()
     s.weather=0;s.select(id);s.reset(route.start,'sprint')
     assert.equal(book.best(route,s.car.id),0)
@@ -86,5 +86,18 @@ test('Every Alpine sprint can be finished with each playable vehicle and records
     assert(!book.finish(s))
     assert.equal(book.best(route,s.car.id),time)
   }
-  assert.equal(Object.keys(book.records).length,18)
+  assert.equal(Object.keys(book.records).length,36)
+})
+
+test('Series points use the fastest run in each car, with no extra points from repeat finishes',()=>{
+  const book=new SprintBook(true),id='vesta-r'
+  for(const [i,route] of courses.entries()){
+    const s={finished:true,sprint:{route,result:()=>route.gold*(1+i%3*.21)},car:{id}}
+    assert(book.finish(s))
+    assert(!book.finish(s))
+    if(i!==courses.length-1)assert.equal(book.standings(id).time,0)
+  }
+  assert.equal(book.standings(id).total,12)
+  assert(book.standings(id).time>0)
+  assert.equal(book.standings('kairo-s').total,0)
 })

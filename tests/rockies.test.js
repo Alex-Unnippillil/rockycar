@@ -6,7 +6,7 @@ import {roadData} from '../src/road.js'
 import {scanGeometries,scanLocations,Outcrops} from '../src/world/canada/outcrops.js'
 import {highlineMaps} from '../src/world/canada/materials.js'
 import {Freight} from '../src/world/canada/freight.js'
-import {railStations,fireTowers,granaries,marinas,landmarkClearing} from '../src/world/canada/route.js'
+import {windpumps,floatDocks,trussSpans,railStations,fireTowers,granaries,marinas,landmarkClearing} from '../src/world/canada/route.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {LENGTH,STAGE,CHUNK,PAVE,RAIL,sections,finishName,roadPoint,altitude,curve,grade,bank,terrainHeight,channel} from '../src/route.js'
@@ -15,7 +15,7 @@ import {railway} from '../src/world/canada/structures.js'
 import {Scene} from 'three'
 import {summit,waterGrid,Valley} from '../src/world/canada/relief.js'
 import {readScene,defaults} from '../src/world/inspector.js'
-import {lookouts} from '../src/lookouts.js'
+import {lookouts,landmarkView} from '../src/lookouts.js'
 import {scatter,STRIDE} from '../src/scatter.js'
 import {Drive} from '../src/drive.js'
 import {roadSigns} from '../src/sign-sites.js'
@@ -23,12 +23,12 @@ import {faces} from '../src/sign-layout.js'
 import {climate,weatherNames} from '../src/climate.js'
 import {world} from '../src/world/world-registry.js'
 
-test('The compressed corridor has six destinations and twelve travel points',()=>{
+test('The compressed corridor has six destinations and fifteen travel points',()=>{
   assert.equal(world.id,'canada')
   assert.deepEqual([LENGTH,STAGE,CHUNK,PAVE,RAIL],[24000,4000,80,4.25,4.68])
   assert.deepEqual(sections.map(s=>s.start),[0,4000,8000,12000,16000,20000])
   assert.equal(finishName,'Revelstoke')
-  assert.equal(lookouts.length,12)
+  assert.equal(lookouts.length,15)
   for(const item of lookouts)assert(item.d>=0&&item.d<LENGTH&&item.section===sections[Math.floor(item.d/STAGE)].name)
 })
 test('Route and verge lines advance monotonically, with finite pitches and banking',()=>{
@@ -193,7 +193,7 @@ test('Freight stays on the rails across both spans, rewinds and leaves the view'
 })
 
 test('Landmarks have cleared approaches and the docks sit in open water',()=>{
-  for(const [d,l] of [...granaries,...fireTowers])assert(landmarkClearing(d,l))
+  for(const [d,l] of [...granaries,...fireTowers,...windpumps])assert(landmarkClearing(d,l))
   for(const d of marinas){
     const water=channel(d)
     assert.equal(water.fade,1)
@@ -250,8 +250,8 @@ test('Pavement, paint and kerbs share the same survey over a chunk boundary',()=
   }
 })
 
-test('All three cars can overtake at the same time as oncoming traffic, then return to lane',()=>{
-  for(let id=0;id<3;id++){
+test('All six cars can overtake at the same time as oncoming traffic, then return to lane',()=>{
+  for(let id=0;id<6;id++){
     const s=new Drive()
     s.select(id);s.reset(4770)
     s.l=2.06;s.vel=32
@@ -308,5 +308,29 @@ test('Photogrammetry meshes clear the barriers even at their widest vertex',()=>
   for(const handheld of [false,true])for(let d=0;d<=LENGTH;d+=32){
     scene.update(d,handheld)
     for(const mesh of scene.children)assert(mesh.count<=mesh.instanceMatrix.count)
+  }
+})
+
+test('The landmark cameras use surveyed locations, trusses stay on the bridge and pontoons clear the shore',()=>{
+  const sites=lookouts.filter(s=>s.view)
+  assert.equal(sites.length,3)
+  for(const site of sites){
+    const orbit=landmarkView(site)
+    assert(orbit.target.toArray().every(Number.isFinite))
+    assert(orbit.radius>12&&Number.isFinite(orbit.bearing))
+    assert(orbit.target.distanceTo(roadPoint(site.d))<100)
+  }
+  for(const [start,end] of trussSpans){
+    assert(bridges.some(([a,b])=>start>=a&&end<=b))
+    assert.equal((end-start)%8,0)
+    for(let d=start;d<=end;d+=8)assert(widening(d)<.001)
+  }
+  for(const d of floatDocks){
+    assert(marinas.includes(d))
+    const water=channel(d)
+    for(const x of [-1.5,1.5])for(const z of [-3,3]){
+      const h=terrainHeight(d-21.62+z,water.right-19.59+x)
+      assert(h<water.level,'Ground under float at '+d)
+    }
   }
 })

@@ -1,7 +1,7 @@
 // Append fixed works to the existing 80 m road packets. Geometry is emitted
 // once per station, including when a deck straddles a chunk boundary.
 import {heading,altitude,terrainHeight,roadPoint,sidePoint,groundPoint,random,channel,bridges,ranges,tunnels,bank} from '../../route.js'
-import {ranches,crossings,sheds,cabins,granaries,fireTowers,marinas,railStations} from './route.js'
+import {windpumps,floatDocks,trussSpans,ranches,crossings,sheds,cabins,granaries,fireTowers,marinas,railStations} from './route.js'
 const wood=[.365,.212,.131], pale=[.804,.751,.601], red=[.572,.119,.071]
 const slab=[.473,.466,.41], steel=[.177,.215,.235], blue=[.116,.206,.254],pine=[.097,.207,.124]
 const place=(b,d,l,y,w,h,z,c,s=0)=>b.box(roadPoint(d,l,y-altitude(d)-bank(d)*l),w,h,z,heading(d),c,s)
@@ -342,6 +342,142 @@ function marina(b,d){
   }
 }
 
+// Four-legged prairie windpump. Rotor blades have a shallow twist and
+// sheet metal returns on the rims. The pump rod runs into the well cap.
+function windpump(b,d,l){
+  const pt=site(d,l,terrainHeight(d,l)),a=heading(d)
+  const P=(i,y)=>{
+    const w=1.52-.101*y
+    return pt(i%3===0?-w:w,i<2?-w:w,y)
+  }
+  b.box(pt(0,.08,.13),1.27,1.21,1.22,a,slab,-3)
+  beam(b,pt(0,0,.55),pt(0,0,12.64),.121,.119,steel,.4)
+  for(let i=0;i<4;i++){
+    const j=(i+1)%4
+    b.box(P(i,-.748),.79,2.39,.79,a,slab,-3)
+    beam(b,P(i,.16),P(i,12.31),.173,.16,steel,.46)
+    for(const y of [0,3,6,9]){
+      beam(b,P(i,y+.32),P(j,y+.32),.132,.106,zinc)
+      beam(b,P(i,y+.32),P(j,y+3.32),.072,.072,frame)
+      beam(b,P(j,y+.32),P(i,y+3.32),.07,.07,zinc)
+    }
+  }
+  for(let i=1;i<25;i++)beam(b,P(0,.39*i),P(1,.39*i),.068,.057,steel)
+  b.box(pt(0,0,10.23),2,.17,2.18,a,wood,-1)
+  b.box(pt(0,0,12.53),.83,.67,1.31,a,red,.45)
+  beam(b,pt(0,.55,12.53),pt(.88,4.33,12.75),.16,.16,steel)
+  for(const [y,h,color] of [[-.81,.3,red],[-.51,1.07,ivory],[.56,.32,red]]){
+    const at=(t,k)=>pt(.24*t,t,12.57+.04*t+k*(t-1.56)/2.73)
+    b.face(at(2.13,y),at(4.45,y),at(4.45,y+h),at(2.13,y+h),color,.43)
+  }
+  const rotor=(u,r,dz=0)=>pt(r*Math.cos(u),-1.06+dz,12.56+r*Math.sin(u))
+  beam(b,pt(0,-1.29,12.56),pt(0,-.47,12.56),.47,.46,red,.64)
+  const step=Math.PI/9
+  for(let i=0;i<18;i++){
+    const u=i*step
+    for(const [lo,hi,c] of [[.92,2.66,zinc],[2.66,2.91,red]]){
+      const at=(t,r)=>rotor(u+step*t,r,.225*t-.154)
+      b.face(at(.12,lo),at(.06,hi),at(.94,hi),at(.83,lo),c,.57)
+    }
+    if(i%3===0)beam(b,rotor(u,.11),rotor(u,2.52),.066,.06,steel)
+    for(const r of [1.087,2.456])beam(b,rotor(u,r,.115),rotor(u+step,r,.115),.054,.054,frame)
+  }
+}
+
+// A bush plane tied up at the outer end of the float. Its local forward
+// direction points towards the bow. All heights reference the lake surface.
+function floatplane(b,d){
+  const l=channel(d).right-17
+  const pt=site(d,l,channel(d).level),a=heading(d)
+  const p=(x,z,y)=>pt(-2.59+x,-21.62+z,y)
+  const box=(x,z,y,w,length,h,c,s=.41)=>b.box(p(x,z,y),w,h,length,a,c,s)
+  const trim=d===13945?blue:red,glass=[.099,.205,.242]
+  // Loft a series of elliptical stations along the fuselage and both floats.
+  function loft(offset,sections,count){
+    const point=([z,h,w,r],i)=>p(offset+w*Math.cos(i*Math.PI*2/count),z,h+r*Math.sin(i*Math.PI*2/count))
+    for(let j=1;j<sections.length;j++){
+      const s=sections[j-1],t=sections[j]
+      for(let i=0;i<count;i++){
+        const band=i===0||i===count/2-1
+        b.face(point(s,i),point(t,i),point(t,i+1),point(s,i+1),s[4]??(band?trim:ivory),.48)
+      }
+    }
+  }
+  loft(0,[[-6.26,2.57,.012,.057,trim],[-5.73,2.55,.159,.246],[-2.16,2.221,.524,.562],
+    [-.65,2.168,.837,.934],[1.344,2.173,.876,.928],[2.38,2.128,.736,.619,trim],
+    [3.29,2.122,.579,.546,steel],[3.35,2.12,.011,.012]],16)
+  for(const side of [-1,1]){
+    const x=1.111*side
+    loft(x,[[-3.45,.329,.011,.012],[-2.867,.233,.258,.258],[.552,.18,.398,.49],
+      [1.764,.198,.409,.436],[3.123,.387,.296,.266],[3.675,.675,.009,.012]],10)
+    for(const z of [-1.089,1.613]){
+      beam(b,p(x,z,.51),p(side*.526,z,1.8),.095,.122,steel)
+      beam(b,p(x,z,.514),p(0,z,.514),.12,.092,zinc)
+    }
+    // Cabin quarterlights and windscreen, with aluminium mullions.
+    for(let j=0;j<3;j++)box(.822*side,-.911+j*.781,2.464,.113,.676,.6,glass,-4)
+    const front=(t,h)=>p(side*t*(.738-.126*h),1.958-.568*h,2.308+.633*h)
+    b.face(front(0,0),front(1,0),front(1,1),front(0,1),glass,-4)
+    beam(b,front(1,0),front(1,1),.09,.091,ivory)
+    beam(b,p(side*.78,1.073,1.528),p(4.267*side,.599,3.103),.084,.131,ivory)
+    for(const [inner,outer,c] of [[0,5.24,ivory],[5.24,5.53,trim],[5.53,6.384,ivory],[6.384,7.014,trim]]){
+      const section=[[-1,-.047],[-.036,-.104],[.932,-.037],[1.005,.026],[.622,.169],[-.293,.104],[-1,-.047]]
+      const wing=(span,[z,y])=>p(span*side,.55+z*(1-.04*span),3.09+y+.039*span)
+      for(let j=1;j<section.length;j++)b.face(wing(inner,section[j-1]),wing(outer,section[j-1]),
+        wing(outer,section[j]),wing(inner,section[j]),c,.39)
+    }
+    box(side*6.991,.56,3.394,.064,1.45,.128,trim)
+    box(side*1.25,-5.38,2.631,2.56,1.088,.087,trim)
+    const f=(z,h)=>p(.055*side,z,h)
+    b.face(f(-6.242,2.58),f(-6.26,4.42),f(-5.62,4.45),f(-4.414,2.56),trim)
+    b.face(f(-6.262,3.61),f(-6.262,3.843),f(-5.217,3.85),f(-5.059,3.61),ivory)
+  }
+  beam(b,p(0,1.948,2.32),p(0,1.399,2.989),.074,.073,ivory)
+  for(let i=0;i<3;i++){
+    const u=i*2*Math.PI/3+.251
+    const tip=r=>p(r*Math.cos(u),3.416,2.114+r*Math.sin(u))
+    beam(b,tip(.05),tip(1.053),.113,.164,frame)
+    beam(b,tip(1.053),tip(1.194),.104,.149,[.926,.572,.064])
+  }
+  beam(b,p(0,3.217,2.117),p(0,3.642,2.117),.333,.349,zinc)
+  beam(b,p(1.08,3.139,.587),pt(-.87,-13.1,.411),.042,.045,pale)
+}
+
+// Through trusses follow the deck in 8 m bays, including its crossfall.
+// Join at shared road stations rather than extending a straight grid across a bend.
+function truss(b,d,start,end,tint){
+  const at=(l,h,t=0)=>roadPoint(d+t,l,h),a=heading(d)
+  const rib=(p,q,w,h,c=tint)=>beam(b,p,q,w,h,c,.35)
+  const portal=d===start||d===end
+  const top=8.24
+  for(const s of [-1,1]){
+    const x=s*5.35,p=(h,t=0)=>at(x,h,t)
+    rib(p(-.54),p(top+.23),.33,.418)
+    if(d!==end){
+      for(const y of [.35,top])rib(p(y),p(y,8),.448,.47)
+      const high=(d-start)%16===0
+      rib(p(high?top:.38),p(high?.38:top,8),.243,.357)
+      rib(p(top),at(-x,top,8),.149,.19,steel)
+    }
+    rib(p(top-2.468),at(s*2.72,top),.22,.273)
+    for(const h of [.475,top-.117]){
+      b.box(p(h),.52,1.06,.911,a,tint,.43)
+      for(const t of [-.325,.325])for(const y of [-.341,.341])
+        b.box(at(s*5.079,h+y,t),.063,.096,.102,a,zinc,.54)
+    }
+    if(portal){
+      b.box(p(.192),.783,1.89,1.55,a,slab,-3)
+      for(let i=0;i<6;i++)b.box(p(1.38+i*.251),.614,.251,.58,a,i%2?frame:[1,.659,.081],.5,i%2?0:.23)
+      b.box(p(3.11),.478,.216,.521,a,[1,.542,.075],.59,.84)
+    }
+  }
+  rib(at(-5.35,top),at(5.35,top),.38,.44)
+  if(portal){
+    rib(at(-4.77,top-.976),at(4.77,top-.976),.24,.222)
+    for(let i=-4;i<4;i++)rib(at(i*1.15,top-.934),at((i+.5)*1.15,top),.132,.127)
+  }
+}
+
 export function canadianWorks(b,start){
   const first=b.idx.length
   for(let d=start;d<start+80;d+=2)foothills(b,d)
@@ -350,6 +486,11 @@ export function canadianWorks(b,start){
   for(const [d,l] of granaries)if(owns(d))grainBins(b,d,l)
   for(const [d,l] of fireTowers)if(owns(d))lookout(b,d,l)
   for(const d of marinas)if(owns(d))marina(b,d)
+  for(const [d,l] of windpumps)if(owns(d))windpump(b,d,l)
+  for(const d of floatDocks)if(owns(d))floatplane(b,d)
+  for(const [from,to] of trussSpans)if(from<start+80&&to>=start){
+    for(let d=from;d<=to;d+=8)if(owns(d))truss(b,d,from,to,from<10000?red:[.158,.297,.318])
+  }
   for(const d of crossings)if(owns(d))crossing(b,d,false)
   for(const d of sheds)if(owns(d))crossing(b,d,true)
   for(const d of railStations)if(owns(d))tracks(b,d)

@@ -2,7 +2,7 @@ import {PrivateLink,arrival,normalizeCode,roomText,validTicket} from './private-
 import {RoadPair,readFrame} from './road-pair.js'
 import {scanCode} from './invite-qr.js'
 import {sections,stageAt,STAGE,LENGTH,clamp} from './route.js'
-import {lineup} from './motor.js'
+import {garage} from './motor.js'
 import {icon} from './icons.js'
 
 const hostStore='strada-host-v1',roomStore='strada-drive-v1'
@@ -271,7 +271,7 @@ export class Duo{
       this.busy=true
       if($('driveCode'))this.code=normalizeCode($('driveCode').value)
       this.refresh(true)
-      try{await a.select((a.state.carId+step+3)%3)}catch{this.notice='Car unavailable. Try again.'}
+      try{await a.select(((a.state.vehicleId??a.state.carId)+step+garage.length)%garage.length)}catch{this.notice='Car unavailable. Try again.'}
       finally{this.busy=false}
     }
     if(name==='remember'){
@@ -293,7 +293,7 @@ export class Duo{
   markup(adjust){
     const l=this.link
     let body=''
-    const car=adjust('duo-car','My car',lineup[this.app.state.carId].name,'car')
+    const car=adjust('duo-car','My car',garage[this.app.state.vehicleId??this.app.state.carId].name,'car')
     if(!this.online)return '<div class="stack"><p class="driveNote">'+offline+'</p></div>'
     if(this.busy){
       body='<p class="driveNote" role="status">Preparing the drive…</p>'
