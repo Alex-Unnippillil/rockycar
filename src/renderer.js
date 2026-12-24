@@ -403,11 +403,11 @@ export class Renderer {
     u.brakePower.value=brake;u.lampsOn.value=light
     u.forest.value=blend(d,forests,76)
   }
-  // A second driver has the same bodywork and deformation mesh as the
+  // Each party seat has the same bodywork and deformation mesh as the
   // local car. Both can select the same model: their paint, wheel frames,
   // glass and damage must still be independent. Reuse prepared geometry.
   partner(t){
-    const id=t.id
+    const id=t.vehicleId??t.id,key=(t.seat??0)*garage.length+id
     if(!this.data[id]){
       if(!t.requested){
         t.requested=true
@@ -415,13 +415,13 @@ export class Renderer {
       }
       return null
     }
-    if(!this.partners.has(id)){
+    if(!this.partners.has(key)){
       const own={...this.u,playerPos:{value:new V()},playerDir:{value:new V(0,0,-1)},odometer:{value:t.d}}
       const car=new Motor(this.data[id],own,common,t.tint,this.data[0])
       car.params.surfaceTag.value=.78
-      this.partners.set(id,car)
+      this.partners.set(key,car)
     }
-    return this.partners.get(id)
+    return this.partners.get(key)
   }
   updateTraffic(s,orbit,shutter=false){
     const cars=this.trafficPool,lights=this.u.cars.value,axes=this.u.axes.value
@@ -615,7 +615,7 @@ export class Renderer {
     this.stream(d)
     this.barriers.apply(s.rails,this.chunks,this.index)
     this.rig.update(d,time)
-    this.u.timedRun.value=Number(!!(s.racing||s.competing))
+    this.u.timedRun.value=Number(!!(s.racing||s.competing||s.pair?.racing))
     this.forte?.update(d,time)
     this.cascade.update(d,this.nature.density)
     this.observatory.update(d,time)

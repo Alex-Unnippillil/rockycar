@@ -2,6 +2,7 @@
 @import './controls.css';
 @import './road-menu.css';
 @import './garage.css';
+@import './party.css';
 /* Keep both typefaces local in the browser and the single-file build. */
 @font-face{font-family:"Space Grotesk";font-style:normal;font-weight:400;font-display:swap;src:url('./fonts/SpaceGrotesk-Regular.woff2?inline') format('woff2')}
 @font-face{font-family:"Space Grotesk";font-style:normal;font-weight:700;font-display:swap;src:url('./fonts/SpaceGrotesk-Bold.woff2?inline') format('woff2')}
@@ -405,17 +406,18 @@ kbd{font:450 1em/1 var(--body);display:inline-flex;align-items:center;justify-co
  #gear{font-size:max(.098em,11px)}
 }
 
-#quickSprint{display:flex;align-items:center;gap:.64em;position:absolute;top:calc(100% + .67em);left:-3px;background:var(--glass);font-weight:700;font-size:.78em;line-height:1;padding:.62em .92em;border-radius:3px;border-left:3px solid var(--red);min-height:2.55em}
-#quickSprint svg{color:var(--red-text)}
-#quickSprint kbd{font:inherit;font-size:.8em;border:1px solid #ffffff6e;padding:.24em .46em;border-radius:3px}
-#quickSprint:hover{background:var(--action)}
-#quickSprint:hover svg{color:white}
+.quickPlay{display:flex;position:absolute;top:calc(100% + .67em);left:-3px;gap:.35em;width:max-content}
+.quickPlay button{display:flex;align-items:center;gap:.64em;background:var(--glass);font-weight:700;font-size:.78em;line-height:1;padding:.62em .92em;border-radius:3px;border-left:3px solid var(--red);min-height:2.55em}
+.quickPlay button svg{color:var(--red-text)}
+.quickPlay button kbd{font:inherit;font-size:.8em;border:1px solid #ffffff6e;padding:.24em .46em;border-radius:3px}
+.quickPlay button:hover{background:var(--action)}
+.quickPlay button:hover svg{color:white}
 #hud.sprinting{--accent:#69f5d9}
 #hud.sprinting.speedGate{--accent:#ffca5b}
 .sprinting :is(#remain,.waypoint){color:var(--accent)}
 .sprinting .routeUnit{border-color:var(--accent)}
-@media(pointer:coarse){#quickSprint kbd{display:none}#quickSprint{min-height:3.12em}}
-@media(max-height:460px){#quickSprint{display:none}}
+@media(pointer:coarse){.quickPlay button kbd{display:none}.quickPlay button{min-height:3.12em}}
+@media(max-height:460px){.quickPlay{display:none}}
 @media(max-width:600px){
   .sprinting .objective .routeUnit{max-width:calc(100vw - 14.5em - 2 * var(--edge))}
   .sprinting .nextLeg{white-space:normal;font-size:.94em;line-height:1.2}

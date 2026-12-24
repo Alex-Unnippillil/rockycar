@@ -23,6 +23,7 @@ import {clamp,tunnelShade,sections} from './route.js'
 import {Input} from './input.js'
 import {HUD} from './hud.js'
 import {Menu} from './menu.js'
+import {Party} from './party.js'
 import {Duo} from './duo.js'
 import {AudioDirector,tracks} from './audio.js'
 
@@ -85,6 +86,8 @@ export class Strada {
     this.input=new Input(this)
     this.menu=new Menu(this)
     this.duo=new Duo(this,staging)
+    this.party=new Party(this,canada&&!staging)
+    this.hud.online=this.party.online
     this.hideHud=false
     this.record=false
     this.fps=0
@@ -125,7 +128,7 @@ export class Strada {
     }
     this.ready=true
     if(canada)this.inspector=installInspector(this)
-    this.duo.ready()
+    if(!this.party.ready())this.duo.ready()
     if(staging||import.meta.env.DEV||params.has('diagnostics')){
       Object.assign(window,{game,state:this.state,app:this,ready:true})
       if(staging)this.installStudio()
@@ -248,7 +251,7 @@ export class Strada {
   }
   applyPrefs(){
     const p=this.prefs,g=this.game,s=this.state
-    const light=s.pair&&this.duo.setup||p
+    const light=s.pair&&(s.pair.party?this.party:this.duo).setup||p
     const style=['journey','afternoon','sunset','night'][light.sky]
     if(g.rig.style!==style||g.rig.weather!==light.weather)g.force=true
     s.weather=g.rig.weather=light.weather
@@ -327,6 +330,7 @@ export class Strada {
       this.audio.cue('confirm')
       this.menu.show(name)
     }
+    if(name==='party'&&this.party.online&&(s.mode==='drive'||s.pair?.party))this.menu.show('party')
     if(name==='sprints'&&canada&&s.mode==='drive')this.menu.show('sprints')
     if(name==='sound'){
       p.muted=!p.muted
@@ -354,7 +358,8 @@ export class Strada {
     if(name==='recover')s.recover()
     if(name==='upshift'||name==='downshift')s.paddle(name==='upshift'?1:-1)
     if(name==='pilot'){
-      if(s.sprint)this.hud.toast('Cruise is off during sprints')
+      if(s.pair?.racing)this.hud.toast('Cruise is off during online races')
+      else if(s.sprint)this.hud.toast('Cruise is off during sprints')
       else if(s.competing)this.hud.toast('Cruise is off during races')
       else if(s.racing)this.hud.toast('Cruise is off during time trials')
       else s.toggleCruise()
@@ -413,7 +418,7 @@ export class Strada {
     if(type==='pilot')this.audio.cue(data?'confirm':'back')
     if(type==='split')hud.toast(this.sectors.notice(s,this.trial,this.prefs.rival,this.prefs.imperial),3)
     if(type==='finish'){
-      if(s.pair){this.menu.show('duoFinish');return}
+      if(s.pair){this.menu.show(s.pair.party?'party':'duoFinish');return}
       if(s.sprint){
         this.record=this.sprints.finish(s)
         this.menu.show('finish')
@@ -465,11 +470,12 @@ export class Strada {
     }
     const input=this.input.read()
     this.hud.pad=this.input.controller
-    if(s.pair)this.duo.tickGate()
+    const session=s.pair?.party?this.party:this.duo
+    if(s.pair)session.tickGate()
     if(g.look.update(input,seconds,!!this.menu.page,this.reducedMotion.matches))this.invalidate()
     const parked=!s.pair&&!s.time&&!s.started&&!s.autopilot&&s.rain<.01&&!(s.snow>.01)&&
       !s.indicator&&!input.brake&&!input.hand&&!input.nitro&&!input.throttle&&!input.turn
-    const still=this.inspector?.open||!!this.menu.page||parked||this.duo.locked
+    const still=this.inspector?.open||!!this.menu.page||parked||session.locked
     if(this.still!==still){
       this.still=still
       this.dirty=true
@@ -499,7 +505,7 @@ export class Strada {
       else{this.fps=0;this.resetStats()}
       this.audio.update(s)
       if(!this.hud.root.hidden){
-        if(s.pair&&now>=this.hud.nextMap)this.hud.peer(this.duo.status())
+        if(s.pair&&now>=this.hud.nextMap)this.hud.peer(session.status())
         this.hud.update(s,now,this.fps)
       }
     }else{
@@ -521,6 +527,7 @@ export class Strada {
     const pose=still?s:this.renderPose.sample(this.step*impactRate(s)/TICK)
     try{g.draw(pose,pose.time,this.menu.page?this.menu.orbit:null,still)}
     finally{if(measure)this.workTimer.end();this.inspector?.refresh(performance.now()-drawStart)}
+    if(s.pair?.party&&!this.menu.page)this.party.project(g,s)
   }
 }
 

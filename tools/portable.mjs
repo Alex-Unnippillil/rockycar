@@ -12,7 +12,7 @@ const stylesPath=html.match(/<link[^<>]*href="\.\/(assets\/[^"]+?\.css)"/)?.[1]
 if(!modulePath||!stylesPath)throw Error('Missing production files. Run the Vite build first.')
 const css=await readFile('dist/'+stylesPath,'utf8')
 const fonts=await Promise.all(['Barlow','Space-Grotesk'].map(name=>readFile('src/fonts/'+name+'-OFL.txt','utf8')))
-const licence=fonts.join('\n')+'\n'+await readFile('LICENSE','utf8')+'\nThree.js\n'+await readFile('node_modules/three/LICENSE','utf8')+'\nQR Code Generator\n'+await readFile('QR-LICENSE.txt','utf8')
+const licence=fonts.join('\n')+'\n'+await readFile('LICENSE','utf8')+'\nThree.js\n'+await readFile('node_modules/three/LICENSE','utf8')+'\nQR Code Generator\n'+await readFile('QR-LICENSE.txt','utf8')+'\n'+await readFile('PEER-LICENSES.txt','utf8')
 // The first plate is visible even as the browser parses the offline archive.
 const poster='data:image/webp;base64,'+(await readFile('dist/plates/ca-1.webp')).toString('base64')
 const initial=html.replace(/src="\.?\/plates\/ca-1\.webp"/,'src="'+poster+'"').replace(/<script[^<>]*src="\.\/assets\/[^"]+?\.js"><\/script>/,'')

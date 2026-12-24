@@ -1,4 +1,4 @@
-// Run after vite build --base=./. Only the public, single-player client is published.
+// Run after vite build --base=./. Publish solo drives and WebRTC parties without the legacy /api/drive endpoint.
 import {readFile, writeFile, copyFile, unlink} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import {gunzipSync} from 'node:zlib'
@@ -6,7 +6,7 @@ import {buildPacks} from './site-packs.mjs'
 
 const path = 'dist/index.html'
 const source = await readFile(path, 'utf8')
-if (!source.includes('./assets/') || source.includes('solo-build')) throw Error('Run npm run build first')
+if (!source.includes('./assets/') || source.includes('party-build')) throw Error('Run npm run build first')
 // Pages serves .car and .bin as ordinary binary files. Reuse the client
 // loader and verify every range before removing any loose output.
 const {manifest,content,markup}=await buildPacks('dist')
@@ -22,13 +22,13 @@ for(const [i,[url,length,count]] of manifest.groups.entries()){
   }
 }
 for(const file of Object.keys(manifest.files))await unlink('dist/'+file)
-await writeFile(path, source.replace('</head>', `  <meta name="solo-build" content="true">
+await writeFile(path, source.replace('</head>', `  <meta name="party-build" content="true">
   <meta property="og:title" content="Canadian Rocky Racer">
-  <meta property="og:description" content="Drive 24 km from Calgary to Revelstoke in your browser.">
+  <meta property="og:description" content="Race from Calgary to Revelstoke solo or host a party for up to four drivers.">
   <meta property="og:image" content="https://alex-unnippillil.github.io/rockycar/plates/ca-1.webp">
   ${markup.join('\n  ')}
   <link rel="canonical" href="https://alex-unnippillil.github.io/rockycar/">
 </head>`))
 await writeFile('dist/.nojekyll', '')
-for (const file of ['LICENSE','THREE-LICENSE.txt','QR-LICENSE.txt','src/fonts/Barlow-OFL.txt','src/fonts/Space-Grotesk-OFL.txt'])
+for (const file of ['LICENSE','THREE-LICENSE.txt','QR-LICENSE.txt','PEER-LICENSES.txt','src/fonts/Barlow-OFL.txt','src/fonts/Space-Grotesk-OFL.txt'])
   await copyFile(file, 'dist/'+file.split('/').pop())

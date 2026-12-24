@@ -43,7 +43,8 @@ export class HUD{
         <div class="routeUnit">
           <div class="objectiveTitle"><span id="stage" aria-label="Stage"></span><span id="place"></span><span class="trackRule"><i id="progress"></i></span></div>
           <div class="nextLeg">`+waypoint+`<span id="next"></span><span id="remain">4.0 km</span></div>
-          <button id="quickSprint" data-do="sprints" hidden>`+icon('flag',16)+`Alpine sprints<kbd>T</kbd></button>
+          <div class="quickPlay"><button id="quickSprint" data-do="sprints" hidden>`+icon('flag',16)+`Alpine sprints<kbd>T</kbd></button>
+          <button id="quickOnline" data-do="party" hidden>`+icon('duo',16)+`Online<kbd>O</kbd></button></div>
           <div id="roadGoal" hidden></div>
           <div id="partner"  hidden></div>
           <div class="now" id="now" role="status"></div>
@@ -127,6 +128,7 @@ export class HUD{
     const v=s.kmh*(this.imperial?.621371:1)
     const racing=s.competing&&s.race
     const quick=canada&&!s.started&&s.mode==='drive'&&!s.autopilot&&!this.compact
+    if($('quickOnline').hidden===!!(quick&&this.online))$('quickOnline').hidden=!(quick&&this.online)
     if($('quickSprint').hidden===quick)$('quickSprint').hidden=!quick
     if(this.current!==section||this.mode!==s.mode||this.run!==run){
       this.run=run

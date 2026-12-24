@@ -156,7 +156,7 @@ export class Menu {
     this.root.hidden=false
     $('hud').hidden=true
     const narrow=['pause','photo'].includes(page)
-    this.root.className=page+(narrow?'':' wide')
+    this.root.className=page+(narrow?'':' wide')+(page==='party'?' lobby':'')
     if(page==='photo'){
       this.photoIndex=this.app.prefs.camera===4?interiorFirst:0
       this.orbit=photoView(this.photoIndex,this.app.state.carId)
@@ -174,6 +174,7 @@ export class Menu {
   }
   back(){
     if(!this.page)return
+    if(this.page==='party'&&this.app.party.back())return
     if(this.page==='lobby')this.app.duo.closeWaiting()
     if(this.page==='duoFinish'){this.app.duo.disconnect();return}
     if(this.history.length){
@@ -196,7 +197,7 @@ export class Menu {
     const {state:s,prefs:p}=this.app
     const event=s.racing||s.competing||s.sprint
     const focused=this.root.contains(document.activeElement)?document.activeElement?.dataset.action:null
-    const labelsMap={sprints:'Alpine sprints',sprintInfo:'Sprint',lobby:'Private drive',duoFinish:finishName,exitPair:'End drive?',pause:'Pause',race:'Road race',standings:'Standings',endRace:'Leave race',settings:'Settings',garage:'Garage',workshop:'Customize',controls:'Controls',route:'The route',lookouts:'Scenic starts',viewpoint:'Travel',trial:'Time trial',finish:'Finish',splits:'Sector times',restart:'Restart',endTrial:'Leave trial',travel:'Travel',bookmark:'Continue'}
+    const labelsMap={party:s.pair?.party?(s.finished?'Finish':'Your party'):this.app.party?.net?'Party lobby':'Online multiplayer',sprints:'Alpine sprints',sprintInfo:'Sprint',lobby:'Private drive',duoFinish:finishName,exitPair:'End drive?',pause:'Pause',race:'Road race',standings:'Standings',endRace:'Leave race',settings:'Settings',garage:'Garage',workshop:'Customize',controls:'Controls',route:'The route',lookouts:'Scenic starts',viewpoint:'Travel',trial:'Time trial',finish:'Finish',splits:'Sector times',restart:'Restart',endTrial:'Leave trial',travel:'Travel',bookmark:'Continue'}
     const km=km=>(km*(p.imperial?.621371:1)).toFixed(1)+(p.imperial?' mi':' km')
     const car=garage[(s.vehicleId??s.carId)]
     const mark=this.app.journey.option(s)
@@ -209,6 +210,7 @@ export class Menu {
       const challenge=s.sprint?row('sprints','Change sprint','flag')+row('leaveSprint','Leave sprint','road'):s.competing?row('standings','Standings','chequers',s.race.place+' / '+s.race.total)+row('endRace','Leave race','road'):
         (s.racing?'':(canada?row('sprints','Alpine sprints','flag'):'')+row('race','Road race','chequers'))+row('trial',s.racing?'Leave time trial':'Time trial','timer')
       body='<nav aria-label="Pause menu">'+row('resume','Resume','resume')+(event&&s.started?'':row('garage','Garage','car'))+
+        (!event&&this.app.party?.online?row('party','Online multiplayer','duo','O'):'')+
         (!event&&this.app.duo.online?row('lobby','Private drive','duo'):'')+bookmark+row('route','Route map','pin')+challenge+times+
         row('photo','Photo mode','photo')+row('settings','Settings','tune')+row('controls','Controls','controls')+(s.sprint?row('restartNow','Retry sprint','restart'):row('restart','Restart','restart'))+'</nav>'
       if(s.pair){
@@ -218,12 +220,19 @@ export class Menu {
           row('photo','Photo mode','photo')+row('settings','Settings','tune')+row('controls','Controls','controls')+
           row('exitPair','End private drive','close')+'</nav>'
       }
+      if(s.pair?.party)body='<nav aria-label="Pause menu">'+row('resume','Resume','resume')+
+        row('party','Manage party','duo','O')+row('photo','Photo mode','photo')+
+        row('settings','Settings','tune')+row('controls','Controls','controls')+'</nav>'
       footer=hints(['select','Select','Enter'],['resume','Resume','Esc'])
       if(matchMedia('(pointer:coarse)').matches){
         const shortcuts=[['repairDrive','Repair','R']]
-        if(!event)shortcuts.unshift(['pilotDrive',s.autopilot?'Stop cruise':'Cruise','V'])
+        if(!event&&!s.pair?.racing)shortcuts.unshift(['pilotDrive',s.autopilot?'Stop cruise':'Cruise','V'])
         footer=hints(...shortcuts)
       }
+    }
+    if(this.page==='party'){
+      body=this.app.party.markup()
+      footer=hints(['back',this.app.party.net&&!this.app.party.active?'Options':'Back','Esc'])
     }
     if(this.page==='lobby'){
       body=this.app.duo.markup(adjust)
@@ -236,7 +245,7 @@ export class Menu {
       footer=done?'':backHint
     }
     if(this.page==='controls'){
-      const keys=[['Accelerate',['W','↑']],['Brake / Reverse',['S','↓']],['Steer',['A','D','←','→']],['Handbrake',['Space']],['Nitro',['Shift']],['Garage',['G']],['Tour / Sport',['J']],['Signal left / right',['[',']']],['Paddles down / up',['Z','X']],['Recover & repair',['R']],['Camera',['C']],['Look left / right',['Q','E']],['Look back',['B']],['Cruise',['V']],...(canada?[['Alpine sprints',['T']]]:[]),['Photo mode',['P']],['Toggle HUD',['H']],['Sound / Next song',['M','N']],['Fullscreen',['F']],['Pause',['Esc']]]
+      const keys=[['Accelerate',['W','↑']],['Brake / Reverse',['S','↓']],['Steer',['A','D','←','→']],['Handbrake',['Space']],['Nitro',['Shift']],['Garage',['G']],...(this.app.party?.online?[['Online party',['O']]]:[]),['Tour / Sport',['J']],['Signal left / right',['[',']']],['Paddles down / up',['Z','X']],['Recover & repair',['R']],['Camera',['C']],['Look left / right',['Q','E']],['Look back',['B']],['Cruise',['V']],...(canada?[['Alpine sprints',['T']]]:[]),['Photo mode',['P']],['Toggle HUD',['H']],['Sound / Next song',['M','N']],['Fullscreen',['F']],['Pause',['Esc']]]
       body='<div class="stack">'+stats(keys.map(([name,keys])=>[name,keys.map(v=>'<kbd>'+v+'</kbd>').join('')]))+'<div class="detail">Controller · Left stick to steer. Triggers for throttle and brake. Right stick to look around or pull it down to look back. LB and RB shift in Paddles mode. A for the handbrake, B for nitro, Y for camera, X for recovery and Menu to pause. In Photo mode, press C to cycle through three exterior views and four cabin views. Use F and G or LB and RB for aperture and focus.</div></div>'
       if(matchMedia('(pointer:coarse)').matches){
         const sliding=p.steering===0
@@ -388,6 +397,7 @@ export class Menu {
       const meta=icon('car',19)+car.name+'<i></i><span class="dim">'+km(s.d/1000)+'</span>'
       this.root.innerHTML='<div class="panel">'+brand+'<h1>'+labelsMap[this.page]+'</h1>'+body+'</div><div class="breadcrumb">'+meta+'</div>'+footer
     }
+    if(this.page==='party')this.app.party.bind()
     if(this.page==='lobby')this.app.duo.bind()
     if(this.page==='workshop'||this.page==='garage')drawPlate($('platePreview'),p.province)
     if(this.page==='route')drawRoute(s,p.imperial,mark)
@@ -439,6 +449,7 @@ export class Menu {
       this.act(code==='KeyF'?'aperture':'focus');return
     }
     if(code==='KeyC'&&['photo','garage','workshop'].includes(this.page)){this.act('front');return}
+    if(code==='KeyO'&&this.page==='pause'){this.act('party');return}
     if(code==='KeyW'&&this.page==='pause'){this.act('resume');return}
     if(code==='ArrowDown'||code==='KeyS')this.move(1)
     if(code==='ArrowUp'||code==='KeyW')this.move(-1)
@@ -460,6 +471,11 @@ export class Menu {
       }
       return
     }
+    if(name==='party'&&(event||s.pair&&!s.pair.party||!app.party.online))return
+    if(name.startsWith('party-')){
+      if(this.page==='party'){app.audio.cue('tap');await app.party.act(name.slice(6),step)}
+      return
+    }
     if(name.startsWith('duo-')){
       app.audio.cue('tap')
       await app.duo.act(name.slice(4),step)
@@ -477,7 +493,8 @@ export class Menu {
         await this.act('car-'+(((s.vehicleId??s.carId)+garage.length+(right?1:-1))%garage.length))
       }else if(this.page==='photo'){
         this.orbit.azimuth+=right?.139:-.139;limitView(this.orbit);app.invalidate()
-      }else if(this.page==='lobby'&&['duo-car','duo-sector'].includes(this.items[this.index]?.dataset.action))this.act('select',right?1:-1)
+      }else if(this.page==='party'&&/^party-(car|sector|mode|sky|weather)$/.test(this.items[this.index]?.dataset.action))this.act('select',right?1:-1)
+      else if(this.page==='lobby'&&['duo-car','duo-sector'].includes(this.items[this.index]?.dataset.action))this.act('select',right?1:-1)
       else if(this.page==='settings'||this.page==='workshop'&&this.items[this.index]?.dataset.action!=='factory')this.act('select',right?1:-1)
       else if(this.page==='trial')this.act('set-rival',right?1:-1)
       else if(this.page==='race')this.act('set-difficulty',right?1:-1)

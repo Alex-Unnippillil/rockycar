@@ -29,7 +29,7 @@ const offline='Open the online version of Canadian Rocky Racer to join a private
 export class Duo{
   constructor(app,staging=false){
     this.app=app
-    this.online=!staging&&!document.querySelector('meta[name="solo-build"]')&&/^https?:$/.test(location.protocol)
+    this.online=!staging&&!document.querySelector('meta[name="solo-build"],meta[name="party-build"]')&&/^https?:$/.test(location.protocol)
     this.sector=0
     this.notice=''
     this.code=''
