@@ -2,7 +2,7 @@
 
 <div align="center">
 
-**[Play Canadian Rocky Racer](https://alex-unnippillil.github.io/rockycar/)** &nbsp; · &nbsp; [Garage](#garage) &nbsp; · &nbsp; [Controls](#controls) &nbsp; · &nbsp; [Route guide](#route-guide) &nbsp; · &nbsp; [Run locally](#run-locally)
+**[Play Canadian Rocky Racer](https://alex-unnippillil.github.io/rockycar/)** &nbsp; · &nbsp; [Instruments](#instruments) &nbsp; · &nbsp; [Garage](#garage) &nbsp; · &nbsp; [Controls](#controls) &nbsp; · &nbsp; [Route guide](#route-guide) &nbsp; · &nbsp; [Run locally](#run-locally)
 
 </div>
 
@@ -12,17 +12,25 @@ Drive west from the Calgary foothills to Revelstoke on a **24 km mountain road**
 
 [![The Canadian Rocky Racer driving view approaching the wildlife crossing in the Bow Valley](docs/screens/ui/drive.jpg)](https://alex-unnippillil.github.io/rockycar/)
 
-**First drive** &nbsp; Open the [game](https://alex-unnippillil.github.io/rockycar/) in a desktop browser with WebGL 2 and graphics acceleration enabled. Give the scenery a moment to load. Press **W** to set off and start the audio. Press **Esc** to change cars, start a race or explore the map.
+**First drive** &nbsp; Open the [game](https://alex-unnippillil.github.io/rockycar/) in a desktop browser with WebGL 2 and graphics acceleration enabled. Give the scenery a moment to load. Press **W** to set off and start the audio. Press **Esc** or tap the red pause button to open the garage, start a race or explore the map.
 
 | Lake Louise | Yoho in winter | Kicking Horse Canyon |
 | :---: | :---: | :---: |
 | [![Glacial water from the overlook](docs/screens/lake.webp)](docs/screens/lake.webp) | [![Surge R in snowfall](docs/screens/snow.webp)](docs/screens/snow.webp) | [![Elevated crossing at sunset](docs/screens/canyon.webp)](docs/screens/canyon.webp) |
 
+## Instruments
+
+| [![Loading the foothills with the red Surge R](docs/screens/ui/loading.jpg)](docs/screens/ui/loading.jpg) | [![Pause menu at the wildlife crossing](docs/screens/ui/pause.jpg)](docs/screens/ui/pause.jpg) |
+| :--- | :--- |
+| **On the way in** · Nine in-game photographs follow the route west. The bar tracks game loading, so you can drive as soon as the road is ready. | **On the road** · The top left shows your stage, next destination and distance. The red line on the map shows the road ahead. |
+
+Watch the white needle on the tachometer. The red arc turns amber near the rev limit. With paddle shifting enabled, the gear indicator also changes colour when it’s time to shift up. For a clearer view, choose **Settings → View → Instruments → Minimal** or press **H** to hide the HUD.
+
 ## Garage
 
 [![The live garage in Canadian Rocky Racer](docs/screens/ui/garage.jpg)](https://alex-unnippillil.github.io/rockycar/)
 
-Press **Esc → Change car**. Use **← / →** to swap cars, then drag the preview or press **C** to see the other side. Pick a paint swatch or open **Customise** for liveries, finishes, wheels and [provincial plates](docs/PLATES.md). [Preview the night garage](docs/screens/ui/customise.jpg).
+Press **Esc → Garage**. Use **← / →** to swap cars, then drag the preview or press **C** to see the other side. Pick a paint swatch or open **Customise** for liveries, finishes, wheels and [provincial plates](docs/PLATES.md). [Preview the night garage](docs/screens/ui/customise.jpg).
 
 | Veylan | Engine | Power | Weight | Top speed |
 | --- | --- | ---: | ---: | ---: |
@@ -46,7 +54,7 @@ Paint and trim are saved for each car. Your plate follows you across the garage.
 | H | Toggle the HUD |
 | C | Switch driving or photo camera |
 | R | Recover and repair |
-| Esc | Change car, choose a route or event, or open settings |
+| Esc | Pause, visit the garage, choose a route or event, or open settings |
 | P | Toggle photo mode |
 | F8 | Open or close the Canadian scene inspector during free drive |
 
@@ -94,7 +102,7 @@ Open the local URL printed by Vite. For a single-file offline copy, run `npm run
 <details>
 <summary><strong>Developer tools and additional checks</strong></summary>
 
-F8 pauses free drive. Jump by metre or scenic start, preview light, valley fog, snow line, ridge seed and scale, tree and grass detail, shadow resolution and traffic. Inspect with a free camera and wireframe, barrier, chunk or level-of-detail overlays. Export JSON before resetting to keep an arrangement. Import accepts version 1 Canadian scenes. Closing restores the driving configuration at the chosen road location.
+[F8 opens the scene inspector](docs/screens/ui/inspector.jpg) and pauses free drive. Jump by metre or scenic start, preview light, valley fog, snow line, ridge seed and scale, tree and grass detail, shadow resolution and traffic. Inspect with a free camera and wireframe, barrier, chunk or level-of-detail overlays. Export JSON before resetting to keep an arrangement. Import accepts version 1 Canadian scenes. Closing restores the driving configuration at the chosen road location.
 
 The seed affects distant ridges. The surveyed road stays 8.5 m wide to match bridge decks, tunnel walls, barriers and replay coordinates. Barrier lines are a visual guide. The inspector reports frame preparation time and renderer counters. Use the in-game frame rate display on the target GPU to tune quality.
 
@@ -104,6 +112,8 @@ The seed affects distant ridges. The surveyed road stays 8.5 m wide to match bri
 npm run verify:route
 npm run verify:shaders
 node tools/inspect.mjs
+node tools/check-layout.mjs
+node tools/check-plates.mjs
 node tools/check-garage.mjs
 node tools/check-canopy.mjs
 node tools/check-signs.mjs long
@@ -115,7 +125,7 @@ npm run verify:rockies
 node tools/check-rockies.mjs --live
 ```
 
-The shader check uses glslangValidator. Set `GLSLANG_VALIDATOR` to its executable if needed. Install Playwright Chromium with `npx playwright install chromium` or set `CHROME` to a Chromium executable. Use `SWIFT=1` for software rendering on a machine without a GPU.
+Run the browser checks after a production build. The layout check exercises both touch and mouse input at nine viewport sizes. The loading check holds the model requests open so every photograph and caption can be checked. The shader check uses glslangValidator. Set `GLSLANG_VALIDATOR` to its executable if needed. Install Playwright Chromium with `npx playwright install chromium` or set `CHROME` to a Chromium executable. Use `SWIFT=1` for software rendering on a machine without a GPU.
 
 </details>
 

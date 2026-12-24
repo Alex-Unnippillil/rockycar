@@ -47,3 +47,9 @@ The next implementation task is to refine the final valley mesh and the town faÃ
 Renamed the game, added a two-peak logo, used locally bundled Space Grotesk and Barlow Condensed fonts and changed the controls to a slate and ice palette. The loading screen, menus, HUD, tachometer, route map, touch controls and developer panel share this styling. The route, physics, keyboard controls and save keys are unchanged. A WebGL startup error now keeps its loading photograph behind the explanation. The solo web build hides the private-room action because it has no pairing backend.
 
 Added tests/branding.test.js and a linked GitHub banner. The main suite passed 412 tests, the reference suite passed 402, the portable file passed its byte check and all 84 public assets matched production. See [release evidence](verification/rocky-racer.txt). The next performance check is a hardware-accelerated drive on Windows.
+
+## Red interface Â· 23 December 2026
+
+Updated the mountain mark, menus, gauges and loading sequence together. The HUD shows the current stage, a red route ahead and an amber rev warning. On narrow touchscreens, the camera and pause controls occupy two rows to keep the destination clear. Route names can wrap while their distances stay aligned.
+
+The production loader now exposes progress during offline decoding and WebGL preparation. The field photographs show the current Veylan roster and its Canadian plates. See the [loading screen](screens/ui/loading.jpg), [pause menu](screens/ui/pause.jpg) and [verification results](PERFORMANCE.md).

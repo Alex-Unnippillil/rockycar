@@ -1,5 +1,21 @@
 # Canadian Rocky Racer verification
 
+## Red interface · 23 December 2026
+
+Baseline `745e432` passed 421 tests. The new build passed 422 Canadian tests and 412 reference tests. The two suites share cases. All 65 shader pairs compiled, the road survey finished and each of the three cars completed the 24 km cruise test.
+
+| Check | Result |
+| --- | --- |
+| `node tools/check-layout.mjs` | Verified 11 menus and three HUD locations at nine viewport sizes with both touch and mouse layouts. The smallest size was 320 × 568. |
+| `node tools/check-plates.mjs` | Nine 1600 × 900 WebP photographs decoded with matching captions, slide numbers and accessible progress. |
+| `node tools/comparison.mjs --check` | Both gallery editions decoded all 32 frames and passed navigation checks at 1280 and 393 pixels wide. |
+| `npm run verify:portable` | All 83 embedded assets matched the production build. |
+| `npm run build:pages` | All 28 geometry files matched their decoded bytes in seven bundles. No changes to the model packs. |
+
+The nine loading images dropped from 1,606,278 to 1,496,508 bytes combined. The initial poster is 186,288 bytes. The production JavaScript changed from 659.29 to 659.33 kB gzipped and CSS from 118.55 to 119.38 kB. No packages were added. The existing Vite chunk-size advisory remains.
+
+Browser checks used Chromium 158 with ANGLE SwiftShader. These tests check rendering and interaction. A physical GPU is needed to measure hardware frame rate and input latency.
+
 ## Veylan fleet and GitHub Pages · 23 December 2026
 
 The starting point was `c206bec` on `origin/main`. The original Canadian and reference suites passed 412 and 402 tests. The release suites pass **421 and 411** respectively. These totals overlap. The project has no separate lint or typecheck script. Vite still reports the original large-chunk advisory. The main JavaScript bundle is approximately 659 kB gzipped.
