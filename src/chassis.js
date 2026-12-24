@@ -94,7 +94,7 @@ function powertrain(s,cfg,dt){
   const hp=s.car.power
   const power=hp*745.7*.893/s.car.weight
   const coupledSpeed=cfg.gears[max(0,s.gear-1)]/3.6
-  // Feed the extra torque through the clutch, damage and tyre friction
+  // Feed the extra torque through the clutch, damage and tire friction
   // model. A longer final ratio is unnecessary within this speed envelope.
   const nitro=s.nitro?.active?s.nitro.power:0
   const demand=back?-s.driveLoad*5.31*smooth(11.9,10.43,speed):
@@ -119,7 +119,7 @@ function powertrain(s,cfg,dt){
   return out
 }
 
-// Resolve velocity at the actual tyre, including the yaw-induced speed
+// Resolve velocity at the actual tire, including the yaw-induced speed
 // difference across the track. Normalising (sin, cos - x*sin/wb) gives
 // the same Ackermann angles as the two rendered front uprights.
 function patch(w,u,across,r,sd,cd,cfg,dt){
@@ -138,7 +138,7 @@ function patch(w,u,across,r,sd,cd,cfg,dt){
 }
 
 // Forces in the wheel frame, divided by vehicle mass (m/s²). Each contact
-// has its own friction circle, so a saturated inside tyre cannot borrow
+// has its own friction circle, so a saturated inside tire cannot borrow
 // cornering force from the far side of the car. A soft casing and a lifted
 // tread build cornering force more slowly as slip angle increases.
 function tire(w,request,corner,capacity,priority,modulation,lock){
@@ -154,7 +154,7 @@ function tire(w,request,corner,capacity,priority,modulation,lock){
   w.contactUse=sqrt(x*x+y*y)/grip
 }
 
-// Equal torque at light load. As the tyres approach saturation, distribute
+// Equal torque at light load. As the tires approach saturation, distribute
 // pressure and drive torque to the planted wheel, retaining the inside
 // wheel's own braking and combined slip limits. The contact split excludes
 // ordinary cornering weight transfer, which the yaw model already sees.
@@ -190,7 +190,7 @@ export function resetChassis(s){
     ax:0,ay:0,normalG:1,abs:0,tcs:0,pitchRate:0,rollRate:0,heaveRate:0,
     scrape:0,grinding:0,damage:0,bodyWear:0,alignment:0,hitTimer:0,contact:null,wrecked:false,wreckTime:0,incident:null,
     curb:0,steerDemand:0,frontSlip:0,rearSlip:0,slipRatio:0,
-    engineDamage:0,tyreDamage:[0,0,0,0]
+    engineDamage:0,tireDamage:[0,0,0,0]
   })
   resetRide(s)
 }
@@ -230,7 +230,7 @@ export function stepChassis(s,input,dt){
   const wingDown=s.ride.wingDownN/car.weight
   const g=GRAVITY*(s.normalG+cfg.aero*speed*speed)+wingDown
   // The moving blade is 0.67 m behind the rear axle, about 1.07 m high.
-  // Its additional force changes the balance as well as total tyre load.
+  // Its additional force changes the balance as well as total tire load.
   const aft=wingDown*(cfg.front+.67/cfg.wb)
   const dragMoment=s.ride.wingDragN/car.weight*1.07
   const transfer=clamp((s.ax*cfg.height+dragMoment)/(cfg.wb*g),-.255,.243)
@@ -275,7 +275,7 @@ export function stepChassis(s,input,dt){
   patch(rr,u,v-b*r,r,0,1,cfg,dt)
   const frontSlip=s.frontSlip=.5*(fl.slipAngle+fr.slipAngle)
   const rearSlip=s.rearSlip=.5*(rl.slipAngle+rr.slipAngle)
-  // A tyre sliding broadside with almost no forward motion uses its
+  // A tire sliding broadside with almost no forward motion uses its
   // friction to arrest lateral slip even with the brakes fully applied.
   const rolling=abs(v)>.31?min(1,speed/(.64*abs(v))):1
   const brakeDemand=brake*(16.42+(auto?0:1.54*(1-brake)))*rolling
@@ -337,9 +337,9 @@ export function stepChassis(s,input,dt){
   if(s.wrecked&&speed<.171||s.d===0&&nextU<0)nextU=0
   if(speed<7){
     const slowR=nextU*Math.tan(s.steer)/cfg.wb
-    // At low road speed the tyres follow the rack only once lateral
+    // At low road speed the tires follow the rack only once lateral
     // velocity and rotation are also close to the rolling solution.
-    // A broadside impact on a parked car must still slide on its tyres.
+    // A broadside impact on a parked car must still slide on its tires.
     const residual=abs(nextV-slowR*b)+.68*abs(nextR-slowR)
     const calm=(1-smooth(1.3,7,speed))*(1-smooth(.22,1.16,residual))*(1-exp(-dt*24))
     nextR=mix(nextR,slowR,calm)

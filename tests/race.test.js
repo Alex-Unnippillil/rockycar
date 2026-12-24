@@ -185,14 +185,14 @@ test('offset player collision conserves world momentum and records loss includin
   assert.ok(t.engineDamage>s.engineDamage)
 })
 
-test('local wheel damage changes only the struck tyre, with powertrain damage and service recovery',()=>{
+test('local wheel damage changes only the struck tire, with powertrain damage and service recovery',()=>{
   const {s}=race()
   s.tick({throttle:.1})
   mechanicalDamage(s,0,[.93,.55,-1.202],12)
-  assert.ok(s.tyreDamage[1]>.8)
-  assert.equal(s.tyreDamage[0],0)
-  assert.equal(s.tyreDamage[2],0)
-  assert.ok(s.tyreDamage[3]<.1)
+  assert.ok(s.tireDamage[1]>.8)
+  assert.equal(s.tireDamage[0],0)
+  assert.equal(s.tireDamage[2],0)
+  assert.ok(s.tireDamage[3]<.1)
   s.vel=22
   s.tick()
   const [left,right]=s.ride.wheels
@@ -203,7 +203,7 @@ test('local wheel damage changes only the struck tyre, with powertrain damage an
   assert.ok(s.engineDamage>.65&&s.engineDamage>nose*2)
   s.recover()
   assert.equal(s.engineDamage,0)
-  assert.deepEqual(s.tyreDamage,[0,0,0,0])
+  assert.deepEqual(s.tireDamage,[0,0,0,0])
   assert.equal(s.wrecked,false)
   assert.equal(s.penalty,0)
 })
@@ -247,7 +247,7 @@ test('a major collision disables both cars, rival comes to rest then repairs in 
   assert.equal(t.repairs,1)
   assert.ok(!t.wrecked&&t.speed>10)
   assert.equal(t.engineDamage,0)
-  assert.deepEqual(t.tyreDamage,[0,0,0,0])
+  assert.deepEqual(t.tireDamage,[0,0,0,0])
   assert.equal(s.wrecked,true)
   assert.equal(s.throttle,0)
   const wreckSite=s.d

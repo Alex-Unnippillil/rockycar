@@ -1,6 +1,6 @@
 import {canada} from './world/world-registry.js'
 import {icon} from './icons.js'
-import {tyreMessage} from './casing.js'
+import {tireMessage} from './casing.js'
 import {touchLayout,setTouch} from './touch.js'
 import {Chart} from './chart.js'
 import {timeToRepair} from './incident.js'
@@ -24,7 +24,7 @@ const waypoint=`<svg viewBox="0 0 24 24" fill="none" class="waypoint" aria-hidde
 </svg>`
 
 // Picture the car looking forward. Keep an individual marker even if two
-// tyres fail at once and the text has switched to a count.
+// tires fail at once and the text has switched to a count.
 function axleDiagram(mask,ruptured){
   let wheels=''
   for(let i=0;i<4;i++){
@@ -175,7 +175,7 @@ export class HUD{
       const next=run?.next
       if(run){
         const target=next?.speed?' ≥ '+Math.round(next.speed*(this.imperial?.621371:1))+(this.imperial?' mph':' km/h'):''
-        text($('next'),next?(next.l<-.5?'Left':next.l>.5?'Right':'Centre')+target:'Finish')
+        text($('next'),next?(next.l<-.5?'Left':next.l>.5?'Right':'Center')+target:'Finish')
         this.root.classList.toggle('speedGate',!!target)
       }
       text($('remain'),lengthLabel((next?.d??dest)-s.d,this.imperial))
@@ -232,14 +232,14 @@ export class HUD{
     }
     const fade=Math.max(s.ride?.frontFade??0,s.ride?.rearFade??0)
     this.hot=fade>(this.hot?.054:.124)
-    const tyre=tyreMessage(s)
-    const mechanical=!!(tyre||s.engineDamage>.27||s.tyreDamage?.some(w=>w>.38))
+    const tire=tireMessage(s)
+    const mechanical=!!(tire||s.engineDamage>.27||s.tireDamage?.some(w=>w>.38))
     const touch=this.isTouch.matches
-    const repair=!!(s.wrecked||tyre||mechanical&&!this.hot)
+    const repair=!!(s.wrecked||tire||mechanical&&!this.hot)
     const note=s.wrecked?'Recovering in '+Math.max(1,Math.ceil(timeToRepair(s)))+' s':
-      tyre||(this.hot?'Brake temperature high':mechanical?(s.engineDamage>.27?'Engine damage':'Wheel damage'):'')
+      tire||(this.hot?'Brake temperature high':mechanical?(s.engineDamage>.27?'Engine damage':'Wheel damage'):'')
     let mask=s.ride?.burstMask||0
-    if(note)for(let i=0;i<4;i++)if(s.tyreDamage?.[i]>.38||s.ride?.wheels[i]?.pressure<.81)mask|=1<<i
+    if(note)for(let i=0;i<4;i++)if(s.tireDamage?.[i]>.38||s.ride?.wheels[i]?.pressure<.81)mask|=1<<i
     const burst=s.ride?.burstMask||0
     const key=note?note+','+mask+','+burst+','+touch:''
     if(key!==this.announce){

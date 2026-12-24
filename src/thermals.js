@@ -29,7 +29,7 @@ export function resetRotors(s){
   }
 }
 
-// Axle work is distributed by brake pressure at low load. As the tyres
+// Axle work is distributed by brake pressure at low load. As the tires
 // approach saturation ABS directs more usable effort to the loaded side.
 function leftShare(l,r,use){
   const a=1-l.fade,b=1-r.fade
@@ -74,12 +74,12 @@ function advanceDisc(w,dt,pack,capacity,watts,air,flow,spray,rain,water,glowRate
   w.fade=pack.loss*smooth(pack.soft,pack.hot,pad)
 }
 
-// Inputs are achieved braking force per kg after tyre saturation, rolling
+// Inputs are achieved braking force per kg after tire saturation, rolling
 // speeds in the direction of travel (m/s), signed turn rate in that frame
 // and axle utilisation. Impact, engine drag, locked sliding rubber and
 // road slope must not become rotor heat. Pads retain the other 10% of work.
 // Prefer the actual torque split from the four contact patches. A brake
-// bench without a tyre solve can supply axle utilisation instead.
+// bench without a tire solve can supply axle utilisation instead.
 export function stepBrakes(s,dt,front,rear,speedF,speedR,turn,steerCos,useF,useR,frontLeft,rearLeft){
   const ride=s.ride,pack=brakeSets[s.carId]
   const [fl,fr,rl,rr]=ride.wheels

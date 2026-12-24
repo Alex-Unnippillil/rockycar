@@ -135,14 +135,14 @@ function controls(s,cue,t){
   return {turn:steer,throttle:max(0,pedal),brake:max(0,-pedal),hand:0}
 }
 
-const snapFields=new Set(['carId','gear','request','shiftFrom','sector','tyreDamage','ride','timeTravel','wheelSlip','grid','variant','tint','id','sign'])
+const snapFields=new Set(['carId','gear','request','shiftFrom','sector','tireDamage','ride','timeTravel','wheelSlip','grid','variant','tint','id','sign'])
 function pose(s){
   const dst={}
   for(const [key,value] of Object.entries(s)){
     if(typeof value==='number'||typeof value==='boolean')dst[key]=value
   }
   dst.ride=structuredClone(s.ride)
-  dst.tyreDamage=s.tyreDamage.slice()
+  dst.tireDamage=s.tireDamage.slice()
   return dst
 }
 function snapshot(s,cue){

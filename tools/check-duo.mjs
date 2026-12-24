@@ -66,7 +66,7 @@ async function playPhone(p){
   return {throttle:straight.throttle,turn:turn.turn.toFixed(2),brake:stop.brake,cancel:up.turn+up.throttle+up.brake}
 }
 // Set only starting poses. The production 120 Hz solver, data channel,
-// deformation worker, tyre model and repair action do the rest.
+// deformation worker, tire model and repair action do the rest.
 async function collisionPass(host,guest){
   const grid=async(p,d,l)=>p.evaluate(({d,l})=>{
     state.recover()
@@ -90,32 +90,32 @@ async function collisionPass(host,guest){
   }
   await shot(host,'contact')
   await Promise.all([grid(host,4210,1.3),grid(guest,4199,-1.2)])
-  await wait(guest,()=>state.pair.peer.d>4209&&!state.pair.peer.tyres)
+  await wait(guest,()=>state.pair.peer.d>4209&&!state.pair.peer.tires)
   await host.evaluate(()=>{Object.assign(state,{l:3.79,yaw:.28,vel:42,sideVel:14})})
-  await wait(guest,()=>state.pair.peer.lastImpact&&state.pair.peer.tyres&&game.trafficLookup(state.pair.peer)?.panelDamage?.events,5400)
+  await wait(guest,()=>state.pair.peer.lastImpact&&state.pair.peer.tires&&game.trafficLookup(state.pair.peer)?.panelDamage?.events,5400)
   // Wait for the spring to settle beyond 15 mm. The first telemetry
   // packet can contain a mid-collapse sample (~13 mm) just after release.
-  await wait(guest,()=>game.trafficLookup(state.pair.peer)?.params.tyreFold?.value.some(x=>x>.015),4300)
+  await wait(guest,()=>game.trafficLookup(state.pair.peer)?.params.tireFold?.value.some(x=>x>.015),4300)
   const corner=await guest.evaluate(()=>{
     const t=state.pair.peer,m=game.trafficLookup(t)
-    return {wear:state.bodyWear,tyres:t.tyres,force:t.lastImpact.deltaV,
-      lit:!m.data.lite,flat:[...m.params.tyreFold.value],glass:m.panelDamage?.glass.active,
+    return {wear:state.bodyWear,tires:t.tires,force:t.lastImpact.deltaV,
+      lit:!m.data.lite,flat:[...m.params.tireFold.value],glass:m.panelDamage?.glass.active,
       rpm:t.rpm,pressure:t.visualRide?.wheels.map(w=>w.pressure),torn:m.rims.filter(w=>w.userData.belt?.visible).length}
   })
   console.log('Remote wheel and rail',corner)
   assert.equal(corner.wear,0)
   assert(corner.rpm>500&&corner.pressure?.includes(0)&&corner.torn>0)
-  assert(corner.lit&&corner.tyres>0&&corner.flat.some(v=>v>.015))
+  assert(corner.lit&&corner.tires>0&&corner.flat.some(v=>v>.015))
   await shot(guest,'other-rail');await shot(host,'own-rail')
   const warning=host.locator('#signal')
-  assert.match(await warning.textContent(),/tyre.*burst/i)
+  assert.match(await warning.textContent(),/tire.*burst/i)
   await warning.tap({timeout:2600})
   await wait(host,()=>!state.ride.burstMask&&document.querySelector('#signal').hidden)
-  await wait(guest,()=>!state.pair.peer.lastImpact&&!state.pair.peer.tyres)
+  await wait(guest,()=>!state.pair.peer.lastImpact&&!state.pair.peer.tires)
   await wait(guest,()=>!game.trafficLookup(state.pair.peer)?.panelDamage?.damaged)
   await wait(guest,()=>{
     const car=game.trafficLookup(state.pair.peer)
-    return car&&!car.data.lite&&car.params.tyreFold.value.every(v=>v===0)&&
+    return car&&!car.data.lite&&car.params.tireFold.value.every(v=>v===0)&&
       !car.rims.some(w=>w.userData.belt?.visible)&&state.pair.peer.visualRide?.wheels.every(w=>w.pressure===1)
   })
   await shot(guest,'other-repair')

@@ -235,7 +235,7 @@ export class CrashFX {
     for(const t of s.nearby){
       if(this.rivals.length>=2||abs(t.d-s.d)>84)break
       if(!t.active)continue
-      const mask=t.ride?.burstMask||t.tyres||0
+      const mask=t.ride?.burstMask||t.tires||0
       if(mask&&lookup(t)){
         const panel=this.panelFor(t,lookup(t)),burst=mask&~(panel.burstMask||0)
         if(burst)this.traces.burst(this,panel,t,burst,false,abs(t.d-s.d)<42&&(!t.remote||t.time-t.burstAt<.32))

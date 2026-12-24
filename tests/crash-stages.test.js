@@ -52,7 +52,7 @@ function pose(s,car){
 }
 function run(model){
   const scene=new Scene(),fx=new CrashFX(scene,rig.u),player=vehicle(model)
-  const s={time:1,d:1342,l:0,vel:0,tyreDamage:[0,0,0,0],engineDamage:0,nearby:[]}
+  const s={time:1,d:1342,l:0,vel:0,tireDamage:[0,0,0,0],engineDamage:0,nearby:[]}
   const tick=(dt,lookup)=>{
     s.time+=dt;s.d+=s.vel*dt
     pose(s,player);fx.update(s,player,lookup)
@@ -438,8 +438,8 @@ test('Glass slivers and twisted metal use their own drawn contours for sloped co
 test('A moderate puncture follows the live pressure sample, including repeated paused frames',()=>{
   const {s,fx,player,tick,end}=run()
   s.ride={wheels:Array.from({length:4},()=>({load:0,pressure:1}))}
-  s.tyreDamage[1]=.728
-  const wheel=player.rims[3],patch=player.material.uniforms.tyrePatch.value
+  s.tireDamage[1]=.728
+  const wheel=player.rims[3],patch=player.material.uniforms.tirePatch.value
   const clean=patch[1]
   fx.impact({...door,point:[.94,.549,-1.34],deltaV:8.51,speed:14})
   tick(.016)
@@ -464,20 +464,20 @@ test('A moderate puncture follows the live pressure sample, including repeated p
 test('Pressure loss, persistent oil smoke and broken tread follow the damaged corner through stops and repair',()=>{
   const {s,fx,player,tick,end}=run()
   const u=player.material.uniforms,wheel=player.rims[3]
-  const clean=u.tyrePatch.value.slice()
-  s.vel=24;s.engineDamage=.74;s.tyreDamage[1]=.996
+  const clean=u.tirePatch.value.slice()
+  s.vel=24;s.engineDamage=.74;s.tireDamage[1]=.996
   fx.impact({...door,point:[.94,.549,-1.34],deltaV:11.5,speed:31})
   tick(.016)
   assert.ok(wheel.userData.pressureDrop>.014&&wheel.userData.hubShift<0)
-  assert.ok(u.tyrePatch.value[1]>clean[1]+.014)
-  assert.equal(u.tyrePatch.value[0],clean[0])
-  const damaged=u.tyrePatch.value.slice()
+  assert.ok(u.tirePatch.value[1]>clean[1]+.014)
+  assert.equal(u.tirePatch.value[0],clean[0])
+  const damaged=u.tirePatch.value.slice()
   tick(0);tick(0)
-  assert.ok(same(damaged,u.tyrePatch.value))
+  assert.ok(same(damaged,u.tirePatch.value))
   fx.fragments.clear();fx.sparks.clear()
   for(let i=0;i<65;i++)tick(.03)
   assert.ok(fx.plumes.active.some(p=>p.kind==='oil'))
-  assert.ok(fx.plumes.active.some(p=>p.kind==='tyre'))
+  assert.ok(fx.plumes.active.some(p=>p.kind==='tire'))
   assert.ok(fx.fragments.active.some(p=>p.kind==='rubber'))
   assert.ok(fx.sparks.active.length>0)
   s.vel=0
@@ -487,7 +487,7 @@ test('Pressure loss, persistent oil smoke and broken tread follow the damaged co
   for(const pass of fx.passes)assert.ok(pass.data.every(Number.isFinite))
   fx.reset()
   assert.ok(!fx.traces.sources.size&&!fx.root.visible)
-  assert.ok(same(clean,u.tyrePatch.value))
+  assert.ok(same(clean,u.tirePatch.value))
   assert.equal(wheel.userData.pressureDrop,0)
   assert.equal(wheel.userData.hubShift,0)
   end()
@@ -496,7 +496,7 @@ test('Pressure loss, persistent oil smoke and broken tread follow the damaged co
 test('Race rivals keep damage through player repair and clear at their own mechanical repair, including while culled',()=>{
   const {fx,s,player,tick,end}=run(models[1])
   const rival=vehicle(models[5])
-  const t={d:s.d+4.3,l:0,active:true,repairs:0,speed:4,engineDamage:.769,tyreDamage:[0,0,0,0]}
+  const t={d:s.d+4.3,l:0,active:true,repairs:0,speed:4,engineDamage:.769,tireDamage:[0,0,0,0]}
   s.race={};s.competing=true;s.traffic=s.nearby=[t]
   const lookup=state=>state===t?rival:null
   pose(t,rival)
@@ -762,11 +762,11 @@ test('A burst with no panel collision folds real rubber, casts tread strips only
   for(const id of [0,1,2]){
     const {s,fx,player,tick,end}=run(models[id*2])
     s.vel=29
-    s.tyreDamage[0]=1
+    s.tireDamage[0]=1
     s.ride={wheels:[0,1,2,3].map(i=>({x:i%2?1:-1,z:i>1?1.32:-1.22,load:.25,pressure:i?1:0,burst:!i,fold:i?0:.026,burstAge:.02,burstAngle:.61})),burstMask:1}
     tick(.016)
     const wheel=player.rims[2]
-    const patch=player.material.uniforms.tyreFold.value
+    const patch=player.material.uniforms.tireFold.value
     assert.ok(Math.abs(patch[0]-.026)<1e-6&&patch.slice(1).every(v=>v===0))
     assert.ok(wheel.userData.pressureDrop>.04&&wheel.userData.pressureDrop<.06)
     const belt=wheel.userData.belt

@@ -153,7 +153,7 @@ function wheelPickup(p,body){
     if(speed<1.6)continue
     // At ground level the tread travels backwards relative to the hub.
     // The chip gets a fraction of that velocity plus a sideways impulse
-    // away from the contact strip. The tyre remains kinematic.
+    // away from the contact strip. The tire remains kinematic.
     const side=sign(x)||sign(hub.x),kick=min(5.8,.51+.129*speed)
     v.set(side*kick,.43+kick*.61,.135*hub.roll).applyQuaternion(q)
     p.v.multiplyScalar(.28).addScaledVector(body.velocity,.32).add(v)

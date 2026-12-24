@@ -70,7 +70,7 @@ blender -b --factory-startup --disable-autoexec --threads 1 --python-exit-code 1
 node tools/inspect.mjs
 ```
 
-The first two steps regenerate `art/Raven.blend`, `art/RavenRoad.blend` and nine STR1 packets. The summit pass adds six STR1 packets for the Avion GT, Vesta R and Talon XR and leaves the two original scenes alone. Rebuild the chase camera index after a topology change. Refit the rail and pane slopes in `src/glazing.js` when moving glass or changing the roof. Check all four window ray tests in `tests/glazing.test.js`. The tests check wing pin placement, brake and tyre geometry, normal winding and [plate mounts](PLATES.md). The inspector writes to the ignored `temp/inspection/` directory.
+The first two steps regenerate `art/Raven.blend`, `art/RavenRoad.blend` and nine STR1 packets. The summit pass adds six STR1 packets for the Avion GT, Vesta R and Talon XR and leaves the two original scenes alone. Rebuild the chase camera index after a topology change. Refit the rail and pane slopes in `src/glazing.js` when moving glass or changing the roof. Check all four window ray tests in `tests/glazing.test.js`. The tests check wing pin placement, brake and tire geometry, normal winding and [plate mounts](PLATES.md). The inspector writes to the ignored `temp/inspection/` directory.
 
 The Pages build reuses the model loader. It compresses the starter, traffic, scenery, settlements and shore assets in groups. Five optional cars load on demand. Each Summit bundle contains both the detailed car and a small proxy for reflections and trial replays. Every decoded file is checked against the production bytes before the build removes the loose copy from `dist/`.
 

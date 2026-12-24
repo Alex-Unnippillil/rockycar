@@ -414,7 +414,7 @@ function floatplane(b,d){
       beam(b,p(x,z,.51),p(side*.526,z,1.8),.095,.122,steel)
       beam(b,p(x,z,.514),p(0,z,.514),.12,.092,zinc)
     }
-    // Cabin quarterlights and windscreen, with aluminium mullions.
+    // Cabin quarterlights and windshield, with aluminum mullions.
     for(let j=0;j<3;j++)box(.822*side,-.911+j*.781,2.464,.113,.676,.6,glass,-4)
     const front=(t,h)=>p(side*t*(.738-.126*h),1.958-.568*h,2.308+.633*h)
     b.face(front(0,0),front(1,0),front(1,1),front(0,1),glass,-4)

@@ -1,4 +1,4 @@
-import {garage,colours} from './motor.js'
+import {garage,colors} from './motor.js'
 import {raceGrid} from './race.js'
 import {timeStr} from './route.js'
 import {lengthLabel} from './hud.js'
@@ -22,7 +22,7 @@ export function raceTable(s,p){
     rows.map((r,i)=>{
       const tint=r.player?p.paints[s.vehicleId??s.carId]:r.tint
       return '<tr'+(r.player?' class="playerRow"':'')+'><td>'+(i+1)+'</td><th scope="row">'+r.name+'</th>'+
-        '<td><i style="--paint:'+colours[tint][1]+'"></i>'+garage[r.carId].name+'</td>'+
+        '<td><i style="--paint:'+colors[tint][1]+'"></i>'+garage[r.carId].name+'</td>'+
         (grid?'':'<td>'+gap(r)+'</td>')+'</tr>'
     }).join('')+'</tbody></table>'
 }

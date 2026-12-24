@@ -48,7 +48,7 @@ export function prepareCalipers(data){
 }
 
 // One small dynamic draw shared by all four corners. Steering and impact camber
-// rotate around the hub, independently of tyre spin or the sprung body.
+// rotate around the hub, independently of tire spin or the sprung body.
 export function attachCalipers(car){
   const source=car.data.calipers
   if(!source)return

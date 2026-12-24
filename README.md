@@ -29,7 +29,7 @@ A full tank lasts **4 seconds**. Release the button in Hold mode or press it aga
 | Action | Nitro restored |
 | --- | ---: |
 | Clear a sprint gate | 6% |
-| Hit the centre of a gate | 16% total |
+| Hit the center of a gate | 16% total |
 | Make a clean overtake | 22% |
 | Complete a free drive goal | 35% |
 
@@ -43,7 +43,7 @@ Use **Esc → Route map → Scenic starts** and choose **Prairie windpump**, **C
 
 ## Highline
 
-The pavement opens from **8.5 m to 9.3 m** where the terrain allows. Look for a broken yellow stripe on your side of the centreline on ten straighter sections. In free drive, try three clean passes. There is no countdown. Contact or recovery resets the streak.
+The pavement opens from **8.5 m to 9.3 m** where the terrain allows. Look for a broken yellow stripe on your side of the centerline on ten straighter sections. In free drive, try three clean passes. There is no countdown. Contact or recovery resets the streak.
 
 [![The Kairo S approaching a rock cut in Kananaskis](docs/screens/cut.webp)](docs/screens/cut.webp)
 
@@ -55,9 +55,9 @@ Choose **T** during free drive, tap **Alpine sprints** on the starting HUD or op
 
 | [![Through the first gate at the grain elevators](docs/screens/ui/sprint.jpg)](docs/screens/ui/sprint.jpg) | [![Medal, gate totals, clock and bonuses](docs/screens/ui/medal.jpg)](docs/screens/ui/medal.jpg) |
 | :--- | :--- |
-| Aim the centre of the car between the flags. Amber gates also require the speed shown above the map. | Continue to the next sprint, try again with **Esc** or return to free drive at your current location. |
+| Aim the center of the car between the flags. Amber gates also require the speed shown above the map. | Continue to the next sprint, try again with **Esc** or return to free drive at your current location. |
 
-A centre hit removes half a second. Consecutive hits add another 0.15 s per gate up to 0.60 s per hit. Missing adds 3 s and falling short of an amber speed target adds 2 s. Both break the streak. The results include penalties and bonuses. Each car has separate personal bests.
+A center hit removes half a second. Consecutive hits add another 0.15 s per gate up to 0.60 s per hit. Missing adds 3 s and falling short of an amber speed target adds 2 s. Both break the streak. The results include penalties and bonuses. Each car has separate personal bests.
 
 Sprints keep traffic and cruise control off. Each car keeps its best time on each course. Earn three series points for gold, two for silver or one for bronze. Complete the six sprints in the same car to see a combined best, then try to reach 18 points. Retries only replace a slower run.
 
@@ -69,7 +69,7 @@ In Canadian free drive, a clean passing streak lasts until a collision or repair
 | :--- | :--- |
 | **On the way in** · Nine in-game photographs follow the route west. The bar tracks game loading, so you can drive as soon as the road is ready. | **On the road** · The top left shows your stage, next destination and distance. The red line on the map shows the road ahead. |
 
-Watch the white needle on the tachometer. The red arc turns amber near the rev limit. With paddle shifting enabled, the gear indicator also changes colour when it’s time to shift up. For a clearer view, choose **Settings → View → Instruments → Minimal** or press **H** to hide the HUD.
+Watch the white needle on the tachometer. The red arc turns amber near the rev limit. With paddle shifting enabled, the gear indicator also changes color when it’s time to shift up. For a clearer view, choose **Settings → View → Instruments → Minimal** or press **H** to hide the HUD.
 
 **Display refresh** defaults to **Monitor** in **Esc → Settings → Video → Frame limit**. The game presents each available browser frame during active driving and interpolates motion between 120 Hz simulation steps. Try **Show FPS** on your display. Use the optional 60 or 30 FPS caps to reduce load. Older saves set to 60 FPS switch to Monitor once. Re-selecting 60 FPS saves that choice.
 
@@ -77,7 +77,7 @@ Watch the white needle on the tachometer. The red arc turns amber near the rev l
 
 [![The live garage in Canadian Rocky Racer](docs/screens/summit/garage.jpg)](https://alex-unnippillil.github.io/rockycar/)
 
-Press **G** in free drive or choose **Esc → Garage**. Use **← / →** to swap cars, then drag the preview or press **C** to see the other side. Pick a paint swatch or open **Customise** for liveries, finishes, wheels and [provincial plates](docs/PLATES.md). [Preview the trim options](docs/screens/ui/customise.jpg).
+Press **G** in free drive or choose **Esc → Garage**. Use **← / →** to swap cars, then drag the preview or press **C** to see the other side. Pick a paint swatch or open **Customize** for liveries, finishes, wheels and [provincial plates](docs/PLATES.md). [Preview the trim options](docs/screens/ui/customize.jpg).
 
 | Raven | Engine | Power | Weight | Top speed |
 | --- | --- | ---: | ---: | ---: |
@@ -98,7 +98,7 @@ The [Aster GT](docs/screens/ui/aster.jpg) has a long glass roof, raised rear qua
 
 **Try the same bend in each car.** The Kairo S builds cornering force fastest. The Aster GT shares engine braking across both axles, while the rear-drive Strix RS takes a little longer to settle into a turn. Lift off before the bend, make one smooth steering input and feed the throttle back in as you unwind the wheel.
 
-The [customisation screen](docs/screens/ui/customise.jpg) saves paint and trim for each car. Your plate follows you across the garage. Look for the Taiga Estate, Atlas 4X and Orion Van in local traffic.
+The [customization screen](docs/screens/ui/customize.jpg) saves paint and trim for each car. Your plate follows you across the garage. Look for the Taiga Estate, Atlas 4X and Orion Van in local traffic.
 
 ## Controls
 
@@ -166,7 +166,7 @@ Open the local URL printed by Vite. For a single-file offline copy, run `npm run
 <details>
 <summary><strong>Developer tools and additional checks</strong></summary>
 
-[F8 opens the scene inspector](docs/screens/ui/inspector.jpg) and pauses free drive. Jump by metre or scenic start, preview light, valley fog, snow line, ridge seed and scale, tree and grass detail, shadow resolution and traffic. Inspect with a free camera and wireframe, barrier, chunk or level-of-detail overlays. Export JSON before resetting to keep an arrangement. Import accepts version 1 Canadian scenes. Closing restores the driving configuration at the chosen road location.
+[F8 opens the scene inspector](docs/screens/ui/inspector.jpg) and pauses free drive. Jump by meter or scenic start, preview light, valley fog, snow line, ridge seed and scale, tree and grass detail, shadow resolution and traffic. Inspect with a free camera and wireframe, barrier, chunk or level-of-detail overlays. Export JSON before resetting to keep an arrangement. Import accepts version 1 Canadian scenes. Closing restores the driving configuration at the chosen road location.
 
 The seed affects distant ridges. The surveyed road expands to 9.3 m on open stretches and tapers to 8.5 m at bridge decks, tunnel walls and village sidewalks. Barrier lines are a visual guide. The inspector reports frame preparation time and renderer counters. Use the in-game frame rate display on the target GPU to tune quality.
 
@@ -204,8 +204,8 @@ The layout check exercises both touch and mouse input at nine viewport sizes. Th
 
 To compare both landscapes, open `docs/COMPARISON.html` from a local checkout and drag the divider across the eight matching views.
 
-## Credits and licence
+## Credits and license
 
-Canadian Rocky Racer builds on [Strada by Leonxlnx](https://github.com/Leonxlnx/Strada). Original game and assets © 2026 Leonxlnx and Strada contributors. See the [MIT licence](LICENSE) and [original project notes](README-PASSO-SERA.md).
+Canadian Rocky Racer builds on [Strada by Leonxlnx](https://github.com/Leonxlnx/Strada). Original game and assets © 2026 Leonxlnx and Strada contributors. See the [MIT license](LICENSE) and [original project notes](README-PASSO-SERA.md).
 
 The game includes [Three.js](THREE-LICENSE.txt), [QR Code Generator](QR-LICENSE.txt), [Space Grotesk](src/fonts/Space-Grotesk-OFL.txt) and [Barlow Condensed](src/fonts/Barlow-OFL.txt).

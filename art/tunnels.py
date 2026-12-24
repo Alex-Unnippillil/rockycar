@@ -758,7 +758,7 @@ def lay_bore(c):
         previous=None
         for t in range(-4,c.length+5,2):
             # Match the nose of the existing kerb, then lift the service
-            # path to its drainage lip just clear of passing tyres.
+            # path to its drainage lip just clear of passing tires.
             q=min(1.,.25*min(t+4,c.length+4-t))
             outer=.124 if s>0 else .023
             h=.257*q+outer*(1.-q)

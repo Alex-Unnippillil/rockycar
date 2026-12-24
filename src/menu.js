@@ -13,7 +13,7 @@ import {OrbitGesture} from './orbit.js'
 import {lookouts,landmarkView} from './lookouts.js'
 import {sections,LENGTH,STAGE,bridges,tunnels,altitude,clamp,timeStr,finishName} from './route.js'
 import {drawPlate,region,provinces} from './registration.js'
-import {garage,colours} from './motor.js'
+import {garage,colors} from './motor.js'
 import {designOptions,designFor,raceNumbers} from './livery.js'
 import {weatherNames} from './climate.js'
 import {tracks} from './audio.js'
@@ -22,7 +22,7 @@ const row=(id,label,pic,right='')=>'<button class="row" data-action="'+id+'">'+(
 const adjust=(id,label,right,pic)=>row(id,label,pic,icon('left',14)+right+icon('arrow',14))
 const hints=(...list)=>'<div class="hints">'+list.map(([id,label,key])=>'<button data-action="'+id+'"><kbd>'+key+'</kbd>'+label+'</button>').join('')+'</div>'
 function finishes(paint){
-  return '<div class="swatches" role="group" aria-label="Paint colour">'+colours.map(([label,hex],i)=>
+  return '<div class="swatches" role="group" aria-label="Paint color">'+colors.map(([label,hex],i)=>
     '<button data-action="paint-'+i+'" aria-label="'+label+'" aria-pressed="'+(i===paint)+'" title="'+label+
     '" class="swatch '+(i===paint?'on':'')+'" style="--color:'+hex+'"></button>').join('')+'</div>'
 }
@@ -196,7 +196,7 @@ export class Menu {
     const {state:s,prefs:p}=this.app
     const event=s.racing||s.competing||s.sprint
     const focused=this.root.contains(document.activeElement)?document.activeElement?.dataset.action:null
-    const labelsMap={sprints:'Alpine sprints',sprintInfo:'Sprint',lobby:'Private drive',duoFinish:finishName,exitPair:'End drive?',pause:'Pause',race:'Road race',standings:'Standings',endRace:'Leave race',settings:'Settings',garage:'Garage',workshop:'Customise',controls:'Controls',route:'The route',lookouts:'Scenic starts',viewpoint:'Travel',trial:'Time trial',finish:'Finish',splits:'Sector times',restart:'Restart',endTrial:'Leave trial',travel:'Travel',bookmark:'Continue'}
+    const labelsMap={sprints:'Alpine sprints',sprintInfo:'Sprint',lobby:'Private drive',duoFinish:finishName,exitPair:'End drive?',pause:'Pause',race:'Road race',standings:'Standings',endRace:'Leave race',settings:'Settings',garage:'Garage',workshop:'Customize',controls:'Controls',route:'The route',lookouts:'Scenic starts',viewpoint:'Travel',trial:'Time trial',finish:'Finish',splits:'Sector times',restart:'Restart',endTrial:'Leave trial',travel:'Travel',bookmark:'Continue'}
     const km=km=>(km*(p.imperial?.621371:1)).toFixed(1)+(p.imperial?' mi':' km')
     const car=garage[(s.vehicleId??s.carId)]
     const mark=this.app.journey.option(s)
@@ -241,11 +241,11 @@ export class Menu {
       if(matchMedia('(pointer:coarse)').matches){
         const sliding=p.steering===0
         body='<div class="stack touchGuide">'+
-          [['steer','Steer',sliding?'Slide the wheel left or right. Release to centre it.':'Hold either direction. Slide between the two buttons to turn.'],
+          [['steer','Steer',sliding?'Slide the wheel left or right. Release to center it.':'Hold either direction. Slide between the two buttons to turn.'],
           ['brake','Pedals','Press the tall pedal for power or the wide one to brake. Hold the brake at a stop to reverse. Slide down to ease off.'],
           ['brake','Nitro','Use N₂O with the accelerator. Change between tap and hold in Driving settings.'],
           ['rear','Cameras','Tap the viewfinder to switch views. Hold the mirror to look behind you.'],
-          ['tune','Customise','Open Settings and select Touch to move the pedals or change steering and control size.'],
+          ['tune','Customize','Open Settings and select Touch to move the pedals or change steering and control size.'],
           ['restart','Repair','Tap a damage warning to repair your car. You can also choose Repair from Pause.']].map(([pic,title,desc])=>
             '<div>'+icon(pic)+'<div><b>'+title+'</b><p>'+desc+'</p></div></div>').join('')+'</div>'
       }
@@ -263,15 +263,15 @@ export class Menu {
         '<div class="specTitle"><strong>Raven '+car.name+'</strong><span>'+car.year+'</span></div>'+
         '<div class="detail">'+car.type+'</div>'+
         stats([['Power',car.power+' hp'],['Weight',car.weight.toLocaleString('en-US')+' kg'],['Top speed',Math.round(car.speed*(p.imperial?.621371:1))+(p.imperial?' mph':' km/h')]])+
-        '<div class="paintName"><span>Paint</span>'+colours[paint][0]+'</div>'+finishes(paint)+
-        row('workshop','Customise','tune','<canvas id="platePreview" aria-label="'+region(p.province).name+'"></canvas>'+icon('arrow',15))+'</div>'
+        '<div class="paintName"><span>Paint</span>'+colors[paint][0]+'</div>'+finishes(paint)+
+        row('workshop','Customize','tune','<canvas id="platePreview" aria-label="'+region(p.province).name+'"></canvas>'+icon('arrow',15))+'</div>'
       footer=hints(['decrease','Car','←'],['increase','Car','→'],['front','Rotate','C'],['back','Done','Esc'])
     }
     if(this.page==='workshop'){
       const paint=p.paints[(s.vehicleId??s.carId)],order=p.designs[(s.vehicleId??s.carId)]
       body='<div class="stack"><div class="specTitle"><strong>Raven '+car.name+'</strong><span>'+
         (order[0]===2?'Nº '+raceNumbers[s.carId]:car.year)+'</span></div>'+
-        finishes(paint)+adjust('repaint','Colour',colours[paint][0])+
+        finishes(paint)+adjust('repaint','Color',colors[paint][0])+
         designOptions.map((choices,i)=>adjust('order-'+i,['Livery','Finish','Wheels'][i],choices[order[i]])).join('')+
         adjust('province','Plate',region(p.province).name)+
         row('frontPlate','Front plate',null,'<canvas id="platePreview" aria-label="'+region(p.province).serial+'"></canvas><span class="toggleLabel">'+(p.frontPlate?'On':'Off')+'</span>')+
@@ -311,7 +311,7 @@ export class Menu {
     if(this.page==='sprintInfo'){
       const r=courses[this.sprintIndex],best=this.app.sprints.best(r,car.id)
       body='<div class="stack"><div class="kicker">'+car.name+' &nbsp; / &nbsp; '+km((r.end-r.start)/1000)+'</div>'+
-        '<div class="subhead">'+r.name+'</div><p class="detail">Aim between the aqua flags. At amber gates, reach the speed shown. Each gate refills nitro. Centre hits and streaks cut your time. Missing a gate adds 3 s. Going too slowly adds 2 s.</p>'+
+        '<div class="subhead">'+r.name+'</div><p class="detail">Aim between the aqua flags. At amber gates, reach the speed shown. Each gate refills nitro. Center hits and streaks cut your time. Missing a gate adds 3 s. Going too slowly adds 2 s.</p>'+
         stats([['Gates',r.gates.length],['Gold target',timeStr(r.gold)],['Personal best',best?medal(r,best)+' · '+timeStr(best):'—']])+
         row('startSprint','Start on throttle','resume')+row('back','Back','left')+'</div>'
       footer=backHint
@@ -572,7 +572,7 @@ export class Menu {
         p.designs[id]=designFor()
         p.paints[id]=garage[id].tint
       }else if(name==='repaint'){
-        p.paints[id]=(p.paints[id]+step+colours.length)%colours.length
+        p.paints[id]=(p.paints[id]+step+colors.length)%colors.length
       }else{
         const slot=Number(name.slice(6)),n=designOptions[slot].length
         p.designs[id][slot]=(p.designs[id][slot]+step+n)%n

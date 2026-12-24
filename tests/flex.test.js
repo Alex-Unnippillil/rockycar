@@ -9,7 +9,7 @@ import {resetRide,sampleRide} from '../src/ride.js'
 import {roadPoint,heading,grade,bank} from '../src/route.js'
 import {attachFlex} from '../src/flex.js'
 
-// Use the original STR1 tyre sections and the actual uniform plumbing.
+// Use the original STR1 tire sections and the actual uniform plumbing.
 // All of these checks are pure geometry calculations, without a renderer.
 async function load(){
   const saved=globalThis.fetch
@@ -37,7 +37,7 @@ function pose(car,loads,spin=0,heading=.46){
 // Reproduce contact selection, including float matrix translations at
 // the far end of the route. No wheel-specific attribute or draw is needed.
 function corner(car,mesh){
-  const {tyreUp,tyrePatch,tyreProfile,tyreSpindle}=car.params
+  const {tireUp,tirePatch,tireProfile,tireSpindle}=car.params
   const world=mesh.matrixWorld
   const hub=new V().setFromMatrixPosition(world)
   for(const key of ['x','y','z'])hub[key]=Math.fround(hub[key])-Math.fround(car.position[key])
@@ -46,13 +46,13 @@ function corner(car,mesh){
   if(Math.abs(side)<.55)return null
   const front=hub.x*Math.sin(heading)-hub.z*Math.cos(heading)>0
   const i=(front?0:2)+(side>0?1:0)
-  const [radius,lip,ratio]=tyreProfile.value,gap=car.params.tyreGround.value[i]
+  const [radius,lip,ratio]=tireProfile.value,gap=car.params.tireGround.value[i]
   const scale=front?ratio:1
-  const up=new V().fromArray(tyreUp.value)
+  const up=new V().fromArray(tireUp.value)
   const transform=new Matrix3().setFromMatrix4(world)
   const down=up.clone().applyMatrix3(transform.transpose()).multiplyScalar(-scale)
-  const rise=Math.abs(down.x)>.0001?Math.max(0,hub.dot(up)-tyreSpindle.value[i])*scale:0
-  return {i,radius,lip,scale,gap:gap*scale,down,rise,stroke:tyrePatch.value[i]}
+  const rise=Math.abs(down.x)>.0001?Math.max(0,hub.dot(up)-tireSpindle.value[i])*scale:0
+  return {i,radius,lip,scale,gap:gap*scale,down,rise,stroke:tirePatch.value[i]}
 }
 
 // JS reference for the GLSL displacement and inverse transpose. Evaluate
@@ -95,23 +95,23 @@ function flex(contact,p,finish=6,n=null){
   return {p:q,n:m.setLength(n.length())}
 }
 
-test('Tyre flex uses the shared full material and cannot select the shell, calipers or traffic',()=>{
+test('Tire flex uses the shared full material and cannot select the shell, calipers or traffic',()=>{
   for(const [data,low] of models){
     const car=vehicle(data),lite=vehicle(low)
     const source=car.material.vertexShader
     assert.equal(car.children.length,6)
     assert.equal(car.children.every(m=>m.material===car.material),true)
     assert.equal(lite.updateFlex,undefined)
-    assert.equal(lite.params.tyrePatch,undefined)
+    assert.equal(lite.params.tirePatch,undefined)
     assert.ok(!lite.material.vertexShader.includes('flexCasing'))
     assert.equal(typeof car.updateFlex,'function')
     assert.equal(attachFlex(car),car.updateFlex)
     assert.equal(car.material.vertexShader,source)
     assert.match(source,/vLocal=position;/)
     assert.match(source,/vFace=normal;/)
-    assert.match(source,/flexCasing\(tyrePoint,tyreNormal\);/)
-    if(data.id===0)assert.match(source,/aeroPoint=tyrePoint,aeroNormal=tyreNormal;/)
-    else assert.match(source,/gl_Position=.*tyrePoint/)
+    assert.match(source,/flexCasing\(tirePoint,tireNormal\);/)
+    if(data.id===0)assert.match(source,/aeroPoint=tirePoint,aeroNormal=tireNormal;/)
+    else assert.match(source,/gl_Position=.*tirePoint/)
     assert.deepEqual(Object.keys(data.wheel.attributes).sort(),['finish','normal','position'])
     for(const angle of [-1.4,0,.81]){
       pose(car,[.10,.32,.44,.14],1.928,angle)
@@ -131,15 +131,15 @@ test('Tyre flex uses the shared full material and cannot select the shell, calip
 test('Load transfers continuously across both axles and parked pressures survive reset and car changes',()=>{
   for(const [data] of models){
     const car=vehicle(data),other=vehicle(data)
-    const patch=car.params.tyrePatch.value,parked=patch.slice()
+    const patch=car.params.tirePatch.value,parked=patch.slice()
     const front=setup[data.id].front
     pose(car,[front/2,front/2,(1-front)/2,(1-front)/2])
     assert.deepEqual(patch,parked)
     pose(car,[.07,.38,.42,.13])
     assert.ok(patch[2]>patch[1]&&patch[1]>patch[3]&&patch[3]>patch[0])
     assert.ok(patch.every(x=>x>.001&&x<.016))
-    assert.equal(car.params.tyrePatch.value,patch)
-    assert.deepEqual(other.params.tyrePatch.value,parked)
+    assert.equal(car.params.tirePatch.value,patch)
+    assert.deepEqual(other.params.tirePatch.value,parked)
     pose(car,[0,.36,.33,.31])
     assert.equal(patch[0],0)
     const free=new V(.11,-data.radius,0)
@@ -251,7 +251,7 @@ test('A bent upright changes contact immediately, preserves triangle winding and
     const car=vehicle(data),wheel=car.rims[3]
     const damage=new PanelDamage(car,null,new Vector4())
     pose(car,[.10,.58,.12,.20],-.39)
-    const before=corner(car,wheel),pressure=car.params.tyrePatch.value.slice()
+    const before=corner(car,wheel),pressure=car.params.tirePatch.value.slice()
     // Impacts are delivered after Motor.pose for this frame.
     damage.strike({point:[.83,.56,-2.12],normal:[.56,0,-.83],speed:36,deltaV:27,traffic:true})
     const c=corner(car,wheel)
@@ -289,7 +289,7 @@ test('A bent upright changes contact immediately, preserves triangle winding and
     const repaired=corner(car,wheel)
     near(before.down.distanceTo(repaired.down),0)
     assert.equal(repaired.rise,0)
-    assert.deepEqual(car.params.tyrePatch.value,pressure)
+    assert.deepEqual(car.params.tirePatch.value,pressure)
     damage.dispose()
     car.material.dispose()
   }
@@ -332,7 +332,7 @@ test('Four loaded contacts follow road crown and grade and discard stale samples
       }
       car.position.z+=500
       car.updateFlex(ride)
-      for(const x of car.params.tyreGround.value)near(x,.00925)
+      for(const x of car.params.tireGround.value)near(x,.00925)
     }
     assert.ok(residual/unadjusted<.32)
     assert.ok(residual/count<.0012)

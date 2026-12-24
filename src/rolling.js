@@ -2,7 +2,7 @@ import {Vector2,Vector4} from 'three'
 import {machining} from './machining.js'
 
 // Rim bead, casing half width and repeated spoke groups, measured on the
-// six Blender wheel masters. The three front tyres use a radial scale.
+// six Blender wheel masters. The three front tires use a radial scale.
 const profile=[
   [.262,.145,5],[.273,.147,7],[.221,.128,5],
   [.235,.126,5],[.243,.139,6],[.188,.111,12],
@@ -109,7 +109,7 @@ vec3 rollingSurface(vec3 c,int m,vec3 ambient,vec3 reflection,float shade){
   float r=length(vLocal.yz);
   float aa=clamp(.53*fwidth(r),.00045,.022);
   float detail=1.-smoothstep(.002,.012,aa);
-  // Contact shade and arch shade stay vertical as the tyre spins.
+  // Contact shade and arch shade stay vertical as the tire spins.
   float h=vWheel.y/radius;
   float cavity=(.54+.46*smoothstep(-1.,-.51,h))*(1.-.24*smoothstep(.42,.95,h));
   if(m==6||(m==3&&r>lip)){
@@ -126,7 +126,7 @@ vec3 rollingSurface(vec3 c,int m,vec3 ambient,vec3 reflection,float shade){
     c+=ambient*detail*wall*(.064*bead+.038*seam);
     c=mix(c,ambient*(.166-.065*vWheel.x)+gum,typeMark*.86);
   #else
-    c=radialTyre(c,m,ambient,reflection,shade,r,aa);
+    c=radialTire(c,m,ambient,reflection,shade,r,aa);
     cavity*=.66+.34*smoothstep(-1.,-.78,h);
   #endif
   }else{
@@ -157,7 +157,7 @@ vec3 rollingSurface(vec3 c,int m,vec3 ambient,vec3 reflection,float shade){
   #ifndef LITE
   if(vDistress.x>.001&&vLocal.x>width*.66){
     // Ground steel abrades the lip progressively. Only the torn arc of
-    // the sidewall exposes the cord weave, well away from a healthy tyre.
+    // the sidewall exposes the cord weave, well away from a healthy tire.
     float split=smoothstep(.745,.982,vDistress.y);
     float amount=vDistress.x*detail*(1.-vWheel.x*.8);
     vec3 abrasion=textureLod(fields,vLocal.yz*2.163,clamp(aa*620.-.42,0.,4.)).rgb;

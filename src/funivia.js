@@ -67,7 +67,7 @@ export function sampleCarrier(run,seconds,id,p={}) {
     const blend=Math.min(1,(u-line)*1.74,(line+turn-u)*1.74)
     bank=blend*stationSpeed*stationSpeed/(9.81*radius)
   }else{
-    // Friction tyres slow each carrier inside the station. The line
+    // Friction tires slow each carrier inside the station. The line
     // itself runs continuously, including over the curved roller trains.
     const k=Math.min(u,line-u)
     let distance=runout+(k-ramp)*speed

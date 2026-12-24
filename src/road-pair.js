@@ -34,12 +34,12 @@ function runningState(s){
     unit(s.shiftLength?s.shift/s.shiftLength:0),unit(r.wingStroke),unit(r.wingBrake),unit(s.engineDamage)]
   for(let i=0;i<4;i++){
     const w=r.wheels[i]
-    row.push(unit(s.tyreDamage[i]),unit(w.pressure),q(clamp(w.travel,-.16,.16)),unit(w.load),
+    row.push(unit(s.tireDamage[i]),unit(w.pressure),q(clamp(w.travel,-.16,.16)),unit(w.load),
       unit(w.rotorGlow),q(clamp(w.fold,0,.06)),q(wrap(w.burstAngle)))
   }
   return row
 }
-function parseRunning(a,tyres){
+function parseRunning(a,tires){
   if(!Array.isArray(a)||a.length!==36||!whole(a[0],15000)||!a.every(Number.isFinite))return null
   for(let i=1;i<8;i++)if(!valid(a[i],0,1))return null
   const wheels=[]
@@ -48,24 +48,24 @@ function parseRunning(a,tyres){
     const damage=a[k],pressure=a[k+1],travel=a[k+2],load=a[k+3],rotorGlow=a[k+4],fold=a[k+5],burstAngle=a[k+6]
     if(!valid(damage,0,1)||!valid(pressure,0,1)||abs(travel)>.16||!valid(load,0,1)||
       !valid(rotorGlow,0,1)||!valid(fold,0,.06)||abs(burstAngle)>3.143)return null
-    const burst=!!(tyres&(1<<i))
+    const burst=!!(tires&(1<<i))
     wheels.push({damage,pressure,travel,load,rotorGlow,fold:burst?fold:0,burstAngle,burst})
   }
   return {rpm:a[0],driveLoad:a[1],hand:a[2],slip:a[3],shift:a[4],shiftLength:1,
-    engineDamage:a[7],visualRide:{wheels,wingStroke:a[5],wingBrake:a[6],burstMask:tyres}}
+    engineDamage:a[7],visualRide:{wheels,wingStroke:a[5],wingBrake:a[6],burstMask:tires}}
 }
 export function readFrame(data){
   if(typeof data!=='string'||data.length>1800)return null
   let row
   try{row=JSON.parse(data)}catch{return null}
   if(!Array.isArray(row)||row.length<26||row.length>27||!row.slice(0,25).every(Number.isFinite))return null
-  const [version,stamp,id,tint,a,b,c,d,l,speed,sideVel,yaw,rot,steer,pitch,roll,heave,brake,frontWheel,rearWheel,flags,life,ack,tyres,damage,hits]=row
+  const [version,stamp,id,tint,a,b,c,d,l,speed,sideVel,yaw,rot,steer,pitch,roll,heave,brake,frontWheel,rearWheel,flags,life,ack,tires,damage,hits]=row
   if(!(version===1&&row.length===26||version===2&&row.length===27)||!whole(stamp,9e15)||!whole(id,2)||!whole(tint,7)||!whole(flags,31)||
     !valid(d,0,LENGTH)||abs(l)>6||abs(speed)>140||abs(sideVel)>120||abs(yaw)>3.143||abs(rot)>5||
     abs(steer)>1.4||abs(pitch)>1||abs(roll)>1||abs(heave)>1||!valid(brake,0,1)||
     abs(frontWheel)>3.143||abs(rearWheel)>3.143||!whole(life,1e9)||!whole(ack,1e9)||
-    !whole(tyres,15)||!valid(damage,0,1)||!Array.isArray(hits)||hits.length>5||!hits.every(reaction))return null
-  const running=version===2?parseRunning(row[26],tyres):null
+    !whole(tires,15)||!valid(damage,0,1)||!Array.isArray(hits)||hits.length>5||!hits.every(reaction))return null
+  const running=version===2?parseRunning(row[26],tires):null
   if(version===2&&!running)return null
   let scar
   if(hits[0]?.[0]===0){
@@ -75,7 +75,7 @@ export function readFrame(data){
   if(hits.some(h=>!h[0]))return null
   return {stamp,id,tint,scar,running,design:designFor([a,b,c]),d,l,speed,sideVel,yaw,rot,steer,pitch,roll,heave,brake,
     frontWheel,rearWheel,paused:!!(flags&1),wrecked:!!(flags&2),finished:!!(flags&4),reverseLight:flags&8?1:0,
-    recovering:!!(flags&16),life,ack,tyres,damage,hits}
+    recovering:!!(flags&16),life,ack,tires,damage,hits}
 }
 
 const smoothFields=['speed','sideVel','rot','steer','pitch','roll','heave']
@@ -90,7 +90,7 @@ function advance(p,dt){
 }
 function newPeer(){
   return {remote:true,active:false,id:0,sign:1,d:0,l:-1.6,speed:0,sideVel:0,yaw:0,rot:0,delay:0,steer:0,brake:0,travel:0,
-    frontWheel:0,rearWheel:0,roll:0,pitch:0,heave:0,tyreDamage:[0,0,0,0],engineDamage:0,repairs:0}
+    frontWheel:0,rearWheel:0,roll:0,pitch:0,heave:0,tireDamage:[0,0,0,0],engineDamage:0,repairs:0}
 }
 
 // Interpolate toward a moving target, not a series of stale sample positions.
@@ -139,7 +139,7 @@ export class RoadPair {
     const stamp=this.stamp=max(this.stamp+1,round(now))
     const id=s.carId,slot=s.vehicleId??id,order=p.designs[slot]
     const flags=(paused?1:0)|(s.wrecked?2:0)|(s.finished?4:0)|(s.reverseLight?8:0)|(this.safe>0?16:0)
-    const tyres=s.ride?.burstMask||0
+    const tires=s.ride?.burstMask||0
     let hits=this.pending
     if(this.scar&&hits.length<5){
       this.scar.row[11]=q(clamp(s.time-this.scar.time,0,1.75))
@@ -147,7 +147,7 @@ export class RoadPair {
     }
     const frame=[this.motion,stamp,id,p.paints[slot],...order,q(s.d),q(s.l),q(s.vel),q(s.sideVel),
       q(wrap(s.yaw)),q(s.rot),q(s.steer),q(s.pitch),q(s.roll),q(s.heave),q(s.brakeLight||0),
-      q(wrap(s.frontWheel)),q(wrap(s.rearWheel)),flags,this.life,this.ack,tyres,q(s.bodyWear),hits]
+      q(wrap(s.frontWheel)),q(wrap(s.rearWheel)),flags,this.life,this.ack,tires,q(s.bodyWear),hits]
     if(this.motion===2)frame.push(runningState(s))
     return JSON.stringify(frame)
   }
@@ -175,21 +175,21 @@ export class RoadPair {
     if(reset||this.age>1.3||abs(t.d-p.d)>9||abs(t.l-p.l)>4.4||p.paused||p.finished){
       for(const key of [...smoothFields,'d','l','yaw'])t[key]=p[key]
       if(reset){
-        t.repairs++;t.engineDamage=0;t.tyreDamage.fill(0)
-        t.time=0;t.lastImpact=null;t.tyres=0;t.burstAt=-Infinity
+        t.repairs++;t.engineDamage=0;t.tireDamage.fill(0)
+        t.time=0;t.lastImpact=null;t.tires=0;t.burstAt=-Infinity
       }
     }
     if(p.scar&&t.lastImpact?.id!==p.scar.id){
       t.lastImpact={...p.scar,time:t.time-p.scar.age-age}
     }
-    if(p.tyres&~t.tyres){
+    if(p.tires&~t.tires){
       t.burstAt=reset||this.age>1.3?-Infinity:t.time-age
-      t.burstCue={mask:p.tyres&~t.tyres,time:t.burstAt}
+      t.burstCue={mask:p.tires&~t.tires,time:t.burstAt}
     }else if(reset)t.burstCue=null
     if(p.running)Object.assign(t,p.running)
     for(let i=0;i<4;i++){
-      if(p.tyres&(1<<i))t.tyreDamage[i]=1
-      else if(p.running)t.tyreDamage[i]=p.running.visualRide.wheels[i].damage
+      if(p.tires&(1<<i))t.tireDamage[i]=1
+      else if(p.running)t.tireDamage[i]=p.running.visualRide.wheels[i].damage
     }
     this.age=age
     this.target=p
@@ -198,7 +198,7 @@ export class RoadPair {
     t.frontWheel=p.frontWheel;t.rearWheel=p.rearWheel
     t.brakeLight=t.brake=p.brake;t.reverseLight=p.reverseLight
     t.paused=p.paused;t.wrecked=p.wrecked;t.finished=p.finished
-    t.tyres=p.tyres;t.bodyWear=p.damage
+    t.tires=p.tires;t.bodyWear=p.damage
     return true
   }
   get solid(){

@@ -139,8 +139,8 @@ test('A rail crease and shredded casing cross the link without jolting the other
     b.tick()
     const t=b.pair.peer,first=t.lastImpact
     assert.ok(first&&first.side===1)
-    assert.ok(t.tyres>0&&t.tyreDamage.some(x=>x===1))
-    assert.ok(!t.tyreDamage[0]&&!t.tyreDamage[2])
+    assert.ok(t.tires>0&&t.tireDamage.some(x=>x===1))
+    assert.ok(!t.tireDamage[0]&&!t.tireDamage[2])
     assert.equal(b.bodyWear,0)
     assert.equal(b.pair.ack,0)
     b.pair.receive(send(a,1110),1150);b.tick()
@@ -152,9 +152,9 @@ test('A rail crease and shredded casing cross the link without jolting the other
     }
     a.recover()
     assert.ok(b.pair.receive(send(a,1430),1440))
-    assert.equal(t.tyres,0)
+    assert.equal(t.tires,0)
     assert.equal(t.lastImpact,null)
-    assert.deepEqual(t.tyreDamage,[0,0,0,0])
+    assert.deepEqual(t.tireDamage,[0,0,0,0])
   }
 })
 test('Paired impact acknowledgements survive a simultaneous cosmetic rail strike',()=>{
@@ -179,7 +179,7 @@ test('The partner can hear real RPM and see each wheel compress, leak and burst 
   const a=player(0,0),b=player(1,1)
   a.pair.motion=2
   a.rpm=6510;a.driveLoad=.892;a.hand=.42;a.slip=.713
-  a.tyreDamage[0]=.647
+  a.tireDamage[0]=.647
   Object.assign(a.ride.wheels[0],{pressure:.705,travel:.012,rotorGlow:.33})
   Object.assign(a.ride.wheels[3],{pressure:0,burst:true,fold:.031,burstAngle:-2.467})
   a.ride.burstMask=8
@@ -190,7 +190,7 @@ test('The partner can hear real RPM and see each wheel compress, leak and burst 
   assert.equal(p.running.visualRide.burstMask,8)
   assert.ok(b.pair.receive(raw,1040))
   const t=b.pair.peer
-  assert.deepEqual(t.tyreDamage,[.647,0,0,1])
+  assert.deepEqual(t.tireDamage,[.647,0,0,1])
   assert.equal(t.rpm,6510)
   assert.equal(t.driveLoad,.892)
   assert.equal(t.hand,.42)

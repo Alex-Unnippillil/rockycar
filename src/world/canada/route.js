@@ -1,4 +1,4 @@
-// Stations in metres along the original driveline. Relief and signs are
+// Stations in meters along the original driveline. Relief and signs are
 // authored to this fictional compression of the westbound corridor.
 export const stages=[
   ['Calgary Foothills','Prairie ranches'],
@@ -44,7 +44,7 @@ export function landmarkClearing(d,l){
   if(l>0&&l<33&&fireTowers.some(([at])=>d>at-36&&d<at+12))return true
   return windpumps.some(([at,x])=>Math.abs(at-d)<10&&Math.abs(l-x)<7)||granaries.some(([at,x])=>Math.abs(at-d)<13&&Math.abs(l-x)<10)
 }
-// Banks expressed as positive distances to the left of the centreline.
+// Banks expressed as positive distances to the left of the centerline.
 // Bridge decks and abutments retain their original survey.
 export const reaches=[
   [618,1122,56,23,'Jumpingpound Creek'],[2740,3210,83,49,'Ghost River'],

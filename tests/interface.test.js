@@ -5,7 +5,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
 import {parseHTML} from 'linkedom'
-import {lineup,garage,colours} from '../src/motor.js'
+import {lineup,garage,colors} from '../src/motor.js'
 import {Drive} from '../src/drive.js'
 import {sections,LENGTH,STAGE} from '../src/route.js'
 import {dial} from '../src/hud.js'
@@ -157,7 +157,7 @@ test('Menus restore selection and keep controller settings, paint, units and vie
   assert.equal(s.carId,1)
   await m.act('paint-6')
   assert.equal(a.prefs.paints[1],6)
-  assert.equal(document.querySelectorAll('.swatch').length,colours.length)
+  assert.equal(document.querySelectorAll('.swatch').length,colors.length)
   key('KeyC')
   assert(m.orbit.azimuth>1.6)
   key('Escape')
@@ -410,7 +410,7 @@ test('All six garage orders persist independently, with both directions and per-
     key('KeyC')
     assert(Math.cos(previousAzimuth)*Math.cos(m.orbit.azimuth)<0)
     key('ArrowRight')
-    assert.equal(a.game.car.tint,(garage[id].tint+1)%colours.length)
+    assert.equal(a.game.car.tint,(garage[id].tint+1)%colors.length)
     key('ArrowDown')
     for(let i=0;i<=id;i++)key('ArrowRight')
     key('ArrowDown');key('ArrowLeft')
@@ -645,17 +645,17 @@ test('Photo starts inside the selected car, protects an exposure and restores th
 
 test('The puncture indicator locates all four corners, separates the warning from the action and clears after repair',()=>{
   const a=app(),h=a.hud,s=a.state
-  s.tyreDamage[0]=1;s.tyreDamage[2]=.58;s.ride.burstMask=1
+  s.tireDamage[0]=1;s.tireDamage[2]=.58;s.ride.burstMask=1
   s.ride.wheels[0].burst=true;s.ride.wheels[0].pressure=0
   h.update(s,330,60)
   const button=by('signal')
   assert.equal(button.hidden,false)
   assert.equal(button.querySelectorAll('svg.axle rect').length,4)
-  assert.equal(button.querySelector('b').textContent,'Front left tyre burst')
+  assert.equal(button.querySelector('b').textContent,'Front left tire burst')
   assert.match(button.getAttribute('aria-label'),/to repair/)
   s.ride.wheels[3].burst=true;s.ride.burstMask=9
   h.update(s,355,60)
-  assert.equal(button.querySelector('b').textContent,'2 tyres burst')
+  assert.equal(button.querySelector('b').textContent,'2 tires burst')
   assert.equal(button.querySelectorAll('rect[fill="#ff6246"]').length,2)
   s.recover()
   h.update(s,426,60)

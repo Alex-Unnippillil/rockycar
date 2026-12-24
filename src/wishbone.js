@@ -43,7 +43,7 @@ export function moveArm(wheel,pitch,roll,heave,contact){
   arm.swing=swing
   const {side}=arm
   // Second-order arc of a 280 mm lower link inclined about 8 degrees.
-  // A shorter upper link inclines the tyre into the arch at full bump.
+  // A shorter upper link inclines the tire into the arch at full bump.
   arm.dx=-side*(stroke*(.14+stroke*1.785)+kingpin*(1-Math.cos(swing)))
   arm.dz=-side*kingpin*Math.sin(swing)
   arm.tilt=side*Math.min(.052,stroke*1.35)

@@ -42,7 +42,7 @@ export function trafficBank(rate,cars){
 
 // Each slot belongs to a physical car, rather than a distance rank.
 // Reproduce its firing order at the frequency heard by a moving observer.
-// A narrow moving source, a wider tyre wake and the head shadow are all
+// A narrow moving source, a wider tire wake and the head shadow are all
 // fed from that slot alone. Silent slots skip the inner loop entirely.
 export class Opponents{
   constructor(rate,bank){

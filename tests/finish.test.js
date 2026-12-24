@@ -21,7 +21,7 @@ function dirt(){
   s.ride.wheels[3].shoulder=.992
   return s
 }
-test('Independent deposits reflect the affected tyres, dry out in cover and clear under the next rain front',()=>{
+test('Independent deposits reflect the affected tires, dry out in cover and clear under the next rain front',()=>{
   const s=dirt()
   run(s,3)
   const p=s.ride.coat

@@ -60,7 +60,7 @@ vec3 localLight(vec3 w,vec3 p,vec3 axis,float brake,float lamps,float grain,vec4
   float blob=(1.-smoothstep(.52,1.26,d))*(1.-smoothstep(1.43,2.52,abs(q.y)));
   float contact=(1.-smoothstep(.76,1.14,d))*(1.-smoothstep(1.742,2.351,abs(q.y)));
   ao=(1.-.91*blob)*(1.-.48*mask)*(1.-.697*contact);
-  // Project the roof, haunches and the tyre contact patches onto the road.
+  // Project the roof, haunches and the tire contact patches onto the road.
   vec2 light=vec2(dot(sun.xz,vec2(-axis.z,axis.x)),dot(sun.xz,axis.xz));
   vec2 top=abs(q+light*2.166);
   vec2 belt=abs(q+light*1.418);

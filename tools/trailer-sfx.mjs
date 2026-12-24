@@ -491,14 +491,14 @@ function score(frames,shots,cues){
         yaw:f.yaw??0,sideVel:f.sideVel??0,rain:unit(f.rain??0),hand:unit(f.hand??0),
         frontSlip:f.frontSlip??0,rearSlip:f.rearSlip??0,
         bodyWear:unit(f.bodyWear??0),curb:unit(f.curb??0),engineDamage:unit(f.engineDamage??0),
-        tyreDamage:f.tyreDamage,scrape:unit(f.scrape??0),grinding:unit(f.grinding??0),
+        tireDamage:f.tireDamage,scrape:unit(f.scrape??0),grinding:unit(f.grinding??0),
         wrecked,wreckTime,contact:damage})
       const p=state.sample(s,f.interior?4:0).slice()
       p[0]=clamp(rpm,256,model.redline)
       p[10]*=live
       if(damage?.fire===false||f.fire===false)p[17]=0
       // An approaching car exposes the induction before the exhaust takes
-      // over at the pass. Let the tyre wash peak under the microphone.
+      // over at the pass. Let the tire wash peak under the microphone.
       p[34]=.477*smooth(-4,-38,pose.radial)
       p[20]=min(1.13,p[20]+.216*pose.wash)
       if(!p.every(Number.isFinite))throw Error('Non-finite sound controls on frame '+i)

@@ -24,8 +24,8 @@ export function designFor(saved){
     return Number.isInteger(choice)&&choice>=0&&choice<choices.length?choice:0
   })
 }
-export function normalizedPaint(colours,i,value){
-  return Number.isInteger(value)&&value>=0&&value<colours.length?value:i
+export function normalizedPaint(colors,i,value){
+  return Number.isInteger(value)&&value>=0&&value<colors.length?value:i
 }
 export const liveryShader=/*glsl*/`
 uniform vec4 coachFinish;

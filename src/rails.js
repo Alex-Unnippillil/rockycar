@@ -26,7 +26,7 @@ export class RailHistory {
     return (x+(y-x)*(.5*(d-a)))*.89
   }
   offset(d,side){
-    // A solid curb or bridge coping still supports the tyre even when
+    // A solid curb or bridge coping still supports the tire even when
     // the beam above has yielded.
     if(!this.nodes.size||side>0||ranges(d,bridges,6))return 0
     return this.shift(d,side)

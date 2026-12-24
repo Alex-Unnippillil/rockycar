@@ -19,14 +19,14 @@ function rollingStock(){
     for(const side of [-1,1]){
       box(x,.506,side*.832,3.27,.188,.194,metal)
       for(const t of [-1,1]){
-        const centre=x+t*1.116
-        const point=(i,r)=>new Vector3(centre+r*Math.cos(i*Math.PI/6),.456+r*Math.sin(i*Math.PI/6),side*.829)
+        const center=x+t*1.116
+        const point=(i,r)=>new Vector3(center+r*Math.cos(i*Math.PI/6),.456+r*Math.sin(i*Math.PI/6),side*.829)
         const pivot=point(0,0)
         for(let i=0;i<12;i++){
           const a=side===1?i:12-i,k=side===1?a+1:a-1
           b.face(point(a,.458),point(k,.458),pivot,pivot,ink)
         }
-        box(centre,.456,side*.937,.32,.29,.216,metal)
+        box(center,.456,side*.937,.32,.29,.216,metal)
       }
     }
   }

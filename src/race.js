@@ -35,7 +35,7 @@ function weather(s,t){
   t.sampleWater=s.sampleWater
 }
 
-// Use the same engine, tyres, gearbox, brakes, active aero and suspension
+// Use the same engine, tires, gearbox, brakes, active aero and suspension
 // as Drive. The speed alias exposes the ordinary traffic collision API.
 class Opponent {
   constructor(s,i,level){

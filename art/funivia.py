@@ -165,7 +165,7 @@ class Finish:
 
 
 IRON = Finish('Phosphated steel', (42, 48, 51), 1)
-TYRE = Finish('Roller tread', (22, 23, 24))
+TIRE = Finish('Roller tread', (22, 23, 24))
 SLATE = Finish('Fascia', (64, 71, 74), 1)
 ZINC = Finish('Galvanised', (142, 153, 158), 1)
 SILVER = Finish('Polished edge', (207, 213, 214), 1)
@@ -319,7 +319,7 @@ def shell(part, sections, divisions):
             bi.append(part.vertex(upper[i], normal, material))
         for i in range(len(ai)):
             part.quad(ai[i-1], ai[i], bi[i], bi[i-1])
-    part.face(TYRE, loops[0][::-1], (0,0,-1))
+    part.face(TIRE, loops[0][::-1], (0,0,-1))
     part.face(SLATE, loops[-1], Z)
 
 
@@ -357,7 +357,7 @@ def cabin_shape(level):
             (LIVERY, -4.45, 1.21, 1.09, .26),
             (CREAM,  -3.91, 1.315, 1.192, .33),
             (LIVERY, -3.839, 1.322, 1.197, .339),
-            (TYRE,   -3.74, 1.325, 1.204, .34),
+            (TIRE,   -3.74, 1.325, 1.204, .34),
             (GLASS,  -3.682, 1.337, 1.21, .35),
             (LIVERY, -2.245, 1.252, 1.135, .32),
             (IRON,   -2.043, 1.197, 1.081, .3),
@@ -366,23 +366,23 @@ def cabin_shape(level):
         shell(car, [
             (SLATE,  -4.639, .992, .879, .24),
             (IRON,   -4.58, 1.131, 1.029, .274),
-            (TYRE,   -4.51, 1.197, 1.071, .291),
+            (TIRE,   -4.51, 1.197, 1.071, .291),
             (LIVERY, -4.432, 1.216, 1.092, .296),
             (LIVERY, -4.358, 1.248, 1.119, .301),
             (LIVERY, -4.081, 1.297, 1.167, .328),
             (CREAM,  -3.922, 1.313, 1.188, .332),
             (LIVERY, -3.851, 1.322, 1.198, .339),
-            (TYRE,   -3.743, 1.333, 1.205, .343),
+            (TIRE,   -3.743, 1.333, 1.205, .343),
             (GLASS,  -3.685, 1.337, 1.21, .35),
             (GLASS,  -3.159, 1.336, 1.207, .351),
-            (TYRE,   -2.248, 1.254, 1.137, .32),
+            (TIRE,   -2.248, 1.254, 1.137, .32),
             (LIVERY, -2.198, 1.241, 1.123, .313),
             (LIVERY, -2.102, 1.221, 1.098, .302),
             (IRON,   -2.041, 1.19, 1.077, .298),
             (SLATE,  -1.978, 1.162, 1.019, .29),
             (SLATE,  -1.934, 1.069, .952, .281)], 3)
     for s in (-1, 1):
-        car.ribbon(TYRE, (s*1.345, 0, -3.75), (s*1.277, 0, -2.221), (0,.091,0))
+        car.ribbon(TIRE, (s*1.345, 0, -3.75), (s*1.277, 0, -2.221), (0,.091,0))
         for x in (-.87, .87):
             car.ribbon(IRON, (x, s*1.231, -3.746), (x*.953, s*1.151, -2.223), (.069,0,0))
         if level == 1:
@@ -390,9 +390,9 @@ def cabin_shape(level):
         # The two sliding doors carry a narrow interlock and illuminated
         # push plates. Ski tubes sit below the sill on the opposite face.
         for y in (-.744,.744):
-            car.ribbon(TYRE, (s*1.346, y, -3.753), (s*1.269, y, -2.22), (0,.058,0))
-            car.ribbon(TYRE, (s*1.339, y, -3.773), (s*1.239, y, -4.454), (0,.029,0))
-        car.ribbon(TYRE, (s*1.338, 0, -3.735), (s*1.226, 0, -4.44), (0,.043,0))
+            car.ribbon(TIRE, (s*1.346, y, -3.753), (s*1.269, y, -2.22), (0,.058,0))
+            car.ribbon(TIRE, (s*1.339, y, -3.773), (s*1.239, y, -4.454), (0,.029,0))
+        car.ribbon(TIRE, (s*1.338, 0, -3.735), (s*1.226, 0, -4.44), (0,.043,0))
         car.ribbon(SILVER, (s*1.354, .036, -3.74), (s*1.285, .036, -2.22), (0,.015,0))
         car.box(CREAM, (s*1.352, .126, -3.668), (.023,.112,.129))
         car.box(IRON, (0, s*1.151, -2.34), (1.567,.044,.169))
@@ -420,7 +420,7 @@ def cabin_shape(level):
     if level == 2:
         car.tube(ZINC, (.42,0,0), (.605,0,0), .168, 8, ends=True)
         for s in (-1,1):
-            car.beam(TYRE, (.48,.132*s,-.506), (.1,.452*s,-1.914), .064)
+            car.beam(TIRE, (.48,.132*s,-.506), (.1,.452*s,-1.914), .064)
             grip.box(IRON, (.028,s*.293,.08), (.233,.149,.159))
             grip.tube(ZINC, (-.129,.395*s,.163), (.176,.395*s,.163), .101, 6, ends=True)
     return [car, grip]
@@ -571,7 +571,7 @@ def monopole(number, t, base, bottom):
     m.box(SLATE,(side*.774,0,lo+1.255),(.271,.62,.912))
     m.box(ALLOY,(side*.94,0,lo+1.248),(.065,.581,.862))
     m.face(ORANGE,[(side*.975,-.178,lo+1.164),(side*.975,.178,lo+1.164),(side*.975,.0,lo+1.484)])
-    m.ribbon(TYRE,(side*.979,-.06,lo+1.231),(side*.979,.043,lo+1.371),(0,.056,0))
+    m.ribbon(TIRE,(side*.979,-.06,lo+1.231),(side*.979,.043,lo+1.371),(0,.056,0))
     tower_ladder(m,lo+.105,head-1.024,.701,.402)
     work_platform(m,head-1.809,1.229,1.126)
     pylon_number(m,number,lo+5.25,-1.519)
@@ -665,7 +665,7 @@ def support(number):
                 m.beam(SLATE,add(prev,(-s*.331,0.,-.317)),add(fork,(-s*.331,.0,-.317)),.206,.229)
         m.level = 1
         for pos in rollers:
-            m.tube(TYRE,add(pos,(-s*.119,0.,0.)),add(pos,(s*.119,.0,.0)),.232,9,ends=True)
+            m.tube(TIRE,add(pos,(-s*.119,0.,0.)),add(pos,(s*.119,.0,.0)),.232,9,ends=True)
             m.level = 2
             m.tube(ALLOY,add(pos,(s*.116,0.,0.)),add(pos,(s*.154,.0,.0)),.163,8)
             m.wheel(ROLLER,add(pos,(s*.154,0.,0.)),Y,mul(Z,s),.163,8)
@@ -766,7 +766,7 @@ def machinery(m, summit):
         m.box(DEEP_GLASS,(s*8.062,-1.948,-1.325),(.224,12.631,3.126))
         m.box(RED,(s*6.681,-8.835,1.123),(2.703,.128,.321))
     m.box(IRON,(0,-1.473,2.843),(16.428,17.828,.784))
-    m.tube(TYRE,(0,0,-.086),(0,0,.168),3.321,28,ends=True)
+    m.tube(TIRE,(0,0,-.086),(0,0,.168),3.321,28,ends=True)
     m.tube(IRON,(0,0,-.183),(0,0,.298),2.931,20,ends=True)
     m.tube(SLATE,(0,0,-.31),(0,0,2.641),.619,10,ends=True)
     m.wheel(BULLWHEEL,(0,0,-.194),X,mul(Y,-1),2.853,24)
@@ -775,7 +775,7 @@ def machinery(m, summit):
     m.level = 1
     m.box(ALLOY,(0,-4.739,-5.271),(3.001,9.454,1.038))
     for s in (-1,1):
-        # Cabin opening with rubber seals, access lights and tyre conveyor.
+        # Cabin opening with rubber seals, access lights and tire conveyor.
         m.box(IRON,(s*RADIUS,-4.65,.822),(1.046,9.39,.816))
         m.box(RED,(s*RADIUS,-9.388,.761),(1.245,.203,1.091))
         m.box(LIGHT,(s*RADIUS,-9.511,.617),(.741,.031,.197))
@@ -792,7 +792,7 @@ def machinery(m, summit):
     for s in (-1,1):
         for y in grid(-8.703,-.638,7):
             h = profile(HIGH+y)[0]-54.8+.416
-            m.tube(TYRE,(s*(RADIUS-.475),y,h),(s*(RADIUS+.475),y,h),.198,7)
+            m.tube(TIRE,(s*(RADIUS-.475),y,h),(s*(RADIUS+.475),y,h),.198,7)
         for x in grid(5.632,7.909,10):
             m.beam(TIMBER.shade(1.11),(x*s,-8.779,-5.718),(x*s,-8.779,-4.276),.096)
         for z in (-2.736,-1.372,.227):

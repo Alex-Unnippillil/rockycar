@@ -63,7 +63,7 @@ function vapor(fx,entry,slot,t,dt,player){
   groundCloud(p,car)
 }
 
-function tyreBody(car,state,wheel,side,heat){
+function tireBody(car,state,wheel,side,heat){
   const {x,z}=wheel.position
   at.set(x,.063,z).applyMatrix4(car.matrixWorld)
   at.addScaledVector(across,side*.071)
@@ -73,9 +73,9 @@ function tyreBody(car,state,wheel,side,heat){
     contact:{dv:heat*5.5,plastic:0,pz:z}}
 }
 
-function tyre(fx,entry,i,dt,player){
+function tire(fx,entry,i,dt,player){
   const {state,panel}=entry
-  const damage=state.tyreDamage?.[i]||0
+  const damage=state.tireDamage?.[i]||0
   if(damage<.579)return
   const speed=abs(state.vel??state.speed??0)
   const motion=smooth(2.1,19.5,speed)
@@ -88,17 +88,17 @@ function tyre(fx,entry,i,dt,player){
   if(heat<.13)return
   const rate=(player?1:.58)*(1-.633*fx.wet)
   entry.smoke[i]+=heat*dt*5.32*rate
-  const torn=!!(contact?.burst||state.tyres&(1<<i))
+  const torn=!!(contact?.burst||state.tires&(1<<i))
   entry.chips[i]+=heat*motion*dt*(torn?6.37:1.93)*rate*smooth(.731,.943,damage)
   // Hard contact at the rim is intermittent and tied to the same rolling
-  // flat spot used by the tyre solver. A stationary flat throws no sparks.
+  // flat spot used by the tire solver. A stationary flat throws no sparks.
   const wheel=panel.car.rims[(i+2)%4]
   const phase=wheel.rotation.x
   const bare=smooth(.879,.977,damage)*motion*smooth(.368,.983,sin(-phase))*smooth(.651,.94,flat)
   entry.spark[i]+=bare*dt*(torn?43.2:14.8)*rate
   if(entry.smoke[i]<1&&entry.spark[i]<1&&entry.chips[i]<1)return
   const side=i%2?1:-1
-  const e=tyreBody(panel.car,state,wheel,side,heat)
+  const e=tireBody(panel.car,state,wheel,side,heat)
   if(entry.smoke[i]>=1){
     entry.smoke[i]--
     if(fx.plumes.active.length<fx.plumes.capacity-6){
@@ -107,7 +107,7 @@ function tyre(fx,entry,i,dt,player){
       drift.addScaledVector(up,.46+.719*r()).addScaledVector(e.n,.528+.46*r())
       const p=fx.cloud(e.p,drift,.234+.24*r(),.36+.44*r(),0,.52,.084+.163*heat)
       p.attached=true
-      p.kind='tyre'
+      p.kind='tire'
       groundCloud(p,panel.car)
     }
   }
@@ -156,7 +156,7 @@ export class WearTrails{
       row.temp[i]=.36+.44*rolling
       if(!emit||w?.burstAge>.35)continue
       across.set(1,0,0).applyQuaternion(car.quaternion)
-      const e=tyreBody(car,state,wheel,side,1)
+      const e=tireBody(car,state,wheel,side,1)
       e.p.addScaledVector(e.u,.119)
       e.casing=true
       e.lift=1.5
@@ -179,8 +179,8 @@ export class WearTrails{
     const engine=state.engineDamage??0
     const front=f.pz<-.932&&f.load>7.23
     const rear=f.pz>.61&&f.load>8.66
-    const tyres=state.tyreDamage?.some(d=>d>.435)
-    if(!front&&!rear&&!tyres&&engine<.349)return
+    const tires=state.tireDamage?.some(d=>d>.435)
+    if(!front&&!rear&&!tires&&engine<.349)return
     const row=this.contact(panel,state)
     if(fire)row.fireUntil=time+2.617
     if(front){
@@ -192,13 +192,13 @@ export class WearTrails{
       const life=engine>.391&&!state.wrecked?Infinity:2.74+3.26*oil
       outlet(row,'oil',f,oil,life,time)
     }
-    if(tyres)panel.pressure(state)
+    if(tires)panel.pressure(state)
   }
   step(fx,s,dt){
     const delta=dt>.35?0:min(.097,dt)
     for(const [panel,row] of this.sources){
       const {state}=row
-      if(panel.disposed||state.active===false||!panel.damaged&&!state.tyres&&!state.ride?.burstMask){
+      if(panel.disposed||state.active===false||!panel.damaged&&!state.tires&&!state.ride?.burstMask){
         this.sources.delete(panel)
         continue
       }
@@ -214,9 +214,9 @@ export class WearTrails{
         forward.set(0,0,-1).applyQuaternion(car.quaternion)
         vapor(fx,row,'oil',fx.time,delta,player)
         vapor(fx,row,'water',fx.time,delta,player)
-        for(let i=0;i<4;i++)tyre(fx,row,i,delta,player)
+        for(let i=0;i<4;i++)tire(fx,row,i,delta,player)
       }
-      if(!row.oil&&!row.water&&!state.tyreDamage?.some(d=>d>.435))this.sources.delete(panel)
+      if(!row.oil&&!row.water&&!state.tireDamage?.some(d=>d>.435))this.sources.delete(panel)
     }
   }
 }

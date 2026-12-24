@@ -23,7 +23,7 @@ function fixture(car=0,vel=0,d=98,l=1.38){
 function near(a,b,tolerance=1e-8){
   assert.ok(abs(a-b)<=tolerance,a+' differs from '+b+' by more than '+tolerance)
 }
-// A tyre rig with controlled speed and no body acceleration. Move it by
+// A tire rig with controlled speed and no body acceleration. Move it by
 // distance, bypassing engine and steering to isolate the suspension.
 function sample(s,dt=TICK){
   s.lamps=tunnelShade(s.d)
@@ -57,7 +57,7 @@ test('The four water queries follow the tread offsets at yaw on every chassis',(
   }
 })
 
-test('Surface data survives reset, recovery and body replacement, tyre memory does not',()=>{
+test('Surface data survives reset, recovery and body replacement, tire memory does not',()=>{
   const s=fixture(0,27)
   const water=()=>1
   s.sampleWater=water
@@ -188,7 +188,7 @@ test('Crossing a bridge recess excites each axle in order, even between 120 Hz s
   }
 })
 
-test('Centre stripes, gutter and gravel only affect the tyres actually touching them',()=>{
+test('Centre stripes, gutter and gravel only affect the tires actually touching them',()=>{
   const s=fixture(0,29)
   const x=s.ride.track*.5
   const z=s.ride.wheels[0].z

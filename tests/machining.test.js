@@ -33,7 +33,7 @@ for(const data of masters){
   })
   const car=new Motor(data,{},common,0)
   const {x:lip,y:radius,z:width}=car.params.wheelFinish.value
-  test(label+' carries the nominal tyre size between the raised lettering and the mould split',()=>{
+  test(label+' carries the nominal tire size between the raised lettering and the mould split',()=>{
     const centre=.5*(lip+radius-.009)
     const walls=parts.filter(p=>p.m===6).map(p=>p.x)
     const section=Math.max(...walls)-Math.min(...walls)

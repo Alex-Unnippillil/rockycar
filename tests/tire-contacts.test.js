@@ -27,7 +27,7 @@ function sample(s,dt=TICK){
   return sampleRide(s,cfg,dt,abs(s.vel),1,0,cfg.front,9.81)
 }
 
-test('A parked chassis pushed broadside slides on the tyres before the parking assist engages',()=>{
+test('A parked chassis pushed broadside slides on the tires before the parking assist engages',()=>{
   function slide(id,wetness,side){
     const s=car(id,0,-1.4*side,wetness)
     const start=s.l
@@ -65,7 +65,7 @@ test('Yaw rotates the velocity frame without injecting energy into a high-rate s
   }
 })
 
-test('Each tyre stays within its own grip limit under simultaneous steering, power and braking',()=>{
+test('Each tire stays within its own grip limit under simultaneous steering, power and braking',()=>{
   for(let id=0;id<3;id++){
     const s=car(id,43)
     s.sampleWater=l=>Number(l>1.38)
@@ -87,7 +87,7 @@ test('Each tyre stays within its own grip limit under simultaneous steering, pow
 })
 
 // Fixed alignment and grade let the controlled surface be the only
-// difference. The real engine, four tyres, aero and ABS remain in the loop.
+// difference. The real engine, four tires, aero and ABS remain in the loop.
 function brakeRig(id,mask){
   const s=car(id,200/3.6)
   s.sampleWater=mask
@@ -106,7 +106,7 @@ function brakeRig(id,mask){
   assert.ok(s.vel<=100/3.6)
   return {distance,skim,turn,leftHeat,rightHeat}
 }
-test('At high speed deep water lengthens braking, with symmetric pull toward the firmer tyre',()=>{
+test('At high speed deep water lengthens braking, with symmetric pull toward the firmer tire',()=>{
   for(let id=0;id<3;id++){
     const damp=brakeRig(id,null),deep=brakeRig(id,()=>1)
     assert.equal(damp.skim,0)
@@ -130,7 +130,7 @@ test('A moderate puncture loses pressure over time, a ruptured casing fails imme
       if((j+1)%(30*substeps)===0)sampled.push(w.pressure)
     }
     for(const i of [0,2,3]){
-      assert.equal(s.tyreDamage[i],0)
+      assert.equal(s.tireDamage[i],0)
       assert.equal(s.ride.wheels[i].pressure,1)
     }
     s.recover()
@@ -222,7 +222,7 @@ test('Inside and outside slip follow the uprights in both directions and relax w
   assert.ok(responses[1]>responses[0]&&responses[0]>responses[2])
 })
 
-test('Engine drag loads driven tyres without applying service brakes',()=>{
+test('Engine drag loads driven tires without applying service brakes',()=>{
   for(let id=0;id<3;id++){
     const s=car(id,28,0,0)
     stepChassis(s,{},TICK)

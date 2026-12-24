@@ -152,7 +152,7 @@ export class ContactTrails{
     // These are transparent passes. A late decal otherwise cuts through
     // a nearer plume because the plume never writes the depth buffer.
     this.tracks=new Pool(scene,this.u,'Contact patches',capacity,['startEdge','endEdge','sideways','density'],tracesVertex,tracesFragment,78)
-    this.spray=new Pool(scene,this.u,'Tyre mist',count,['origin','impulse','profile'],hazeVertex,hazeFragment,186)
+    this.spray=new Pool(scene,this.u,'Tire mist',count,['origin','impulse','profile'],hazeVertex,hazeFragment,186)
     this.prints=Array.from({length:4},footprint)
     this.rnd=random(75422)
     this.previousTime=-1

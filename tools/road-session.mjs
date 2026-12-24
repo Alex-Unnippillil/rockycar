@@ -765,7 +765,7 @@ try{
     result.events=await page.evaluate(()=>events)
     console.log('Longest frames',result.events.slice().sort((a,b)=>b.ms-a.ms).slice(0,3))
     assert(result.shots.contact.damage>0)
-  }else if(scenario==='tyres'){
+  }else if(scenario==='tires'){
     const view={azimuth:1.28,radius:5.2,height:.58,pitch:.158,fov:33}
     for(const id of [0,1,2]){
       await setup({d:100,car:id,weather:1,sky:0})
@@ -777,7 +777,7 @@ try{
         await freezeShot(3,view)
         app.hud.update(state,performance.now(),0)
         return {mask:state.ride.burstMask,particles:game.crashes.fragments.active.length,
-          delta:state.contact?.deltaV,fold:[...game.car.params.tyreFold.value],text:document.querySelector('#signal').textContent}
+          delta:state.contact?.deltaV,fold:[...game.car.params.tireFold.value],text:document.querySelector('#signal').textContent}
       },{view})
       console.log('Sidewall',id,status)
       assert.ok(status.mask&&status.fold.some(v=>v>.005)&&status.particles)
@@ -813,7 +813,7 @@ try{
         app.hud.root.hidden=false
         app.hud.update(state,performance.now(),0)
         await freezeShot(2)
-        return [state.ride.burstMask,...game.car.params.tyreFold.value,Number(!document.getElementById('signal').hidden)]
+        return [state.ride.burstMask,...game.car.params.tireFold.value,Number(!document.getElementById('signal').hidden)]
       })
       assert.ok(repaired.every(v=>v===0))
     }

@@ -262,7 +262,7 @@ export class PowerUnit{
     const distant=Math.min(1,Math.max(0,7.8125*(1-hear)-2.94*front-cab))
     const rearPosition=.836-.108*distant
     // Part throttle closes the bypass. The exhaust has to compete
-    // with stronger tyre and mirror wash at cruising speed.
+    // with stronger tire and mirror wash at cruising speed.
     const moving=Math.min(1,speed*1.93)*(id===2?.767:1)
     const meshGain=(.339+.661*torque)*(1-.39*closing)
     // The meshing rate follows the current input shaft and its pinion.

@@ -57,7 +57,7 @@ export function rangeMaterial(u){
       if(n.y<0.)n=-n;
       vec3 v=P-cameraPosition;
       float d=max(.01,length(v)); v/=d;
-      // Keep bedding, avalanche chutes and treeline in the same metres
+      // Keep bedding, avalanche chutes and treeline in the same meters
       // from the road, the lookout and the free camera.
       vec2 bed=vec2(P.z+.27*P.x,P.y+.23*P.x+.06*P.z);
       vec4 cuts=texture2D(fields,vec2(bed.x*.012,bed.y*.002));
@@ -95,11 +95,11 @@ export function rangeMaterial(u){
       float openSky=(.65+.43*n.y)*(1.-.44*pocket);
       vec3 diffuse=bounce*openSky*mix(vec3(.874,.961,1.08),vec3(1.),rainCloud);
       vec3 key=keyLight*(.045+direct*.92)*(1.-.64*pocket);
-      vec3 colour=albedo*(diffuse+key);
-      colour+=keyLight*(.061+.091*dusk)*exposure.y*smoothstep(.15,.85,direct);
+      vec3 color=albedo*(diffuse+key);
+      color+=keyLight*(.061+.091*dusk)*exposure.y*smoothstep(.15,.85,direct);
       float haze=1.-exp(-d*(.00037+.00015*trees+rainCloud*.0036+hazeBoost));
       haze=mix(haze,.98,smoothstep(2490.,4100.,d));
-      gl_FragColor=vec4(mix(colour,fogTint(v),haze),1.);
+      gl_FragColor=vec4(mix(color,fogTint(v),haze),1.);
     }`})
 }
 export function riverMaterial(u){

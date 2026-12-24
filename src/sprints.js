@@ -1,6 +1,6 @@
 import {world} from './world/world-registry.js'
 
-// Station, offset in road metres, and optional minimum speed in km/h.
+// Station, offset in road meters, and optional minimum speed in km/h.
 // Each start and finish is inside one sector so split records stay separate.
 function course(name,start,length,gold,targets){
   const gates=targets.map(([at,l,speed=0])=>({d:start+at,l,speed}))

@@ -20,7 +20,7 @@ const create=data=>new Motor(data,{},'',0)
 const brakes=car=>car.getObjectByName('Raven · fixed calipers').geometry.attributes.position
 
 // Project the actual exterior panels onto the y,z plane. Bin triangles
-// by height so every measured tyre sample needs only a few candidates.
+// by height so every measured tire sample needs only a few candidates.
 function makeGauge(data){
   const {position:p,finish:f}=data.body.attributes,idx=data.body.index.array
   const point=i=>new Vector3().fromBufferAttribute(p,i)
@@ -46,10 +46,10 @@ function makeGauge(data){
     }
     return x
   }
-  const tyre=data.wheel.attributes,shoulder=[],q=new Vector3()
-  for(let i=0;i<tyre.position.count;i++){
-    if(tyre.finish.getX(i)===6&&tyre.position.getX(i)>.1)
-      shoulder.push(new Vector3().fromBufferAttribute(tyre.position,i))
+  const tire=data.wheel.attributes,shoulder=[],q=new Vector3()
+  for(let i=0;i<tire.position.count;i++){
+    if(tire.finish.getX(i)===6&&tire.position.getX(i)>.1)
+      shoulder.push(new Vector3().fromBufferAttribute(tire.position,i))
   }
   return function measure(transform,r,axle,stats){
     for(const p of shoulder){
@@ -67,7 +67,7 @@ function makeGauge(data){
   }
 }
 
-test('Tyre shoulders clear the outer fenders under braking and full left or right inputs',t=>{
+test('Tire shoulders clear the outer fenders under braking and full left or right inputs',t=>{
   for(const [data] of models){
     const car=create(data),measure=makeGauge(data),s=new Drive()
     const corrected={count:0,over:0},rigid={count:0,over:0}

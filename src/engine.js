@@ -90,7 +90,7 @@ export class MotorSynth{
     }
     // Rendering and physics run on different clocks. Interpolate each
     // parameter over the quantum, with faster response on torque cuts
-    // and tyre impacts than road texture or microphone position.
+    // and tire impacts than road texture or microphone position.
     const slew=this.slew
     if(n!==this.quantum){
       this.quantum=n

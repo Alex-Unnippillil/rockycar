@@ -322,9 +322,9 @@ function checkPatches(bank,stats,rows){
   assert(tire({3:1.04,96:1,97:1}).rms>tire({3:1.04}).rms+1,'Airbrake')
   Object.assign(rows,{dry,skid,flat})
   // Give it an intentionally wrong fallback sampler. The actual four
-  // tyre footprints must always take precedence after a physics tick.
+  // tire footprints must always take precedence after a physics tick.
   s.sampleWater=()=>1;sonic.water=()=>0;s.wetness=1;s.engineDamage=.835
-  s.tyreDamage=[.97,0,0,0]
+  s.tireDamage=[.97,0,0,0]
   for(const [i,w] of s.ride.wheels.entries()){
     Object.assign(w,{load:.25,film:i%2,paint:i===1?1:0,shoulder:i===0?1:0,rotorC:740})
   }
@@ -344,7 +344,7 @@ function checkPatches(bank,stats,rows){
   rows.rival=close
 }
 
-// Use the real six-car grid, driver torque cuts and tyre telemetry.
+// Use the real six-car grid, driver torque cuts and tire telemetry.
 // Keep the run short. A further isolated block covers the simultaneous
 // signals possible in a wet guardrail accident.
 function checkGrid(bank,stats,rows,clips){
@@ -383,7 +383,7 @@ function checkGrid(bank,stats,rows,clips){
   rows.grid=grid
 
   Object.assign(s,{d:28,l:-3.3,vel:67,rpm:7222,engineDamage:.8,damage:.9,bodyWear:.9,
-    wetness:1,rain:1,driveLoad:1,throttle:1,tyreDamage:[.98,.83,.94,.86],slip:1,
+    wetness:1,rain:1,driveLoad:1,throttle:1,tireDamage:[.98,.83,.94,.86],slip:1,
     abs:.7,frontSlip:.42,rearSlip:.34,scrape:1,grinding:.92,curb:.69,sideVel:7})
   for(const [i,t] of s.nearby.entries()){
     Object.assign(t,{speed:44+i*4,rpm:6241+i*263,driveLoad:1,throttle:1,slip:.81,l:1.55,d:30+(i-2)*5})
@@ -409,7 +409,7 @@ function checkGrid(bank,stats,rows,clips){
 }
 
 // Optional 6.4-second comparison takes. Drive supplies the shaft speed,
-// load, tyre forces, shifts and impacts. These are dry stereo stems
+// load, tire forces, shifts and impacts. These are dry stereo stems
 // before the browser's master, music and wall or glass filters.
 function checkTake(bank,stats,name,id,camera,turn=false){
   const rate=48000,voice=new MotorSynth(rate,bank)

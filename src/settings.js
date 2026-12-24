@@ -32,10 +32,10 @@ export const groups=[
     ['chase','Chase distance','Move both exterior chase cameras closer or farther back.'],
     ['hands','Driver gloves','Show the driver’s hands in the cockpit.'],
     ['sky','Lighting','Journey changes the sun as you drive the route.'],
-    ['weather','Weather','Weather affects visibility, surface moisture and tyre grip.'],
+    ['weather','Weather','Weather affects visibility, surface moisture and tire grip.'],
     ...(canada?[['season','Season','Choose Changing weather for seasonal fronts along the route.']]:[]),
     ['layout','Instruments','Minimal removes the route map and tachometer.'],
-    ['imperial','Speed & distance','Use miles and mph or kilometres and km/h.']
+    ['imperial','Speed & distance','Use miles and mph or kilometers and km/h.']
   ]],
   ['Audio',[
     ['muted','Sound','Mute or restore the entire mix.'],

@@ -1491,7 +1491,7 @@ def flanks():
             return onSide(s,yh+.092*u,zh+.015*v*(1-.38*a)-.006*u,d*(1-.52*a))
         grid('15 · Door  /  grip pocket',seq(-1,1,16),[(-1,.002),(-.66,.004),(.75,.004),(1,.001)],grip,DARK,rev=s<0)
         grid('15 · Door  /  handle',seq(-.902,.894,14),[(-.515,.008),(-.232,.013),(.384,.014),(.748,.008)],grip,PAINT if car!=2 else SILVER,rev=s<0)
-        # Side intake ahead of the rear tyre. A second blade feeds the upper radiator on R.
+        # Side intake ahead of the rear tire. A second blade feeds the upper radiator on R.
         def recess(u,v,d):
             roundness=.112*abs(2*v-1)**8
             v=mix(.046*min(1,abs(2*u-1))**9,1-.046*min(1,abs(2*u-1))**9,v)
@@ -2955,7 +2955,7 @@ def vestaSport():
 
 
 def talonSafari():
-    # Roof basket with slotted deck, straps, spare tyre and dished steel rim.
+    # Roof basket with slotted deck, straps, spare tire and dished steel rim.
     for side in (-1,1):
         for y in (-.575,.068):
             tube('82 · Talon / gutter clamps',[roof(y,.943*side),(.578*side,y,1.371),(.49*side,y,1.397)],
@@ -3025,7 +3025,7 @@ def trim():
         if summit:talonSafari()
         else:strixRally()
     # Final STR1 island. The game slices off the four fixed calipers to move
-    # them with their knuckles, independently of tyre spin or springs.
+    # them with their knuckles, independently of tire spin or springs.
     brakeCalipers()
 
 
@@ -3071,7 +3071,7 @@ def brakeCalipers():
                    0.,0.,.031,.037,.04,.006,IVORY)
 
 
-def tyre(w,r):
+def tire(w,r):
     profile=[(-w*.86,r),(-w*.989,wr*.941),(-w*.73,wr),
              (w*.73,wr),(w,wr*.941),(w*.92,r)] if lod else [
         (-w*.84,r-.004),(-w*.974,r+.014),(-w,wr-.031),
@@ -3100,7 +3100,7 @@ def tyre(w,r):
     mesh('30 · Radial  /  tread sipes',verts,faces,DARK,False)
 
     # The sidewall lettering is subtle vulcanised rubber. Both labels curve with
-    # the tyre and stay on the bead while the whole wheel rotates.
+    # the tire and stay on the bead while the whole wheel rotates.
     centre=.5*(r+wr-.009)
     def stamp(t,h,d):
         a=t/centre
@@ -3144,7 +3144,7 @@ def wheel():
     r=(.262,.273,.221)[car]
     o=(0,0,0)
     spokeCount=(5,7,8)[car] if summit else (6,5,7)[car]
-    tyre(w,r)
+    tire(w,r)
     rotor(r)
     if lod:
         lathe('33 · Metallic lip',o,'x',[(w-.074,r*.93),(w-.001,r),(w+.002,r*.911),(w-.024,r*.87)],SILVER,14)

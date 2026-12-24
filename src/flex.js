@@ -11,8 +11,8 @@ const casings=[
 ]
 
 const casingShader=/*glsl*/`
-uniform vec4 tyrePatch,tyreSpindle,tyreGround,tyreFold,tyreSplit;
-uniform vec3 tyreUp,tyreProfile;
+uniform vec4 tirePatch,tireSpindle,tireGround,tireFold,tireSplit;
+uniform vec3 tireUp,tireProfile;
 void flexCasing(inout vec3 p,inout vec3 n){
   // Rubber plus the raised tread sipes and sidewall type. Neither a body
   // insert nor a caliper shares the translated origin of a wheel mesh.
@@ -20,10 +20,10 @@ void flexCasing(inout vec3 p,inout vec3 n){
   bool torn=finish.x>=18.&&finish.x<=20.;
   bool rim=(finish.x==4.||finish.x==15.||finish.x==17.)&&p.x>.09&&p.x<.17;
   if(!torn && !rim && finish.x!=6. && finish.x!=3.)return;
-  float radius=tyreProfile.x,lip=tyreProfile.y;
+  float radius=tireProfile.x,lip=tireProfile.y;
   float rr=dot(p.yz,p.yz);
   if(rim){
-    if(rr<(lip-.034)*(lip-.034)||rr>(lip+.003)*(lip+.003)||!any(greaterThan(tyreFold,vec4(.001))))return;
+    if(rr<(lip-.034)*(lip-.034)||rr>(lip+.003)*(lip+.003)||!any(greaterThan(tireFold,vec4(.001))))return;
   }else if(!torn&&(rr<=lip*lip || rr>radius*radius+.0002 || abs(p.x)>.17))return;
   vec3 hub=modelMatrix[3].xyz-playerPos;
   float side=dot(hub,vec3(-playerDir.z,0.,playerDir.x));
@@ -33,28 +33,28 @@ void flexCasing(inout vec3 p,inout vec3 n){
   // Use the final wheel matrix. A collision can bend the upright after
   // the suspension pose, but before this frame is drawn. Divide through
   // by radial scale to work in the canonical rear-wheel coordinates.
-  float invScale=front?tyreProfile.z:1.;
-  vec3 down=-(tyreUp*mat3(modelMatrix))*invScale;
+  float invScale=front?tireProfile.z:1.;
+  vec3 down=-(tireUp*mat3(modelMatrix))*invScale;
   if(torn){
     // Flaps roll with the cut. A projecting end pinned to the pavement
     // spreads sideways instead of clipping through the road.
-    float over=max(0.,dot(p,down)-(dot(hub,tyreUp)-.0083)*invScale);
+    float over=max(0.,dot(p,down)-(dot(hub,tireUp)-.0083)*invScale);
     p-=down*over;
     p.x+=.39*over;
     return;
   }
-  float stroke=tyrePatch[i];
+  float stroke=tirePatch[i];
   float invR=inversesqrt(rr);
   vec3 radial=vec3(0.,p.yz*invR);
   float slope=dot(radial,down);
   // A separated belt buckles around the original cut as the carcass
   // rotates. At the bottom the folded sidewall is forced flat by the
   // road. Moulding, raised lettering and tread all use this deformation.
-  float folded=tyreFold[i]*invScale;
+  float folded=tireFold[i]*invScale;
   if(folded>.0001){
     float rr0=rr*invR;
     float band=smoothstep(lip,lip+.022,rr0);
-    float theta=tyreSplit[i];
+    float theta=tireSplit[i];
     vec2 axis=-vec2(cos(theta),sin(theta));
     float seam=dot(axis,radial.yz);
     float s=dot(vec2(axis.y,-axis.x),radial.yz);
@@ -91,10 +91,10 @@ void flexCasing(inout vec3 p,inout vec3 n){
   float u=clamp((slope-.54)*2.5,0.,1.);
   float sector=u*u*(3.-2.*u);
   float ds=15.*u*(1.-u);
-  float rise=abs(down.x)>.0001?max(0.,dot(hub,tyreUp)-tyreSpindle[i])*invScale:0.;
+  float rise=abs(down.x)>.0001?max(0.,dot(hub,tireUp)-tireSpindle[i])*invScale:0.;
   float sag=radius*(1.-slope)-down.x*p.x+rise;
   float t=clamp(.5+(sag-stroke)*1.25/stroke,0.,1.);
-  float base=tyreGround[i]*invScale*smoothstep(0.,.0016,stroke);
+  float base=tireGround[i]*invScale*smoothstep(0.,.0016,stroke);
   float drop=base+mix(sag,stroke,t)-.4*stroke*t*(1.-t);
   float span=max(.008,radius-.010-lip);
   float wall=min(1.,(r-lip)/span);
@@ -135,14 +135,14 @@ function wheelShader(source){
   if(!face)return
   const start=face.index+face[0].length
   const head=source.slice(0,start).replace(/void\s+main\s*\(\s*\)\s*\{/,m=>casingShader+m)
-  const tail=source.slice(start).replace(/\bposition\b/g,'tyrePoint').replace(/\bnormal\b/g,'tyreNormal')
+  const tail=source.slice(start).replace(/\bposition\b/g,'tirePoint').replace(/\bnormal\b/g,'tireNormal')
   return head+`
-  vec3 tyrePoint=position,tyreNormal=normal;
-  flexCasing(tyrePoint,tyreNormal);`+tail
+  vec3 tirePoint=position,tireNormal=normal;
+  flexCasing(tirePoint,tireNormal);`+tail
 }
 
 // road.js linearly interpolates the crown between the four lateral cuts
-// on each side. The deck can be a centimetre higher under an inside tyre
+// on each side. The deck can be a centimetre higher under an inside tire
 // than the outside one, even when the chassis is banked with the road.
 // The nominal 9 mm gap is the placement offset in renderer.updateCar.
 function floorAt(w,origin,up,travel,point){
@@ -169,13 +169,13 @@ export function attachFlex(car){
   const point=car.position.clone(),ground=new Float32Array(4)
   const patch=new Float32Array(4),spindle=new Float32Array(4),up=new Float32Array(3)
   material.vertexShader=source
-  material.uniforms.tyreProfile={value:new Float32Array([data.radius,lip,data.radius/data.frontRadius])}
-  material.uniforms.tyrePatch={value:patch}
-  material.uniforms.tyreSpindle={value:spindle}
-  material.uniforms.tyreGround={value:ground}
-  material.uniforms.tyreFold={value:new Float32Array(4)}
-  material.uniforms.tyreSplit={value:new Float32Array(4)}
-  material.uniforms.tyreUp={value:up}
+  material.uniforms.tireProfile={value:new Float32Array([data.radius,lip,data.radius/data.frontRadius])}
+  material.uniforms.tirePatch={value:patch}
+  material.uniforms.tireSpindle={value:spindle}
+  material.uniforms.tireGround={value:ground}
+  material.uniforms.tireFold={value:new Float32Array(4)}
+  material.uniforms.tireSplit={value:new Float32Array(4)}
+  material.uniforms.tireUp={value:up}
   function updateFlex(ride){
     const wheels=ride?.wheels
     // The chassis follows the road grade and bank. Its local Y axis is
@@ -194,8 +194,8 @@ export function attachFlex(car){
       patch[i]=stroke*6*load/(1+2*load)
       spindle[i]=userData.radius+userData.rideOffset
       if(userData.belt)userData.belt.visible=false
-      material.uniforms.tyreFold.value[i]=0
-      material.uniforms.tyreSplit.value[i]=0
+      material.uniforms.tireFold.value[i]=0
+      material.uniforms.tireSplit.value[i]=0
       // Include a quarter millimetre for the crown on the tread lands.
       ground[i]=floorAt(active&&wheels[i],car.position,up,userData.rideOffset,point)+.00025
     }

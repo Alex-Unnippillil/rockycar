@@ -18,7 +18,7 @@ function createCar(rng,d,dir){
     id,variant,d,sign:dir,l:dir*(1.93+rng()*.164+.49*widening(d)),speed,tint:localTint(id,variant,Math.floor(rng()*8)),
     desired:speed,travel:0,brake:0,coast:0,phase:rng()*6.28,delay:0,passed:false,active:true,
     wrecked:false,sideVel:0,yaw:0,rot:dir*speed*curve(d),steer:0,roll:0,pitch:0,
-    engineDamage:0,tyreDamage:[0,0,0,0],
+    engineDamage:0,tireDamage:[0,0,0,0],
     throttle:.16,targetSpeed:speed,targetLane:2.021*dir
   }
 }

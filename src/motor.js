@@ -16,12 +16,12 @@ import {attachCabin,glazing} from './glazing.js'
 
 import {lineup,garage,platformFor,carFile} from './vehicles.js'
 export {lineup,garage}
-export const colours=[
+export const colors=[
   ['Titanium','#626a76'],['Maple red','#d22a18'],['Larch gold','#fab128'],['Black spruce','#0c5850'],
   ['Porcelain','#d6d3cc'],['Midnight','#15191f'],['Glacier blue','#19639f'],['Fireweed','#6f1223'],
 ]
 export function paint(p){
-  const rgb=typeof p==='string'?p:colours[p][1]
+  const rgb=typeof p==='string'?p:colors[p][1]
   return new T.Color(rgb).convertLinearToSRGB()
 }
 export async function vehicleData(id,lite=false){

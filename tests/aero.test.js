@@ -39,7 +39,7 @@ test('All garage choices reuse both linked programs and retain independent wing 
     assert.match(car.material.vertexShader,/if\(wingPose.y==0.\)return;/)
     assert.deepEqual(pose(car),parked)
     assert.deepEqual(pins(car),still)
-    assert.notEqual(uniforms(car).tyreProfile,uniforms(player[0]).tyreProfile)
+    assert.notEqual(uniforms(car).tireProfile,uniforms(player[0]).tireProfile)
   }
   for(const p of panels)p.dispose()
   for(const car of player)car.material.dispose()

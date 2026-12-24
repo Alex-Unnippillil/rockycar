@@ -99,9 +99,9 @@ function tornTread(data,lip){
 export function showTear(car,wheel,theta){
   const u=wheel.userData
   if(!u.belt){
-    const {tyreProfile}=car.material.uniforms
-    if(!tyreProfile||!wheel.add)return
-    const geo=tornTread(car.data,tyreProfile.value[1])
+    const {tireProfile}=car.material.uniforms
+    if(!tireProfile||!wheel.add)return
+    const geo=tornTread(car.data,tireProfile.value[1])
     const mesh=new Mesh(geo,car.material)
     mesh.layers.mask=wheel.layers.mask
     mesh.name='Separated tread and ply cords'

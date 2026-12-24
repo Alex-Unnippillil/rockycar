@@ -1,4 +1,4 @@
-// Tyres and wind use their own random stream. Moving another vehicle
+// Tires and wind use their own random stream. Moving another vehicle
 // or changing exhausts never changes the road under the listener.
 export class RoadNoise{
   constructor(rate,bank){
@@ -44,7 +44,7 @@ export class RoadNoise{
     let brake=x[85],hand=x[86],slipF=x[87],slipR=x[88]
     let left=x[89],right=x[90],paintL=x[91],paintR=x[92],stepL=x[93],stepR=x[94]
     let heat=x[95],wing=x[96],spoiler=x[97],drift=x[98],rail=x[99],under=x[100],grind=x[101]
-    // Hub and tyre cavity modes differ slightly with cornering load.
+    // Hub and tire cavity modes differ slightly with cornering load.
     const rad=2*Math.PI*dt
     const hubL=rad*(211-lean*14),hubR=rad*(219+lean*14)
     const fast=rad*(987+163*speed+105*slipF+67*abs)
@@ -83,7 +83,7 @@ export class RoadNoise{
       const dryL=this.roadL-this.windL,dryR=this.roadR-this.windR
       const mistL=this.wetL-this.roadL,mistR=this.wetR-this.roadR
       // Suspension paths. A flat spot returns once per revolution on
-      // the affected corner. A locked rear tyre loses this periodicity.
+      // the affected corner. A locked rear tire loses this periodicity.
       this.front+=f;this.rear+=r
       this.pump+=dt*(12.42+4.9*this.gust+3.2*abs)
       if(this.front>=1)this.front--

@@ -77,7 +77,7 @@ function local(a,x,y,nx,ny){
     normal:[-a.r*nx+a.c*ny,0,-(a.c*nx+a.r*ny)]
   }
 }
-// A direct strike through the wheel arch can collapse a tyre while a
+// A direct strike through the wheel arch can collapse a tire while a
 // bumper hit spreads through the crash structure. Rear and mid-engine cars
 // protect the powertrain better against nose impacts than rear intrusions.
 // Each blow consumes a fraction of the remaining integrity.
@@ -86,17 +86,17 @@ export function mechanicalDamage(s,id,point,dv){
   const [x,,z]=point,edge=lineup[id].edge
   const corner=smooth(.29,.91,abs(x)/edge)
   const severity=smooth(1.35,13.4,dv)
-  const tyres=s.tyreDamage??=[0,0,0,0]
+  const tires=s.tireDamage??=[0,0,0,0]
   for(let i=x>0?1:0;i<4;i+=2){
     const axle=s.ride?.wheels[i].z??(i<2?-1.24:1.36)
-    // The solver touches a bumper corner before the tyre. As the end
+    // The solver touches a bumper corner before the tire. As the end
     // structure collapses it drives the liner into the near shoulder.
     // Door hits and a small nudge have no longitudinal crush travel.
     const crush=Math.sign(z)===Math.sign(axle)?.67*smooth(5.2,12.25,dv)*smooth(.56,1.58,abs(z)):0
     const proximity=1-smooth(.22,1.61,abs(z-axle)-crush)
     // No failure at the opposite axle from a localized wheel-arch hit.
     const hit=clamp(corner*severity*1.154*proximity,0,1)
-    tyres[i]+=(1-tyres[i])*hit
+    tires[i]+=(1-tires[i])*hit
   }
   const zone=.284+.716*smooth(-.86,id===1 ? .71:1.15,z)
   const damage=smooth(2.85,17.2,dv)*zone*(1-.231*corner)
@@ -121,7 +121,7 @@ function apply(a,x,y,jx,jy){
   const s=a.s
   const u=(a.c*jx+a.r*jy)*a.im
   const v=(-a.r*jx+a.c*jy)*a.im
-  // Apply equal and opposite impulses before the tyre solver takes over.
+  // Apply equal and opposite impulses before the tire solver takes over.
   // Per-body velocity clamps here would lose momentum on oblique impacts.
   if(a.isPlayer)s.vel+=u
   else s.speed+=u

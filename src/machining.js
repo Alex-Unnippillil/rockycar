@@ -37,7 +37,7 @@ float sizeStamp(vec2 p,float aa){
   return inkBand(min(max(a,abs(x)-.0037),b),0.,.0011,aa);
 }
 
-vec3 radialTyre(vec3 c,int m,vec3 ambient,vec3 reflection,float shade,float r,float aa){
+vec3 radialTire(vec3 c,int m,vec3 ambient,vec3 reflection,float shade,float r,float aa){
   float lip=wheelFinish.x,radius=wheelFinish.y,width=wheelFinish.z;
   float wall=smoothstep(.807*width,.978*width,vLocal.x);
   float wet=sat(.71*damp+.67*rain);

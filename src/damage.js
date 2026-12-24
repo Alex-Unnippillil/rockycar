@@ -542,40 +542,40 @@ export class PanelDamage {
     this.car.updateCalipers?.()
   }
   pressure(state){
-    // A pinched tyre lowers the spindle and widens the loaded contact.
-    // The existing tyre deformer then flattens only the rubber, leaving
+    // A pinched tire lowers the spindle and widens the loaded contact.
+    // The existing tire deformer then flattens only the rubber, leaving
     // the forged rim, disc and fixed caliper at their original diameter.
     const car=this.car
-    if(!car?.updateFlex||!state.tyreDamage)return
-    if(!this.deflated&&!state.tyreDamage.some(x=>x>.435))return
+    if(!car?.updateFlex||!state.tireDamage)return
+    if(!this.deflated&&!state.tireDamage.some(x=>x>.435))return
     if(!this.hubs)this.captureHubs()
-    this.tyreRide=state.visualRide??state.ride
+    this.tireRide=state.visualRide??state.ride
     // Rebuild load-dependent values before applying the extra deflection.
     // Photo/paused updates and repair must never accumulate uniform drift.
-    car.updateFlex(this.tyreRide)
-    const {tyreGround,tyrePatch,tyreSpindle,tyreProfile,tyreFold,tyreSplit}=car.material.uniforms
+    car.updateFlex(this.tireRide)
+    const {tireGround,tirePatch,tireSpindle,tireProfile,tireFold,tireSplit}=car.material.uniforms
     const limit=[.018,.015,.022][car.data.id]??.016
     this.deflated=false
     let moved=false
     for(let i=0;i<4;i++){
-      const damage=state.tyreDamage[i]||0
-      const pressure=this.tyreRide?.wheels?.[i]?.pressure
+      const damage=state.tireDamage[i]||0
+      const pressure=this.tireRide?.wheels?.[i]?.pressure
       // The casing is hurt before all the air has escaped. Use the same
-      // progressive leak as the tyre solver. A sidewall rupture can arrive
+      // progressive leak as the tire solver. A sidewall rupture can arrive
       // one tick before the next pressure sample on the ride.
       const flat=Number.isFinite(pressure)?
         Math.max(1-pressure,T.MathUtils.smoothstep(damage,.773,.975)):
         T.MathUtils.smoothstep(damage,.435,.966)
-      const casing=this.tyreRide?.wheels?.[i]
-      const remoteFlat=state.remote&&state.tyres&(1<<i)
-      const fold=tyreFold?(casing?.burst?casing.fold:remoteFlat?(car.data.id===2?.036:.027):0):0
+      const casing=this.tireRide?.wheels?.[i]
+      const remoteFlat=state.remote&&state.tires&(1<<i)
+      const fold=tireFold?(casing?.burst?casing.fold:remoteFlat?(car.data.id===2?.036:.027):0):0
       const pressureDrop=damage>.435?limit*T.MathUtils.clamp(flat,0,1):0
       const drop=pressureDrop+fold
       const hub=this.hubs[(i+2)%4]
       if(fold){
-        tyreFold.value[i]=fold
+        tireFold.value[i]=fold
         const angle=(i%2?1:-1)*(casing?.burstAngle??i*1.57)
-        tyreSplit.value[i]=angle
+        tireSplit.value[i]=angle
         showTear(car,hub.wheel,angle)
       }
       if(drop!==(hub.drop||0)){
@@ -589,9 +589,9 @@ export class PanelDamage {
       }
       if(!drop)continue
       this.deflated=true
-      tyrePatch.value[i]+=pressureDrop*(i<2?tyreProfile.value[2]:1)
-      tyreGround.value[i]-=pressureDrop
-      tyreSpindle.value[i]-=drop
+      tirePatch.value[i]+=pressureDrop*(i<2?tireProfile.value[2]:1)
+      tireGround.value[i]-=pressureDrop
+      tireSpindle.value[i]-=drop
     }
     if(moved)car.updateCalipers?.()
   }
@@ -607,9 +607,9 @@ export class PanelDamage {
       wheel.updateMatrixWorld()
     }
     this.hubs=null
-    if(this.deflated)this.car.updateFlex?.(this.tyreRide)
+    if(this.deflated)this.car.updateFlex?.(this.tireRide)
     this.deflated=false
-    this.tyreRide=null
+    this.tireRide=null
     this.car.updateCalipers?.()
   }
   applyLocal(frame){

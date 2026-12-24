@@ -219,7 +219,7 @@ function wiperChecks(){
 }
 
 function rainChecks(rate,bank){
-  // The dry reference has identical wet tyres, engine, pose and seed.
+  // The dry reference has identical wet tires, engine, pose and seed.
   // Subtract it to inspect only the weather from the actual motor path.
   const s=new Drive(),sonic=new SonicState()
   const wet=new MotorSynth(rate,bank),dry=new MotorSynth(rate,bank)
@@ -305,7 +305,7 @@ function fingerprintChecks(){
   const dry=stats(steady(0,44,0,0))
   const wet=stats(steady(0,44,1,0))
   const cabin=stats(steady(0,44,1,4))
-  assert(wet.detail>dry.detail+4,'Puddles need more tyre spray')
+  assert(wet.detail>dry.detail+4,'Puddles need more tire spray')
   assert(cabin.detail<wet.detail-5&&cabin.rms>wet.rms-8,'Cabin perspective')
   // Hold speed and blade position fixed to isolate body transmission.
   s.time=.202;s.vel=0;s.rain=1

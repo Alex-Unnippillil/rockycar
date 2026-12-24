@@ -68,7 +68,7 @@ Paint, wheels and trim are saved per car. New profiles start in mph. Use **Setti
 | 16 km | Passo delle Aquile | Cable cars and the observatory |
 | 20 km | Costa d’Oro | Clifftop villages and the sunset run to Punta Stella |
 
-The route menu lets you revisit locations. A clean time trial starts at the beginning. Hits and recovery cost time. In free drive, press **R** or tap the repair warning to recover. Each tyre has its own pressure, tread heat, abrasion and fatigue. A wheel-arch strike can rupture a tyre immediately. A smaller cut can start a leak and eventually tear the sidewall under load. A damaged tyre changes rolling resistance, grip and steering. The warning shows which wheel failed. Body panels, lights, glass and barriers react to contact. Damage is an approximation for real-time play.
+The route menu lets you revisit locations. A clean time trial starts at the beginning. Hits and recovery cost time. In free drive, press **R** or tap the repair warning to recover. Each tire has its own pressure, tread heat, abrasion and fatigue. A wheel-arch strike can rupture a tire immediately. A smaller cut can start a leak and eventually tear the sidewall under load. A damaged tire changes rolling resistance, grip and steering. The warning shows which wheel failed. Body panels, lights, glass and barriers react to contact. Damage is an approximation for real-time play.
 
 ### Performance
 
@@ -120,7 +120,7 @@ node tools/check-link.mjs
 node tools/check-interface.mjs
 # Manual invitation entry, same-model cars, high-DPI phone, collision and repair
 node tools/check-duo.mjs --same --code --retina --reload-host --impact
-# Server relay without WebRTC, reload during play, impact and tyre damage
+# Server relay without WebRTC, reload during play, impact and tire damage
 node tools/check-duo.mjs --relay --reload --impact
 ```
 
@@ -132,7 +132,7 @@ The shipped Sites deployment uses the same content with an additional lossless g
 
 - `art/Veylan.blend` contains the three player cars. `art/Lampglass.blend` holds the lamp optics. `art/Cockpits.blend` contains the three interiors. The corresponding Python scripts construct meshes in metres. Blender 5.2 was used to generate them.
 - `src/route.js` defines the road and terrain. A landscape worker streams 80 m packets. `src/renderer.js` coordinates light, road reflections, cabin mirrors and camera views. `src/fidelity.js` defines the six presets.
-- `src/drive.js` advances the simulation. `src/damage-core.js` computes panel deformation. `src/contact-trails.js` follows tyre contact positions. `src/engine.js` connects the real-time synthesizers to the AudioWorklet.
+- `src/drive.js` advances the simulation. `src/damage-core.js` computes panel deformation. `src/contact-trails.js` follows tire contact positions. `src/engine.js` connects the real-time synthesizers to the AudioWorklet.
 - `src/instrument-type.js` holds the original vector legends. `src/cockpit-dials.js` draws the working instruments. `public/plates/` contains the owner’s nine Photo mode pictures.
 - Regenerate affected terrain tables with `node tools/crinale.mjs`, `node tools/riva.mjs` and `node tools/relief.mjs` after changing the route. Recheck pre-positioned props and bridges.
 - Scripts in `art/` include tool requirements. Some surface and music generators use a separate Python environment with NumPy, Pillow, SciPy, Numba, ModernGL or FFmpeg. They are unnecessary for playing or building from the included assets.

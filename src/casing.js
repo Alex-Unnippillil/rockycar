@@ -6,7 +6,7 @@ export const rupture=.902
 
 // All corners have independent histories. A slow puncture can be driven
 // gently. Flexing a soft casing under load fatigues the sidewall and a
-// torn tyre sheds its remaining tread in proportion to rolling distance.
+// torn tire sheds its remaining tread in proportion to rolling distance.
 export function newCasing(){
   return {burst:false,burstAge:0,runFlat:0,treadHeat:0,fatigue:0,abrasion:0,
     shred:0,hammer:0,fold:0,burstAngle:0,burstCause:'',pressure:1,leak:0}
@@ -21,7 +21,7 @@ function ruptureWheel(s,w,i,cause,speed,load){
   w.pressure=0
   w.leak=1
   w.burstAngle=(front?s.frontWheel:s.rearWheel)||0
-  s.tyreDamage[i]=1
+  s.tireDamage[i]=1
   s.ride.burstMask|=1<<i
   // The wheel loses its pneumatic spring. The first compression goes
   // through the strut and, on a front corner, the steering rack.
@@ -36,9 +36,9 @@ function ruptureWheel(s,w,i,cause,speed,load){
 }
 
 // Return quickly on healthy wheels. In particular speed alone, rain,
-// transient kerb contacts, ordinary cornering and braking never burst a tyre.
+// transient kerb contacts, ordinary cornering and braking never burst a tire.
 export function stepCasing(s,w,i,dt,speed,load,move){
-  let damage=s.tyreDamage?.[i]||0
+  let damage=s.tireDamage?.[i]||0
   const rear=i>1
   const lock=rear?s.hand||0:0
   if(!w.burst){
@@ -49,7 +49,7 @@ export function stepCasing(s,w,i,dt,speed,load,move){
       // shoulder. Sliding parallel to the rail is worse than resting on it.
       const abrasion=dt*min(speed,72)*s.scrape*w.shoulder*(.0058+.0056*(s.grinding||0))
       w.abrasion=min(1,w.abrasion+abrasion)
-      damage=s.tyreDamage[i]=min(1,damage+abrasion)
+      damage=s.tireDamage[i]=min(1,damage+abrasion)
     }
     const bearing=clamp(load*4,.28,1.86)
     if(lock>.4||w.treadHeat){
@@ -81,7 +81,7 @@ export function stepCasing(s,w,i,dt,speed,load,move){
   // Keep the lost rolling radius separate from the height of the road.
   w.fold=fold*((s.carId===2?.028:.019)+.011*w.shred+.004*w.hammer)
 }
-export function tyreMessage(s){
+export function tireMessage(s){
   const wheels=s.ride?.wheels
   if(!wheels)return ''
   let low=-1,count=0,index=0
@@ -90,6 +90,6 @@ export function tyreMessage(s){
     if(w?.burst){index=i;count++}
     else if(w?.pressure<.81&&(low<0||w.pressure<wheels[low].pressure))low=i
   }
-  if(count)return count===1?wheelLabels[index]+' tyre burst':count+' tyres burst'
+  if(count)return count===1?wheelLabels[index]+' tire burst':count+' tires burst'
   return low>=0?wheelLabels[low]+' losing pressure':''
 }

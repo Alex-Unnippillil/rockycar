@@ -25,7 +25,7 @@ export function railAt(d,side){
 
 // Contact areas use an offline area average of the two source masks.
 // Transparent texels still hold data. No texture upload or GPU readback
-// is needed to bring the tyres, spray and audio online before launch.
+// is needed to bring the tires, spray and audio online before launch.
 async function mask(){
   const n=128
   const res=await binary('./models/contact.bin')
@@ -41,7 +41,7 @@ async function mask(){
 }
 
 // Match the puddle and lane wear terms in surface.js at all four contact
-// patches. Tyres average over the fine asphalt grain.
+// patches. Tires average over the fine asphalt grain.
 export async function readSurface(maps){
   if(!maps?.weather?.value||!maps.fields?.value)return null
   try{
@@ -57,19 +57,19 @@ export async function readSurface(maps){
       return smooth(.643,.783,water)
     }
   }catch{
-    // A missing table should not mute the procedural tyre sound.
+    // A missing table should not mute the procedural tire sound.
     return null
   }
 }
 
 // Update a fixed-size packet instead of serializing the simulation, meshes
 // or traffic graph for the audio rendering thread. Slot 29 selects the car.
-// Slots 30–36 hold stereo spray, tyre loading, suspension, traction
+// Slots 30–36 hold stereo spray, tire loading, suspension, traction
 // intervention, microphone position and the two channels of local water.
 // Slots 37–40 carry precipitation, signed blade speed, sweep and end stops.
 // Slots 41–49 hold river, foam, pan, pitch, wind, shore, lift, car and stays.
 // 21–28, 50–61 are five 4-float traffic voices, with their identities,
-// load and slip in 62–81. 82–101 describe the driveline, tyre contact
+// load and slip in 62–81. 82–101 describe the driveline, tire contact
 // and aero. 102–110 carry mechanical damage and wheel rates.
 export class SonicState{
   constructor(){
@@ -167,7 +167,7 @@ export class SonicState{
     if(vel>.6&&p[5]>.01){
       if(planted&&s.sampleWater){
         // Use the very same water entry, squeeze-out and spray tails
-        // the tyres experienced. Film already includes local wetness.
+        // the tires experienced. Film already includes local wetness.
         const l=(.64*w[0].film+.36*w[2].film)/p[5]
         const r=(.64*w[1].film+.36*w[3].film)/p[5]
         spray=min(1,(l+r)*.5)
@@ -212,7 +212,7 @@ export class SonicState{
     p[100]=tunnel
     p[101]=s.grinding
     p[102]=s.engineDamage||0
-    for(let i=0;i<4;i++)p[103+i]=smooth(.2,.94,s.tyreDamage?.[i]||0)
+    for(let i=0;i<4;i++)p[103+i]=smooth(.2,.94,s.tireDamage?.[i]||0)
     p[107]=vel*(1-.073*s.abs+cfg.drive*s.tcs*.08)/((cfg.radius-.012)*2*Math.PI)
     p[108]=vel*(1-.075*s.abs+.081*s.tcs)*(1-s.hand)/(cfg.radius*2*Math.PI)
     p[109]=clamp((s.ride?.vibration||0)*125,-1,1)

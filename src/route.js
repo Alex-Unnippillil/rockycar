@@ -341,7 +341,7 @@ function inlandHeight(d,l){
   if(x<5.58){
     const w=widening(d)
     if(x<=4.54||w>0){
-      // The tyre can sit on the triangle joining 4.235 and 4.54 even
+      // The tire can sit on the triangle joining 4.235 and 4.54 even
       // before a taper starts. Cut both ends, not just its contact point.
       const ramp=x<=4.54?1:smooth(0,.18,w)
       const cap=base+bank(d)*l-.00117*x*x-.032+Math.max(0,x-4.97)*.46

@@ -6,11 +6,11 @@ The Canadian route compresses the journey from Calgary to Revelstoke into 24 km.
 
 ## Try it
 
-Start a free drive in a Raven and keep traffic enabled. A broken yellow stripe on your side of the centreline marks ten open stretches. Watch the approaching lane before pulling out. The marking describes the road, and opposing traffic can still be present. For a quick look, press **F8**, set the distance to **4770 m** and close the inspector. The Kananaskis section has rock cuts, windfall and a long view along the road. Try **9782 m** for the timber lodge, **14302 m** for the Lake Louise bridge and **17168 m** for the snowy pass.
+Start a free drive in a Raven and keep traffic enabled. A broken yellow stripe on your side of the centerline marks ten open stretches. Watch the approaching lane before pulling out. The marking describes the road, and opposing traffic can still be present. For a quick look, press **F8**, set the distance to **4770 m** and close the inspector. The Kananaskis section has rock cuts, windfall and a long view along the road. Try **9782 m** for the timber lodge, **14302 m** for the Lake Louise bridge and **17168 m** for the snowy pass.
 
 Make three clean passes in one drive. The counter has no time limit, so you can wait for a clear gap. A collision or recovery breaks the streak. The longest streak stays on the free drive results screen. The existing Alpine sprints, five-rival race and time trial remain separate from this challenge.
 
-| Feature | Behaviour |
+| Feature | Behavior |
 | --- | --- |
 | Open pavement | 9.30 m at full width, up from 8.50 m. Each side gains 40 cm. |
 | Fixed works | 8.50 m on bridge decks, through tunnels and beside town sidewalks. The edge tapers over 60 m on each approach. |
@@ -26,9 +26,9 @@ Make three clean passes in one drive. The counter has no time limit, so you can 
 
 ## World and surfaces
 
-The road, barriers, sign locations, reflectors, shoulder fittings, tyre contact and traffic use the same width profile, sampled every two metres. A separate channel carries the passing markings. The yellow paint and its gaps affect tyre grip at the same places they appear on screen. Kerbs and soil meet below the crowned edge even along a taper.
+The road, barriers, sign locations, reflectors, shoulder fittings, tire contact and traffic use the same width profile, sampled every two meters. A separate channel carries the passing markings. The yellow paint and its gaps affect tire grip at the same places they appear on screen. Kerbs and soil meet below the crowned edge even along a taper.
 
-The asphalt material combines a 2K colour scan and OpenGL normal map with roughness and occlusion. The road shader projects the aggregate in metres along the bend. Tar repairs, wheel wear, patchwork and milled shoulder strips break up the surface. Wetness and ploughed snow follow the lane. The mountains use a 12.5 m longitudinal grid with additional cross sections around the peaks. Cliff bedding, forest floor and shaded stone use separate materials.
+The asphalt material combines a 2K color scan and OpenGL normal map with roughness and occlusion. The road shader projects the aggregate in meters along the bend. Tar repairs, wheel wear, patchwork and milled shoulder strips break up the surface. Wetness and ploughed snow follow the lane. The mountains use a 12.5 m longitudinal grid with additional cross sections around the peaks. Cliff bedding, forest floor and shaded stone use separate materials.
 
 The renderer draws 633 placements of four scanned meshes with per-pixel surface normals, ambient occlusion, roughness, light from the sun and vehicle, and snow on upward-facing surfaces. The four models share a 527 KiB geometry file and total 15,786 triangles before instancing. Each model type uses a fixed instance buffer. The active span follows the camera in 32 m steps. Handheld devices use a shorter draw distance and lower texture levels on Auto and Low.
 
@@ -36,7 +36,7 @@ Lodges have braced verandas, stone foundations, railings, steps, window trim and
 
 ## Asset credits
 
-The following source models and textures are available under [Poly Haven's CC0 licence](https://polyhaven.com/license). All runtime files are local. The game does not query the provider when loading a stage.
+The following source models and textures are available under [Poly Haven's CC0 license](https://polyhaven.com/license). All runtime files are local. The game does not query the provider when loading a stage.
 
 | Source | Contributors | Use |
 | --- | --- | --- |

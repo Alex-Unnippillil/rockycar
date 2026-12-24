@@ -186,7 +186,7 @@ test('Swept moving body deflects chips by relative speed and handles end-to-end 
   assert.equal(p.p.z,7)
 })
 
-test('Rolling tyre kicks settled chips while fragments under the clear centre pass untouched',()=>{
+test('Rolling tire kicks settled chips while fragments under the clear centre pass untouched',()=>{
   const car=body(),field=new MotionField(),state={vel:16.25,d:0}
   car.position.z=1.5
   field.sample(car,state,null,0)

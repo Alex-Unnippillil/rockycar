@@ -1,6 +1,6 @@
 import {clamp,smooth} from './route.js'
 
-// A small mass balance per side of the car. Four tyre contact patches feed
+// A small mass balance per side of the car. Four tire contact patches feed
 // grit and road mist into their own wheel wakes. Rain washes the exposed
 // shoulder panels first, while material under a return lip dries slowly.
 const {abs,exp,max,min}=Math

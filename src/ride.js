@@ -7,7 +7,7 @@ import {passingSection,widening,bridges,clamp,mix,noise,ranges,smooth} from './r
 
 const {abs,exp,max,min}=Math
 // Nominal speed at which a *deep* film starts to lift an unloaded tread.
-// The wide track rubber clears water less readily than the narrower tyres.
+// The wide track rubber clears water less readily than the narrower tires.
 const skimStart=[33,30.5,34]
 
 // Match the STR1 hub coordinates and the additional 34 mm wet tread offset
@@ -24,7 +24,7 @@ function wheel(x,z){
 }
 
 // State belongs to the car, not the route. Resetting or changing the car
-// clears tyre and damper memory without losing the surface sampling hook.
+// clears tire and damper memory without losing the surface sampling hook.
 export function resetRide(s){
   const {x,f,r}=patches[s.carId]
   s.ride={
@@ -39,7 +39,7 @@ export function resetRide(s){
 }
 
 // A hull impulse changes sprung-mass velocity immediately. Weight reaches
-// the tyres through the struts over the following 40–70 ms. Track only
+// the tires through the struts over the following 40–70 ms. Track only
 // the impulse response here, since the ordinary weight transfer already
 // accounts for acceleration under power, braking and cornering.
 export function impactRide(s,cfg,roll,pitch,fore,side,u,v){
@@ -74,7 +74,7 @@ function impactResponse(ride,cfg,dt){
   }
 }
 
-// Integral of a unit triangular tyre footprint. Sweeping it between the
+// Integral of a unit triangular tire footprint. Sweeping it between the
 // last and current contact means a narrow joint still loads both axles at
 // high speed, independent of direction or extra collision substeps.
 function integral(x){
@@ -94,7 +94,7 @@ function seam(before,d,bridge){
   return end ? .72*pulse(before,d,mark,.385):pulse(before,d,mark,.215)
 }
 
-// A split surface can produce a yaw moment when one tyre saturates first.
+// A split surface can produce a yaw moment when one tire saturates first.
 // Exclude the static side load itself, so turning on uniform asphalt won't
 // steer the car again just because the outside suspension is compressed.
 function split(left,right,total){
@@ -141,7 +141,7 @@ export function sampleRide(s,cfg,dt,speed,cy,sy,weightF,g){
     w.film=wet>0?mix(w.film,w.puddle,w.puddle>w.film?join:shed):0
     w.stud=lane>3.86?shoulderContact(previous,d,l,w):0
     // At speed a continuous pool can support part of the footprint. A
-    // lightly loaded or deflating tyre clears it less readily. A damp
+    // lightly loaded or deflating tire clears it less readily. A damp
     // road without standing water never produces this extra loss.
     if(w.film>.34){
       const nominal=i<2?cfg.front:1-cfg.front
@@ -153,7 +153,7 @@ export function sampleRide(s,cfg,dt,speed,cy,sy,weightF,g){
 
     // A repeatable, spatial profile. Long settlement undulations are
     // shared by both tracks. Shorter roughness and gutter texture differ
-    // per side, and the tyre filters the fine detail at motorway speeds.
+    // per side, and the tire filters the fine detail at motorway speeds.
     w.joint=bridge?seam(previous,d,bridge):0
     const deck=bridge?smooth(0,3,min(d-bridge[0],bridge[1]-d)):0
     const broad=noise(d*.122+73,l*.19)*.0053
@@ -164,7 +164,7 @@ export function sampleRide(s,cfg,dt,speed,cy,sy,weightF,g){
     // A pinched sidewall increases drag and loses grip before deflation.
     // Its flat spot returns once per wheel revolution, including in reverse.
     stepCasing(s,w,i,dt,speed,load,move)
-    const damage=s.tyreDamage?.[i]||0
+    const damage=s.tireDamage?.[i]||0
     if(damage>0){
       // The casing is hurt at impact. A moderate puncture then leaks
       // progressively with time and rolling flex, whereas a ruptured

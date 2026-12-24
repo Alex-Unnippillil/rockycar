@@ -55,7 +55,7 @@ export class Drive {
       // A replacement body keeps the road position and wheel motion.
       this.bodyWear=this.alignment=this.damage=this.hitTimer=this.scrape=this.grinding=0
       this.engineDamage=0
-      this.tyreDamage=[0,0,0,0]
+      this.tireDamage=[0,0,0,0]
       this.hitHistory.clear()
       this.wrecked=false
       this.wreckTime=0

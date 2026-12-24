@@ -1055,7 +1055,7 @@ def mouldings(body,s,side):
 
 def wheel(body):
     i=body.i
-    tyre=Part('60 · Radial and drop-centre rim')
+    tire=Part('60 · Radial and drop-centre rim')
     w=(.126,.139,.111)[i]
     r=body.wr
     bead=(.235,.243,.188)[i]
@@ -1071,11 +1071,11 @@ def wheel(body):
     old=None
     for x,radius,mat in section:
         row=ring(x,radius)
-        if old:tyre.skin(old,row,mat,loop=True)
-        else:tyre.face(row,TRIM,True)
+        if old:tire.skin(old,row,mat,loop=True)
+        else:tire.face(row,TRIM,True)
         old=row
-    tyre.face(old,DARK)
-    tyre.build(sharp=.955)
+    tire.face(old,DARK)
+    tire.build(sharp=.955)
     rim=Part('61 · '+('Turbina','Alpino','Lamiera')[i])
     def local(angle,offset,rad,tangent):
         return offset,rad*cos(angle)-tangent*sin(angle),rad*sin(angle)+tangent*cos(angle)
@@ -1543,8 +1543,8 @@ def validate():
         assert header[0]==b'STR1'
         _,x,r,rf,rear,front,tail=header
         body,offset=reference(raw,28)
-        tyre,count=reference(raw,offset)
-        triangles=np.frombuffer(raw,dtype='<u4',offset=offset+8+len(tyre)*16).reshape(-1,3).tolist()
+        tire,count=reference(raw,offset)
+        triangles=np.frombuffer(raw,dtype='<u4',offset=offset+8+len(tire)*16).reshape(-1,3).tolist()
         assert count==len(raw)
         errors=[]
         for sub in group.children:
@@ -1557,12 +1557,12 @@ def validate():
                 skin=BVHTree.FromPolygons([v.co.copy() for v in m.vertices],tris,all_triangles=True)
                 crossings=[(a,b) for a,b in skin.overlap(skin) if a<b and not set(tris[a]).intersection(tris[b])]
                 assert not crossings,(name,'body intersections',crossings[:3])
-                steering_clearance(name,skin,x,-front,rf/r,tyre,triangles)
+                steering_clearance(name,skin,x,-front,rf/r,tire,triangles)
             else:
                 s=-1 if sub.name.endswith('left') else 1
                 back='Rear' in sub.name
                 h=r if back else rf
-                rim=tyre*np.array([s,h/r*s,h/r])+np.array([x*s,-rear if back else -front,h])
+                rim=tire*np.array([s,h/r*s,h/r])+np.array([x*s,-rear if back else -front,h])
                 errors.append(compare(rim,sub.objects,base))
         print(name,len(group.all_objects),'objects, max errors in mm',errors,flush=True)
     print('All posed wheel and body coordinates match the game files.',flush=True)

@@ -91,7 +91,7 @@ test('Brake work splits between discs and is conserved through the friction trac
   }
 })
 
-test('Stationary pressure, coast, locked tyres and collision impulses produce no spurious heat',()=>{
+test('Stationary pressure, coast, locked tires and collision impulses produce no spurious heat',()=>{
   const s=rig()
   s.reset()
   for(let i=0;i<260;i++)s.tick({brake:1,turn:1})

@@ -56,7 +56,7 @@ The production loader now exposes progress during offline decoding and WebGL pre
 
 ## Driving and terrain · 24 December 2026
 
-Each tyre now follows its own path through a corner and builds force over distance. The driven wheels carry engine braking. All three playable cars gained fitted exhaust liners, revised rear optics and reflections that follow the camber under the car.
+Each tire now follows its own path through a corner and builds force over distance. The driven wheels carry engine braking. All three playable cars gained fitted exhaust liners, revised rear optics and reflections that follow the camber under the car.
 
 The far slopes now carry stands of firs. Snow settles in sheltered rock folds, and lakes reflect the surveyed shores and bridge decks. The camera clips distant terrain and water without changing the quality presets. See [verification and frame comparisons](PERFORMANCE.md).
 

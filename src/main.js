@@ -18,7 +18,7 @@ import {Trial} from './trial.js'
 import {climate} from './climate.js'
 import {Renderer} from './renderer.js'
 import {Drive,TICK} from './drive.js'
-import {garage,colours,paint} from './motor.js'
+import {garage,colors,paint} from './motor.js'
 import {clamp,tunnelShade,sections} from './route.js'
 import {Input} from './input.js'
 import {HUD} from './hud.js'
@@ -54,7 +54,7 @@ function settings(){
   p.frameLimit=savedFrameLimit(data)
   p.car=restoredCar(data)
   Object.assign(p,savedPlate(data))
-  p.paints=p.paints.map((col,i)=>normalizedPaint(colours,col,data.paints?.[i]))
+  p.paints=p.paints.map((col,i)=>normalizedPaint(colors,col,data.paints?.[i]))
   p.designs=garage.map((_,i)=>designFor(data.designs?.[i]))
   return p
 }
