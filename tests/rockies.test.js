@@ -3,7 +3,8 @@ import assert from 'node:assert/strict'
 import {LENGTH,STAGE,CHUNK,PAVE,RAIL,sections,finishName,roadPoint,altitude,curve,grade,bank,terrainHeight,channel} from '../src/route.js'
 import {reaches,pads,crossings,sheds} from '../src/world/canada/route.js'
 import {railway} from '../src/world/canada/structures.js'
-import {summit,waterGrid} from '../src/world/canada/relief.js'
+import {Scene} from 'three'
+import {summit,waterGrid,Valley} from '../src/world/canada/relief.js'
 import {readScene,defaults} from '../src/world/inspector.js'
 import {lookouts} from '../src/lookouts.js'
 import {scatter} from '../src/scatter.js'
@@ -116,4 +117,30 @@ test('Scene files enforce the version, world and control bounds',()=>{
   assert.deepEqual(readScene(JSON.parse(JSON.stringify(json))),defaults())
   for(const changes of [{world:'unknown'},{version:2},{values:{...defaults(),distance:-2}},{values:{...defaults(),seed:Infinity}}])
     assert.throws(()=>readScene({...json,...changes}))
+})
+
+test('Both ranges keep their lee slopes, wet beds and reflected shores on the same survey',()=>{
+  const scene=new Scene(),valley=new Valley(scene,{})
+  const {shores,deck,position}=valley.water.geometry.attributes
+  assert.equal(shores.count,position.count)
+  assert.equal(deck.count,position.count)
+  for(let i=0;i<position.count;i++){
+    assert.ok(shores.getX(i)>0&&shores.getZ(i)>0&&shores.getY(i)>=6&&shores.getW(i)>=6)
+    assert.ok(Math.abs(Math.hypot(deck.getX(i),deck.getY(i))-1)<1e-6)
+    assert.ok(deck.getW(i)>=0)
+  }
+  for(const m of valley.sides){
+    const {position,relief}=m.geometry.attributes
+    assert.equal(position.count,relief.count)
+    assert.ok(position.array.every(Number.isFinite))
+    assert.ok(relief.array.some(v=>v>220))
+    for(let i=0;i<relief.count;i++)assert.equal(relief.getX(i)*relief.getY(i),0)
+  }
+  const {position:p,mask}=valley.sides[0].geometry.attributes
+  const {start,pitch,columns}=valley.sides[0].geometry.userData.survey
+  for(let i=0;i<p.count;i++){
+    const r=channel(start+pitch*Math.floor(i/columns))
+    if(r?.fade===1&&-mask.getY(i)>=r.left&&-mask.getY(i)<=r.right)
+      assert.ok(p.getY(i)<r.level)
+  }
 })

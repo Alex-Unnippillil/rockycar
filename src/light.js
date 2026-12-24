@@ -121,7 +121,15 @@ vec3 aerial(vec3 col,vec3 p){
   return mix(col,fogTint(ray/max(.001,dist)),haze+falloff*(1.-haze)*.56);
 }
 vec3 ambientLight(vec3 n,vec3 p){
-  return bounce*(.847+.306*n.y+.055*n.x)*mix(1.,.452,under);
+  // A cool overhead hemisphere and a warmer, weaker ground return.
+  // Backlit faces retain skylight in a clear valley. Overcast light
+  // goes diffuse and interior lighting takes over inside a tunnel.
+  float sky=sat(.5+.5*n.y);
+  float outside=(1.-rainCloud)*(1.-under)*(1.-nightMix);
+  vec3 indirect=mix(vec3(1.041,.893,.771),vec3(.926,1.012,1.109),sky);
+  vec3 fill=mix(vec3(1.),indirect,outside);
+  float rim=sat(-dot(n,sun))*(.042+.046*dusk)*outside;
+  return bounce*fill*(.846+.327*n.y+rim)*mix(1.,.452,under);
 }
 float coverageAt(sampler2DShadow atlas,vec3 s){
   float g=max(abs(s.x-.5),abs(s.y-.5));

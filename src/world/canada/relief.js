@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {LENGTH,sidePoint,terrainHeight,altitude,channel,smooth,noise,mix} from '../../route.js'
+import {LENGTH,sidePoint,terrainHeight,altitude,channel,smooth,noise,mix,bridges,ranges,heading} from '../../route.js'
 import {stripBounds,StripView} from '../../strip-view.js'
 import {common} from '../../light.js'
 import {reaches} from './route.js'
@@ -14,7 +14,14 @@ export function summit(d,l,seed=917){
   const fold=noise(.0021*d,u*.4)+.44*noise(.0063*d,u)+.15*noise(.022*d,u*3)
   const rib=1-Math.abs(noise(d*.0068+x*.0027,u*.79))
   const sisters=l<0?[5160,5620,6040].reduce((h,s,i)=>Math.max(h,(240+i*40)*Math.max(0,1-Math.abs(d-s)/253-Math.abs(x-862)/503)),0):0
-  const mass=(478+215*fold+rib*119+sisters)*mix(.26,1,smooth(2410,4860,d))
+  // Long tilted beds meet short transverse faults. Carve a narrower
+  // arête on the crest and leave the foothills outside Calgary rounded.
+  const rock=smooth(2410,4860,d)
+  const spine=1-Math.abs(noise(d*.0037+x*.0011,u*.37))
+  const tooth=1-Math.abs(noise(d*.0137+x*.004,u*1.62))
+  const crest=smooth(390,815,x)*(1-smooth(1070,1530,x))
+  const cut=crest*(170*spine**3+72*tooth**3-104*(1-rib)**2)
+  const mass=(478+215*fold+rib*119+sisters+cut*rock)*mix(.235,1,rock)
   return altitude(d)-53+flank*mass*(1-smooth(1140,2260,x))+
     32*noise(d*.012,u*2.8)*smooth(125,420,x)
 }
@@ -22,8 +29,20 @@ const vertex=/*glsl*/`
   varying vec3 P,N;
   varying vec2 info;
   attribute vec2 mask;
+  #ifdef WATER
+    attribute vec4 shores,deck;
+    varying vec4 bankProfile,viaduct;
+  #else
+    attribute vec2 relief;
+    varying vec2 exposure;
+  #endif
   void main(){
     info=mask; P=position; N=normal;
+    #ifdef WATER
+      bankProfile=shores; viaduct=deck;
+    #else
+      exposure=relief;
+    #endif
     gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*(P-cameraPosition),1.);
   }
 `
@@ -32,44 +51,96 @@ export function rangeMaterial(u){
     uniform sampler2D schist,groves;
     uniform float snowLine;
     varying vec3 P,N;
-    varying vec2 info;
+    varying vec2 info,exposure;
     void main(){
-      vec3 n=normalize(N);
+      vec3 n=safeNorm(N);
       if(n.y<0.)n=-n;
       vec3 v=P-cameraPosition;
       float d=max(.01,length(v)); v/=d;
+      // Keep bedding, avalanche chutes and treeline in the same metres
+      // from the road, the lookout and the free camera.
       vec2 bed=vec2(P.z+.27*P.x,P.y+.23*P.x+.06*P.z);
-      float chip=texture2D(schist,bed*vec2(.0047,.012)).b;
-      float vein=texture2D(schist,bed*.022).r;
-      float flute=texture2D(fields,vec2(bed.x*.012,bed.y*.002)).g;
-      float ice=smoothstep(snowLine-54.,snowLine+68.,P.y+110.*(chip-.5)+78.*(flute-.5)+36.*(vein-.5));
-      float trees=texture2D(groves,bed*.0035).r;
-      vec3 shale=vec3(.46,.478,.511)*(.428+.77*chip+.23*vein+.26*flute);
-      vec3 fir=mix(vec3(.086,.162,.144),vec3(.245,.329,.224),trees);
-      float forestBand=(1.-smoothstep(93.,243.,P.y-info.x))*smoothstep(.4,.98,n.y);
-      vec3 albedo=mix(shale,fir,forestBand);
-      vec3 snow=vec3(.91,.946,.986)*(.84+.27*vein);
-      float settled=smoothstep(.38,1.,n.y*.8+chip*.5+flute*.23);
-      albedo=mix(albedo,snow,ice*settled);
-      float direct=max(0.,dot(n,sun));
-      vec3 colour=albedo*(bounce*(.62+.44*n.y)+keyLight*(.068+direct*.84));
-      float haze=1.-exp(-d*(.00048+rainCloud*.0036+hazeBoost));
+      vec4 cuts=texture2D(fields,vec2(bed.x*.012,bed.y*.002));
+      vec4 faults=texture2D(schist,bed*vec2(.0054,.015)+.079*cuts.rg);
+      vec4 gravel=texture2D(schist,bed*vec2(.016,.044));
+      vec3 grovesAt=texture2D(groves,bed*.0039).rgb;
+      float rib=cuts.g-.5;
+      float layer=faults.b-.5;
+      float ledge=gravel.r-.5;
+      float pocket=exposure.x;
+      float altitude=P.y-info.x;
+      float strata=.42*layer+.31*ledge+.27*rib;
+      float shelf=n.y+.33*strata;
+      vec3 shale=mix(vec3(.226,.249,.283),vec3(.595,.568,.527),
+        smoothstep(.15,.81,faults.r+.55*strata));
+      shale*=.91+.94*strata+.28*(gravel.b-.5);
+      float treeline=1.-smoothstep(81.,226.,altitude-106.*rib-72.*(grovesAt.r-.5));
+      float trees=treeline*smoothstep(.32,.84,shelf+.3*grovesAt.b);
+      vec3 fir=mix(vec3(.067,.112,.113),vec3(.252,.328,.202),grovesAt.g);
+      fir*=.41+.75*grovesAt.r+.37*grovesAt.b+.25*rib;
+      vec3 albedo=mix(shale,fir,trees);
+      // Accumulation favours lee gullies. Keep rock ribs bare above
+      // the snow line, and catch the last warm light on exposed crests.
+      float frost=P.y-snowLine+122.*strata+85.*pocket-55.*exposure.y;
+      float settled=smoothstep(.29,.84,shelf+.29*pocket+.24*rib-.13*exposure.y);
+      float snow=settled*smoothstep(-66.,68.,frost);
+      albedo=mix(albedo,vec3(.901,.952,1.)*(.96+.21*ledge),snow);
+      vec3 face=safeNorm(n+vec3(faults.r-.5,.62*strata,rib)*(.42-.29*trees));
+      float direct=max(0.,dot(face,sun));
+      float openSky=(.65+.43*n.y)*(1.-.44*pocket);
+      vec3 diffuse=bounce*openSky*mix(vec3(.874,.961,1.08),vec3(1.),rainCloud);
+      vec3 key=keyLight*(.045+direct*.92)*(1.-.64*pocket);
+      vec3 colour=albedo*(diffuse+key);
+      colour+=keyLight*(.061+.091*dusk)*exposure.y*smoothstep(.15,.85,direct);
+      float haze=1.-exp(-d*(.00037+.00015*trees+rainCloud*.0036+hazeBoost));
       haze=mix(haze,.98,smoothstep(2490.,4100.,d));
       gl_FragColor=vec4(mix(colour,fogTint(v),haze),1.);
     }`})
 }
 export function riverMaterial(u){
-  return new T.ShaderMaterial({uniforms:u,side:T.DoubleSide,vertexShader:vertex,fragmentShader:common+/*glsl*/`
+  return new T.ShaderMaterial({defines:{WATER:1},uniforms:u,side:T.DoubleSide,vertexShader:vertex,fragmentShader:common+/*glsl*/`
     varying vec3 P,N;
     varying vec2 info;
-    uniform sampler2D onda,schist;
+    varying vec4 bankProfile,viaduct;
+    uniform sampler2D onda,schist,groves,aretes;
+    // Project a reflected ray against the local cross section. The
+    // background uses the same ridgeline atlas as the sky. No second
+    // scene render and no reflection of the vehicle in distant lakes.
+    vec3 reflectedBank(vec3 ray,vec2 ripple){
+      float up=max(.012,ray.y);
+      float u=atan(ray.x,-ray.z)*.15915494309+.5+rangeShift*.15915494309;
+      float rise=up*inversesqrt(max(.0001,1.-ray.y*ray.y));
+      vec4 peaks=textureLod(aretes,vec2(u,((rise+eyePos.y*.000065)/1.086+.051)/.47),2.4);
+      vec3 sky=mix(mist,fogTint(ray),.52);
+      vec3 ridge=peaks.rgb*(bounce+.26*keyLight);
+      vec3 distant=mix(sky,ridge,peaks.a*(1.-rainCloud))*(.72+.28*up);
+      vec2 edge=ray.x<0.?bankProfile.xy:bankProfile.zw;
+      float t=edge.x/max(.052,abs(ray.x));
+      vec3 hit=P+t*ray;
+      vec2 st=vec2(hit.z+.37*hit.x,hit.y);
+      vec3 pine=texture2D(groves,st*.006).rgb;
+      float height=t*up+24.*ripple.y;
+      float line=edge.y+12.*(pine.r-.5);
+      float spread=14.+.16*line;
+      float stand=1.-smoothstep(.55*line-spread,1.35*line+spread,height);
+      vec3 wood=mix(vec3(.048,.107,.105),vec3(.263,.327,.232),pine.g);
+      wood*=bounce+.25*keyLight;
+      vec3 result=mix(distant,wood,stand*(1.-smoothstep(245.,900.,t)));
+      // The deck is a strip on the local route tangent, above the
+      // surveyed waterline. Disturb its reflection with the wave normal.
+      float crossDeck=viaduct.z+dot(ray.xz,viaduct.xy)*viaduct.w/up;
+      float bridge=(1.-smoothstep(4.5,6.8,abs(crossDeck)+ripple.x))*smoothstep(.1,2.,viaduct.w);
+      return mix(result,bounce*vec3(.113,.129,.146),bridge);
+    }
     void main(){
       vec3 view=normalize(cameraPosition-P);
       vec2 current=vec2(.14,1.)*(clock/2048.)*mix(171.,13.,info.y);
       vec2 ripples=texture2D(onda,P.xz*.081+current).rg-.5;
       vec2 chop=texture2D(onda,P.zx*.197+current*.46).ba-.5;
       vec3 n=normalize(vec3(ripples.x+chop.x,7.+7.*info.y,ripples.y+chop.y));
-      float light=pow(max(0.,dot(reflect(-view,n),sun)),208.);
+      vec3 ray=reflect(-view,n);
+      float shade=staticShadow(P+vec3(0.,.054,0.));
+      float light=pow(sat(dot(ray,sun)),268.)*shade;
       float fresnel=pow(1.-max(.01,dot(n,view)),4.);
       vec3 silt=mix(vec3(.047,.382,.414),vec3(.076,.586,.621),info.y);
       float bank=smoothstep(.57,1.,abs(info.x)+.082*chop.x);
@@ -79,7 +150,7 @@ export function riverMaterial(u){
       float vein=texture2D(schist,s*2.44).b;
       float ripple=texture2D(fields,vec2(P.x*.076,P.z*.37)+current*.314).r;
       float depth=smoothstep(.18,1.,abs(info.x)+.18*(bars-.5));
-      vec3 stream=shoal*(bounce+.42*keyLight)*(.85+.26*ripples.y+.11*bars+.13*ripple);
+      vec3 stream=shoal*(bounce+(.12+.30*shade)*keyLight)*(.85+.26*ripples.y+.11*bars+.13*ripple);
       stream*=1.-.32*depth;
       stream+=vec3(.41,.62,.58)*smoothstep(.48,1.,depth)*vein*.37;
       float sparkle=pow(max(0.,ripple+.26*chop.x),8.);
@@ -87,7 +158,9 @@ export function riverMaterial(u){
       float wave=texture2D(fields,s*.46+vec2(.09*ripple,.042*bars)).g;
       stream=mix(stream,vec3(.116,.214,.235)*bounce,.53*depth*smoothstep(.21,.68,wave));
       stream+=smoothstep(.74,.91,chop.y+ripples.x)*(.38-.3*info.y);
-      vec3 c=mix(stream,mist*.912,.09+.69*fresnel)+light*keyLight;
+      vec3 reflected=reflectedBank(ray,ripples);
+      float gloss=.098+.076*info.y+.66*fresnel;
+      vec3 c=mix(stream,reflected,gloss)+light*keyLight;
       gl_FragColor=vec4(aerial(c,P),1.);
     }`})
 }
@@ -109,33 +182,67 @@ function grid(points,meta,cols,starts){
 function bank(side,options){
   const v=[],m=[]
   for(let d=start;d<=end;d+=pitch){
-    const base=altitude(d)
+    const base=altitude(d),r=side<0?channel(d):null
     for(const x of lateral){
-      const l=x*side,p=sidePoint(d,l),q=smooth(110,285,x)
+      const l=x*side,p=sidePoint(d,l),q=smooth(156,346,x)
       const stone=summit(d,l,options.seed)
-      const rough=options.roughness*noise(d*.023,x*.025)*48
+      const rough=options.roughness*noise(d*.023,x*.025)*mix(19,54,smooth(2220,4360,d))
       const peak=base+(stone-base+rough)*options.height
-      p.y=mix(x<285?terrainHeight(d,l)-11:base,peak,q)
+      const ground=x<346?terrainHeight(d,l)-14:base
+      p.y=mix(ground,peak,q)
+      if(r&&x<350){
+        // Follow the surveyed bed through the wide lakes. Blending the
+        // coarse flank straight through the water produced grey spikes.
+        const dry=x+r.left
+        const beach=r.level-7+Math.max(0,dry+3)*.72+noise(d*.04,x*.11)
+        const underBank=Math.min(ground-9,beach)
+        p.y=mix(p.y,Math.min(p.y,underBank),r.fade*(1-smooth(41,116,dry)))
+      }
       v.push(p.x,p.y,p.z);m.push(base,x)
     }
   }
-  return grid(v,m,lateral.length)
+  const cols=lateral.length,g=grid(v,m,cols)
+  g.userData.survey={start,pitch,columns:cols}
+  // Signed curvature at two scales measures shelter independently of
+  // camera and sun. Bake into two bytes per vertex, once per survey.
+  const relief=new Uint8Array(2*v.length/3)
+  for(let i=0;i<v.length;i+=3){
+    const h=v[i+1],j=i/3
+    const a=i>=cols*12&&i+cols*12<v.length?(
+      .5*(v[i+1-cols*12]+v[i+1+cols*12])-h):0
+    const b=j%cols>0&&j%cols<cols-1?.5*(v[i-2]+v[i+4])-h:0
+    const bowl=a+.55*b
+    relief[j*2]=255*smooth(0,69,bowl)
+    relief[j*2+1]=255*smooth(0,52,-bowl)
+  }
+  g.setAttribute('relief',new T.Uint8BufferAttribute(relief,2,true))
+  return g
 }
 export function waterGrid(){
-  const v=[],m=[],starts=new Set()
+  const v=[],m=[],starts=new Set(),shores=[],deck=[]
   for(const [a,b,,width] of reaches){
     // A separate index run per reach. No geometry spans a dry valley.
     starts.add(v.length/3)
     for(let d=a;d<=b;d+=4){
-      const r=channel(d)
+      const r=channel(d),angle=heading(d),bridge=ranges(d,bridges)
+      const left=sidePoint(d,r.left-36),right=sidePoint(d,r.right+36)
+      const west=Math.max(6,terrainHeight(d,r.left-36)-r.level+9)
+      const east=Math.max(6,terrainHeight(d,r.right+36)-r.level+9)
+      const center=sidePoint(d,0),nx=Math.cos(angle),nz=Math.sin(angle)
+      const height=bridge?(altitude(d)-r.level-1.1)*smooth(0,15,Math.min(d-bridge[0],bridge[1]-d)):0
       for(let i=-4;i<=4;i++){
         const p=sidePoint(d,mix(r.left-9*r.fade,r.right+9*r.fade,(i+4)/8))
         const y=r.level-(1-r.fade)*63
         v.push(p.x,y,p.z);m.push(i/4,Number(width>53))
+        shores.push(p.x-left.x,west,right.x-p.x,east)
+        deck.push(nx,nz,(p.x-center.x)*nx+(p.z-center.z)*nz,height)
       }
     }
   }
-  return grid(v,m,9,starts)
+  const g=grid(v,m,9,starts)
+  g.setAttribute('shores',new T.Float32BufferAttribute(shores,4))
+  g.setAttribute('deck',new T.Float32BufferAttribute(deck,4))
+  return g
 }
 export class Valley{
   constructor(scene,u){
