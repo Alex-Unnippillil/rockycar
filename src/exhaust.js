@@ -14,7 +14,11 @@ function sleeves(id){
   const positions=[],finish=[],indices=[],anchors=[]
   const segments=id===1?32:20
   const rake=id===0?.128:0
-  const profile=[[1.07,-6,91],[1.07,1,201],[1,3,247],[.934,1,157],[.906,-9,39]]
+  // The wider V10 tips use a double return with a recess behind the lip.
+  // Both profiles stay within the original 640 triangle draw budget.
+  const profile=id===1?
+    [[1.074,-7,71],[1.071,1,148],[1.012,4.6,252],[.947,2.7,165],[.944,-1,89],[.905,-11,33]]:
+    [[1.072,-6,81],[1.068,1.1,193],[1,3.6,251],[.93,1,157],[.905,-9,36]]
   for(const [x,y,z,radius] of outlets[id])for(const side of [-1,1]){
     anchors.push([x*side,y+radius,z])
     for(let k=0;k<profile.length;k++){

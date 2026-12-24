@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {BufferAttribute,OrthographicCamera,PerspectiveCamera,Vector3,Vector4} from 'three'
-import {beginCoachView,chasePrism as eye,prepareCoachView} from '../src/coach-lod.js'
+import {beginCoachView,chasePrism as eye,prepareCoachView,shellDepth} from '../src/coach-lod.js'
 import {Motor} from '../src/motor.js'
 import {PanelDamage} from '../src/damage.js'
 import {analyse,fullCar} from '../tools/coach-lod.mjs'
@@ -204,5 +204,20 @@ test('A live PanelDamage keeps all attributes, restores full geometry on impact 
     assert.equal(freed,1)
     same(car.shell.geometry,data.body)
     car.material.dispose()
+  }
+})
+
+test('The depth prepass reuses exact chase triangles and never closes the grille or covers a new pixel',()=>{
+  for(const data of cars){
+    const full=prepareCoachView(data),z=shellDepth(full)
+    same(z,shellDepth(full))
+    same(z.attributes,full.attributes)
+    const a=full.index.array,b=z.index.array
+    assert.ok(b.length>.2*a.length&&b.length<.55*a.length)
+    let k=0
+    for(let j=0;j<a.length&&k<b.length;j+=3){
+      if(a[j]===b[k]&&a[j+1]===b[k+1]&&a[j+2]===b[k+2])k+=3
+    }
+    assert.equal(k,b.length)
   }
 })

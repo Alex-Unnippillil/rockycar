@@ -59,7 +59,7 @@ export async function vehicleData(id,lite=false){
   const variant=local?id:platform
   const label=local?localVehicles[id-3]:garage[slot].name
   const body=group(),wheel=group()
-  return prepareCalipers({id:platform,slot,variant,label,lite,offset,radius,frontRadius,rear,front,tail,body,wheel:canada&&!lite?hubTrim(wheel):wheel})
+  return prepareCalipers({id:platform,slot,variant,label,lite,offset,radius,frontRadius,rear,front,tail,body,wheel:canada&&!lite?hubTrim(wheel,platform):wheel})
 }
 const vertexShader=/*glsl*/`
 varying vec3 vLocal,vWorld,vNormal,vFace;
@@ -136,7 +136,9 @@ vec3 finishColor(int m){
   if(m==21){
     // Heat colours on stainless steel, cooler blue on the V10 titanium.
     vec3 oxide=wheelFinish.w==1.?vec3(.219,.303,.457):vec3(.373,.259,.187);
-    return mix(oxide,vec3(.496,.502,.517),smoothstep(.55,.96,vFinish.y));
+    float oxideBand=smoothstep(.32,.64,vFinish.y)*(1.-smoothstep(.65,.91,vFinish.y));
+    oxide=mix(oxide,vec3(.217,.174,.295),oxideBand*.64);
+    return mix(oxide,vec3(.568,.581,.596),smoothstep(.55,.96,vFinish.y));
   }
   return vec3(.11);
 }
@@ -346,6 +348,12 @@ void main(){
     #ifndef LITE
       vec3 bouncePaint=textureCube(probe,ref,3.35).rgb;
       lit+=base*(bouncePaint-.24)*(.209+.093*nacre)*(1.-.44*satin);
+      // At oblique angles the colored base coat scatters the reflected
+      // sky across a narrow band below the sharp dielectric highlight.
+      float travel=4.*nv*(1.-nv);
+      vec3 tint=mix(base,vec3(.914,.973,1.),.125+.26*nacre);
+      lit+=tint*bouncePaint*travel*(.134+.107*nacre)*(1.-.61*satin);
+      lit*=1.-.097*sq(1.-nl)*(1.-nv);
     #endif
     #ifndef LITE
       // A colored metallic base under the dielectric clear coat. Flakes
@@ -464,7 +472,14 @@ void main(){
   }
 #ifndef LITE
   // Heat blooms on the inner lip, leaving the rolled metal edge exposed.
-  if(m==21)color+=nitroHeat*mix(vec3(.2,.81,1.38),vec3(.98,.31,.086),occ)*(1.42-occ);
+  if(m==21){
+    // The small turned facets roll from shadow to silver around the lip.
+    // Keep the inner bore cool and preserve a thin straw-colored weld.
+    float ridge=smoothstep(.44,.68,occ)*(1.-smoothstep(.69,.78,occ));
+    color*=mix(vec3(.86,.91,1.04),vec3(1.18,.94,.77),ridge);
+    color+=keyLight*shade*pow(ndh,36.)*(.22+.36*ridge);
+    color+=nitroHeat*mix(vec3(.2,.81,1.38),vec3(.98,.31,.086),occ)*(1.42-occ);
+  }
   // Injection-moulded optical cells behind the rear lens. Integrate the
   // fine repeat back to a continuous light guide beyond the garage.
   float cellWidth=fwidth(vLocal.x);

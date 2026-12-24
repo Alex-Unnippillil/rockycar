@@ -734,3 +734,18 @@ test('Garage shortcut, nitro, road goal meter and driving preferences survive sw
   assert.equal(restored.goals,false)
   assert.equal(restored.nitroMode,1)
 })
+
+test('Video preferences save the minimum resolution without forcing a frame limit',async()=>{
+  const a=app()
+  key('Escape')
+  await a.menu.act('settings')
+  const start=a.prefs.frameLimit
+  for(let i=1;i<=4;i++){
+    await a.menu.act('set-minHeight')
+    assert.equal(a.plan.minimum,i)
+    assert.equal(new Strada().prefs.minHeight,i)
+    assert.equal(a.prefs.frameLimit,start)
+  }
+  await a.menu.act('set-minHeight')
+  assert.equal(a.plan.minimum,0)
+})

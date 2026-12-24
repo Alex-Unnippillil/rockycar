@@ -91,3 +91,17 @@ export function reusePavement(age,travel,side,yaw,alignment,zoom){
   return age>0&&age<.0165&&Math.abs(travel)<.92&&Math.abs(side)<.135&&
     Math.abs(yaw)<.019&&Math.abs(alignment)>.999967&&Math.abs(zoom)<.42
 }
+
+// At high refresh rates the projected surface remains valid for one more
+// frame on straight sections. A skipped presentation, turn, wet weather
+// transition or a lateral slide takes the ordinary refresh path instead.
+export function steadyReflection(step,age,travel,side,yaw,alignment,zoom){
+  return step>0&&step<.012&&age>0&&age<.025&&Math.abs(travel)<.76&&
+    Math.abs(side)<.072&&Math.abs(yaw)<.009&&Math.abs(alignment)>.999986&&Math.abs(zoom)<.20
+}
+
+// A single cube face is refreshed on each accepted update. Force a new
+// sample after 82 cm, a sideways slide or a gap in presentation.
+export function keepProbe(step,age,travel,side){
+  return step>0&&step<.012&&age>0&&age<.026&&Math.abs(travel)<.82&&Math.abs(side)<.104
+}

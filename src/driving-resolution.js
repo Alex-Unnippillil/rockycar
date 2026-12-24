@@ -5,12 +5,18 @@ import {resolutionDelta} from './pacing.js'
 
 const {min,max,sqrt,round}=Math
 const limit=(v,a,b)=>min(b,max(a,v))
-export function resolutionPlan(profile,width,height,dpr,rate=60){
-  const area=min(max(4,width*height*dpr*dpr),profile.pixels)
+// A minimum applies to the shorter dimension, including portrait viewports.
+// Normalize against the same pixel cap used by the renderer. Neither a
+// small screen nor a mobile preset should be forced into supersampling.
+export const heights=[0,720,1080,1440,2160]
+export function resolutionPlan(profile,width,height,dpr,rate=60,minimum=0,cap=profile.pixels){
+  const area=min(max(4,width*height*dpr*dpr),cap)
   const maxScale=profile.scale||1
   // Keep the dynamic range on small windows and 2x displays. A 4K monitor
   // need not start a drive by shading four times the pixels of a HD screen.
-  const floor=min(maxScale,limit(sqrt(530000/area),.31,.69))
+  const short=max(1,min(width,height)*min(dpr,sqrt(cap/max(4,width*height))))
+  const protect=min(1,(heights[minimum]||0)/short)
+  const floor=min(maxScale,max(protect,limit(sqrt(530000/area),.31,.69)))
   const initial=min(maxScale,limit(sqrt((60/(rate||60))*(profile.density>1.3?905000:1170000)/area),floor,1.02))
   return {floor,initial,maxScale}
 }

@@ -1,3 +1,5 @@
+import {Timberline} from '../src/world/canada/timberline.js'
+import {SpeedBoard} from '../src/world/canada/speed-board.js'
 import {scanMaterial} from '../src/world/canada/outcrops.js'
 import {Freight} from '../src/world/canada/freight.js'
 import {GateMarkers} from '../src/gate-markers.js'
@@ -113,6 +115,8 @@ T.TextureLoader.prototype.loadAsync=async()=>new T.Texture()
 const u=new LightRig({}).u
 u.crashLight={value:new T.Vector4()}
 for(const [name,mat] of Object.entries({...plantMaterials(u),...surfaceMaterials(u)}))await verify(name,mat)
+await verify('timberline',new Timberline(u).material)
+await verify('radar',new SpeedBoard(u,new T.Texture()).material)
 await verify('freight',new Freight(u).material)
 await verify('outcrops',scanMaterial(u,'boulder_01'))
 await verify('sprint',new GateMarkers().children[0].material)

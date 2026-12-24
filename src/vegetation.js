@@ -11,7 +11,7 @@ varying vec3 P,N,Vcolor;
 varying vec2 coord;
 varying vec4 vMode;
 varying float keep;
-uniform float clock,passId,woodScale,woodRear,odometer;
+uniform float clock,passId,woodScale,woodRear,odometer,wind;
 uniform vec3 playerPos;
 uniform vec2 woodAnchor;
 uniform vec4 woodRange;
@@ -135,8 +135,9 @@ void main(){
     if(info.w>0.&&abs(info.x-3.)>.21){
       float a=sin(dot(q.xz,vec2(.651,.159))+clock*1.35)+.5*sin(q.z*.13-clock*2.83);
       float b=sin(dot(position,vec3(.385,1.28,.627))+clock*1.31);
-      p.x+=(a*.021+b*.011)*info.w;
-      p.z+=(a*.011-b*.008)*info.w;
+      float gust=(.77+1.29*wind)*info.w;
+      p.x+=(a*.021+b*.011)*gust;
+      p.z+=(a*.011-b*.008)*gust;
     }
   #endif
     local=m*p;
@@ -207,6 +208,9 @@ void main(){
     vec3 lit=keyLight*(.245+.193*tf+.342*sat(face)+through*vec3(1.13,1.05,.683))*sh;
     col=leaf.rgb*(amb+lit);
     col+=keyLight*(.041*tf*over*over*sh*tissue);
+    // Cooler, shaded needles below amber leaders. Match the crown's
+    // exposure on both sides of the handoff from structural branches.
+    col*=mix(vec3(.872,.931,1.019),vec3(1.101,1.062,.937),sat(tf*free+.18*face));
   }else if(vMode.x>1.5){
     // The projected UV ellipse collapses on edge-on sprays. A coarse mip
     // otherwise joins adjacent leaflets into a visibly solid sheet. Thin
@@ -250,6 +254,16 @@ void main(){
       vec3 key=keyLight*(.201+.626*front+.169*back+through*vec3(1.26,1.057,.469))*sh*ao;
       col=leaf.rgb*(amb+key)*vMode.z;
       col+=keyLight*(sh*over*over*lamina*.064);
+    }
+    if(passId<.5){
+      // A wet wax film reflects the sky on upward-facing leaves, with
+      // diffuse transmission on the underside. Ignore bark and litter.
+      float blade=sat((leaf.g-leaf.b)*5.6)*ao;
+      float angle=abs(dot(n,V));
+      float dew=damp*blade*max(.0,n.y+.21);
+      float film=pow(sat(abs(dot(n,safeNorm(V+sun)))),31.);
+      col*=mix(vec3(.864,.916,.992),vec3(1.097,1.049,.907),sat(.51*incidence+.51*ao));
+      col=col*(1.-.091*dew)+dew*(.093*bounce*sq(1.-angle)+.45*film*keyLight*sh);
     }
   }else{
     // Mix furrows with a finer layer of cracked bark. Integral U periods

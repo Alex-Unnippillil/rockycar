@@ -1,3 +1,4 @@
+import {eligible,matches,tolerance} from './world/canada/radar.js'
 import {canada} from './world/world-registry.js'
 import {icon} from './icons.js'
 import {halfBay} from './courier.js'
@@ -166,7 +167,15 @@ export class HUD{
     if(now>=this.nextMap){
       const goal=s.goals,show=!!goal&&s.mode==='drive'&&s.goalsEnabled&&s.started&&!s.wrecked&&!s.autopilot&&!this.compact
       $('roadGoal').hidden=!show
-      if(show){
+      const check=s.speedChecks?.site
+      const target=show&&check&&eligible(s)&&check.d-s.d<=220&&check.d>=s.d
+      const line=$('roadGoal')
+      line.classList.toggle('onTarget',!!target&&matches(check,s.kmh))
+      if(target){
+        const range=this.imperial?Math.ceil((check.d-s.d)*3.28084)+' ft':Math.ceil(check.d-s.d)+' m'
+        const speed=this.imperial?Math.round(check.target*.621371)+' mph':check.target+' ±'+tolerance+' km/h'
+        text(line,'Match '+speed+' · '+range)
+      }else if(show){
         const rem=Math.max(0,goal.target-goal.progress)
         const task=goal.kind===0?'Stay clean · '+lengthLabel(rem,this.imperial):
           goal.kind===1?'Hold '+(this.imperial?'68 mph':'110 km/h')+' · '+rem.toFixed(1)+' s':'Make a clean pass'

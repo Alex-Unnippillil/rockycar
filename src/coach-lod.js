@@ -285,6 +285,30 @@ export function prepareCoachView(data){
   return geometry(data,data.body)
 }
 
+// Omit tiny fasteners, grille cells and edge facets only from the
+// conservative depth prepass. Exact, unmodified triangles still render
+// in the opaque color pass. Never bridge a hole with simplified geometry.
+const covers=new WeakMap()
+export function shellDepth(source){
+  let cover=covers.get(source)
+  if(cover)return cover
+  const a=source.attributes.position.array,idx=source.index.array
+  const kept=new idx.constructor(idx.length)
+  let n=0
+  for(let i=0;i<idx.length;i+=3){
+    const p=idx[i]*3,q=idx[i+1]*3,r=idx[i+2]*3
+    const x=a[q]-a[p],y=a[q+1]-a[p+1],z=a[q+2]-a[p+2]
+    const u=a[r]-a[p],v=a[r+1]-a[p+1],w=a[r+2]-a[p+2]
+    const A=y*w-z*v,B=z*u-x*w,C=x*v-y*u
+    // |cross| is twice the area. Keep every face over 1.6 cm².
+    if(A*A+B*B+C*C<.00032*.00032)continue
+    kept[n++]=idx[i];kept[n++]=idx[i+1];kept[n++]=idx[i+2]
+  }
+  cover=bind(source,kept.slice(0,n))
+  covers.set(source,cover)
+  return cover
+}
+
 function inChaseVolume(shell,camera){
   if(!camera?.isPerspectiveCamera||!shell.matrixWorld)return false
   const c=camera.matrixWorld.elements,s=shell.matrixWorld.elements

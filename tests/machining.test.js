@@ -5,6 +5,8 @@ import {Ray,Vector3 as Point,Vector4} from 'three'
 import {Motor,vehicleData} from '../src/motor.js'
 import {PanelDamage,impactPrograms} from '../src/damage.js'
 import {common} from '../src/light.js'
+import {canada} from '../src/world/world-registry.js'
+import bead from '../src/world/canada/pass-bead.json' with {type:'json'}
 
 // Check every placement against the wheel, caliper and shell geometry
 // distributed with the game. Dimensions below are in metres.
@@ -80,9 +82,32 @@ for(const data of masters){
     assert.equal(holes.size,56)
     assert.ok([...holes.values()].every(n=>n===7))
   })
+  // The rolled step uses the same metal as the cast lug seats. Check the
+  // additional part independently so all original casting checks still apply.
+  const castingEnd=parts.length-(canada?bead.v.length/4:0)
+  test(label+' seats the rolled lip and twelve hex heads on the wheel face',{skip:!canada},()=>{
+    const face=[.145,.147,.128][id],scale=[.260,.272,.220][id]/.26
+    const heads=Array(12).fill(0)
+    let step=0
+    for(const {m,r,x,angle} of parts.slice(castingEnd)){
+      assert.ok(x>=face-.0121&&x<=face+.0059)
+      assert.ok(r>=.2469*scale&&r<=.2621*scale)
+      if(m===17){
+        assert.ok(r>.2609*scale&&x<=face+.0021)
+        step++
+      }else if(m===4){
+        const i=Math.round(angle*12/tau-.5)
+        const t=pitch(angle,12,tau/24,r)
+        assert.ok(Math.hypot(t,r-.254*scale)<.0046*scale&&x>face+.0021)
+        heads[(i+12)%12]++
+      }else assert.ok(m===5||m===15)
+    }
+    assert.equal(step,576)
+    assert.deepEqual(heads,Array(12).fill(36))
+  })
   test(label+' keeps the lug sockets, centre lock and deep-dish fasteners on the correct casting',()=>{
     let lug=0,outer=0,lock=0,spoke=0
-    for(const {m,r,x,angle} of parts){
+    for(const {m,r,x,angle} of parts.slice(0,castingEnd)){
       if(m===16){
         assert.ok(r>.0319&&r<.0521&&x>.126)
         lock++

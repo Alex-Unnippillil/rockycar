@@ -70,8 +70,8 @@ export function meadowMaterial(u){
       attribute vec3 anatomy;
       varying vec3 P,C,N;
       varying float ao;
-      uniform vec3 playerPos;
-      uniform float clock,grassRange;
+      uniform vec3 playerPos,playerDir;
+      uniform float clock,grassRange,wind,wake;
       void main(){
         vec3 root=instanceMatrix[3].xyz;
         float range=length(root.xz-playerPos.xz);
@@ -80,7 +80,20 @@ export function meadowMaterial(u){
         float tide=sin(.617*root.z+.432*root.x+clock*2.85);
         float gust=sin(.781*root.x+.232*root.z-clock*1.67);
         float t=anatomy.y;
-        p.xz+=vec2(.014*tide+.023*gust,.012*gust)*t*t;
+        float bend=t*t;
+        p.xz+=vec2(.014*tide+.023*gust,.012*gust)*bend*(.77+1.31*wind);
+        // Pressure sweeps the seed heads out, then briefly pulls them
+        // back behind the car. Roots stay fixed, even on banked turns.
+        if(wake>.001&&range<16.){
+          vec2 delta=root.xz-playerPos.xz;
+          vec2 across=vec2(-playerDir.z,playerDir.x);
+          float behind=-dot(delta,playerDir.xz);
+          float side=dot(delta,across);
+          float plume=smoothstep(-2.,1.,behind)*(1.-smoothstep(3.,14.,behind));
+          float force=wake*bend*plume*(1.-smoothstep(2.,8.,abs(side)));
+          p.xz+=force*(across*sign(side)*(.17-.23*smoothstep(2.,8.,behind))+.056*playerDir.xz);
+          p.y-=.048*force;
+        }
         P=root+p*tall;
         N=normalize(mat3(instanceMatrix)*normal);
         float flowers=instanceMatrix[0].w;
@@ -94,7 +107,7 @@ export function meadowMaterial(u){
         }
         C=grass*instanceColor*anatomy.z;
         ao=.314+.686*t;
-        gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);
+        gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*(P-cameraPosition),1.);
       }
     `,
     fragmentShader:common+/*glsl*/`
@@ -104,7 +117,10 @@ export function meadowMaterial(u){
         vec3 n=normalize(N);
         float lit=surfaceLight(P,vec3(0.,1.,0.));
         float scatter=.251+.536*abs(dot(n,sun))+.287*sunShaft(normalize(P-eyePos));
-        vec3 c=C*(bounce*(.739+.181*abs(n.y))+keyLight*lit*scatter)*ao;
+        vec3 hue=mix(C,C*vec3(1.69,1.08,.59),autumn*.77);
+        float winter=snowCover*smoothstep(.41,.92,ao+.11*n.y);
+        hue=mix(hue,vec3(.69,.77,.81),winter);
+        vec3 c=hue*(bounce*(.739+.181*abs(n.y))+keyLight*lit*scatter)*ao;
         gl_FragColor=vec4(aerial(c,P),1.);
       }
     `})

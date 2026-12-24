@@ -59,7 +59,7 @@ Run `npm run verify:startup` on the finished build. It checks the entry assets f
 
 ### Survey and streaming
 
-The regional profile in `src/route.js` is shared by the bank, distant peaks and route map. `npm run generate:terrain` updates the near survey, two distant slopes, shoreline and map. The 168,558 distant heights in `public/models/ranges-ca.bin` use signed sixteenth meters. The loader can rebuild the mountains procedurally if the file is missing or incompatible. Custom inspector seeds always use the procedural path.
+The regional profile in `src/route.js` is shared by the bank, distant peaks and route map. `npm run generate:terrain` updates the near survey, two distant slopes, shoreline and map. Version 2 of `public/models/ranges-ca.bin` stores 168,558 heights in signed sixteenths of a meter and one extra byte per point for the horizon slope toward the sun. This gives shaded gullies a different snow and rock response from sunlit ridges. On the default route, `timberline.js` places 37,451 distant firs by interpolating points inside the same terrain triangles. They share the tree atlas and draw buffer. The camera selects a slice along the road, with a height fade at the far edge. The loader can rebuild the mountains procedurally if the file is missing or incompatible. Custom inspector seeds always use the procedural path.
 
 Use `node tools/ranges.mjs --check` to validate the shipped samples. `npm run profile:ranges` alternates procedural and stored surveys, warms each path once, then reports the median process CPU time of five full valley builds per path. It excludes network transfers, WebGL uploads and shader compilation.
 
@@ -67,7 +67,9 @@ The worker prepares missing road, soil and grove packets in the direction of tra
 
 ### Pass hardware
 
-Run `npm run generate:hardware` with Blender 4.3 or `blender -b --factory-startup --python-exit-code 1 --python art/pass_hardware.py -- --check` for a read-only comparison. The script generates `art/PassHardware.blend` and three indexed meshes in `src/world/canada/`. Coordinates are in tenths of a millimeter. The road worker stamps the bridge boards into the existing barrier mesh. Wheel collars and the nitro gauge join the detailed car and dashboard buffers before creating the depth and reflection views.
+Run `npm run generate:hardware` with Blender 4.3 or `blender -b --factory-startup --python-exit-code 1 --python art/pass_hardware.py -- --check` for a read-only comparison. The script generates `art/PassHardware.blend` and four indexed meshes in `src/world/canada/`. Coordinates are in tenths of a millimeter. The road worker stamps the bridge boards into the existing barrier mesh. The wheel collar, two-piece rim and nitro gauge join the detailed car and dashboard buffers before creating the depth and reflection views. The rim uses a 260 mm reference radius. Each of the three chassis sets its own radial scale and face offset. The machining tests check the original castings and the 12 new hex heads independently.
+
+After a Pages build, run `npm run verify:ridge` for the ten driving scenes, including a flock launch, cockpit, amber and green speed checks, and a simulated nitro payout. Use `HD=1 OUTPUT=temp/ridge/hd npm run verify:ridge -- radar coach divide` to reproduce the three 1920 × 1080 screenshots on High. The script validates the internal render target before reading pixels. The screenshots exclude the HTML HUD.
 
 Use `npm run verify:pass` to capture all ten views, or pass specific names such as `npm run verify:pass -- approach boost divide`. Set `QUICK=1` for smaller single-frame readbacks on software WebGL. The cockpit checks display a 60% charge to show which lamps are active.
 
@@ -118,3 +120,16 @@ Run `npm run profile:road` after `npm run build:pages`. The harness renders a 64
 | Clear | 1,453 | 1,133 | 0 | 0 |
 
 These measurements compare `e016a31` with the Mountain courier release `75772a5`. The comparison uses Chromium with SwiftShader and measures submitted work. Actual frame rates depend on the device, camera, traffic and weather. On the main camera, unchanged contiguous road meshes can share submissions even at fixed resolution. The projection matrix stays paired with its texture for brief intervals during smooth motion. Camera cuts, photo mode, large movements and changes in the field of view invalidate reuse. The simulation stays at 120 Hz.
+
+### Ridge rendering workload
+
+The same Chromium replay compares `9deea8a` with the HD ridge update. Each row covers 16 frames on High at 640 × 360, including the new fir belt, rim detail and roadside displays. These are counts of work submitted to WebGL. They do not predict the frame rate of a particular display or graphics card.
+
+| Surface | Draw calls | Road reflection passes | Triangles submitted | Triangle reduction |
+| --- | ---: | ---: | ---: | ---: |
+| After rain | 1,220 → 1,197 | 5 → 4 | 10,812,165 → 10,187,095 | 5.8% |
+| Clear | 1,053 → 1,056 | 0 → 0 | 9,938,270 → 9,482,423 | 4.6% |
+
+During steady high-refresh driving the renderer can keep a recent reflection for one extra frame. The car depth pass keeps original faces of at least 1.6 cm² and shares their vertices with the color pass. Small details remain in the visible car. The forest uses one additional draw per main view. Future comparisons can use `npm run profile:road` after building each revision.
+
+Run `npm run verify:live` after GitHub Pages publishes. It compares the standard public page and loaded JavaScript against the current local build, checks the canvas size and HUD, then holds W until the speedometer moves. It saves a screenshot in `temp/live/drive.jpg` and fails on broken resource requests or browser errors.

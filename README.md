@@ -2,7 +2,7 @@
 
 <div align="center">
 
-**[Play Canadian Rocky Racer](https://alex-unnippillil.github.io/rockycar/)** &nbsp; · &nbsp; [Mountain pass](#mountain-pass) &nbsp; · &nbsp; [Mountain courier](#mountain-courier) &nbsp; · &nbsp; [Online multiplayer](#online-multiplayer) &nbsp; · &nbsp; [Summit](#summit) &nbsp; · &nbsp; [Alpine sprints](#alpine-sprints) &nbsp; · &nbsp; [Instruments](#instruments) &nbsp; · &nbsp; [Garage](#garage) &nbsp; · &nbsp; [Controls](#controls) &nbsp; · &nbsp; [Route guide](#route-guide) &nbsp; · &nbsp; [Run locally](#run-locally)
+**[Play Canadian Rocky Racer](https://alex-unnippillil.github.io/rockycar/)** &nbsp; · &nbsp; [Speed checks and HD graphics](#speed-checks-and-hd-graphics) &nbsp; · &nbsp; [Mountain pass](#mountain-pass) &nbsp; · &nbsp; [Mountain courier](#mountain-courier) &nbsp; · &nbsp; [Online multiplayer](#online-multiplayer) &nbsp; · &nbsp; [Summit](#summit) &nbsp; · &nbsp; [Alpine sprints](#alpine-sprints) &nbsp; · &nbsp; [Instruments](#instruments) &nbsp; · &nbsp; [Garage](#garage) &nbsp; · &nbsp; [Controls](#controls) &nbsp; · &nbsp; [Route guide](#route-guide) &nbsp; · &nbsp; [Run locally](#run-locally)
 
 </div>
 
@@ -18,6 +18,18 @@ Drive west from the Calgary foothills to Revelstoke on a **24 km mountain road**
 | :---: | :---: | :---: |
 | [![Glacial water from the overlook](docs/screens/lake.webp)](docs/screens/lake.webp) | [![Kairo S in snowfall](docs/screens/snow.webp)](docs/screens/snow.webp) | [![Elevated crossing at sunset](docs/screens/canyon.webp)](docs/screens/canyon.webp) |
 
+## Speed checks and HD graphics
+
+The first flock of gulls perches on the right guardrail near **204 m**. Tap **L** as you approach to send the birds into flight early. Watch the flowers beside the shoulder bend as you pass and spring back in your wake.
+
+In solo free drive, leave **Settings → Driving → Road goals** on. Use a little nitro with **Shift**, then ease off to **90 km/h** for the first solar speed board at **574 m**. The HUD shows the target over the last 220 m. Get the digits to turn green as you pass. An exact match refills up to **25%** of the tank and a speed within **5 km/h** refills up to **15%**. Chain hits across 14 boards for a streak. Each board pays once per run. Cruise control, races and online parties are excluded from scoring.
+
+| Speed check after rain | Kairo S at Jumpingpound Creek | Avion GT at the Divide |
+| :---: | :---: | :---: |
+| [![Green 90 km/h display reflected in wet pavement](docs/screens/ridge/radar.webp)](docs/screens/ridge/radar.webp) | [![Two-piece rims and clear coat on the Kairo S](docs/screens/ridge/coach.webp)](docs/screens/ridge/coach.webp) | [![Firs along the pass beneath the snow line](docs/screens/ridge/divide.webp)](docs/screens/ridge/divide.webp) |
+
+Open **Esc → Settings → Video**. With **Adaptive resolution** enabled, choose **Auto** (default), **720p**, **1080p**, **1440p** or **2160p** under **Minimum resolution**. This protects the short edge of the image within your display and graphics preset limits. For a high-refresh 4K screen, try **Ultra**, **1440p** minimum and **Monitor**. Increase the minimum to **2160p** for more detail if your GPU has room. The screenshots above were rendered at 1920 × 1080 on High. Click any image for the full view.
+
 ## Mountain pass
 
 Take the westbound road into the Bow Valley to see stepped rock ledges and riverbank groves. The route climbs past the glacial bowls at Lake Louise, follows the narrow wall of Kicking Horse Canyon and reaches the avalanche chutes below Rogers Pass. This is a compressed, fictional 24 km drive inspired by the corridor.
@@ -28,7 +40,7 @@ Take the westbound road into the Bow Valley to see stepped rock ledges and river
 
 Use **C** to cycle to the driver's seat. The ten lights on the dash show your nitro reserve. Hold **Shift** while accelerating to use it. The strip changes color when the tank runs low and refills as the system recharges. Each of the 11 bridges has striped reflectors at both ends. Try **L** at night to see the return from the high beams.
 
-**Returning players** can open the [current game](https://alex-unnippillil.github.io/rockycar/?play=pass) in a fresh tab if an older page is still open. If the game download is interrupted, choose **Reload game**. No storage reset is needed.
+**Returning players** can open the [current game](https://alex-unnippillil.github.io/rockycar/?play=ridge) in a fresh tab if an older page is still open. If the game download is interrupted, choose **Reload game**. No storage reset is needed.
 
 ## Mountain courier
 
@@ -223,6 +235,8 @@ Open the local URL printed by Vite. For a single-file offline copy, run `npm run
 | `npm run verify:party` | Join four browsers, reconnect a guest and exercise host controls |
 | `npm run verify:party-ui` | Drive with two WebGL clients after building for Pages |
 | `npm run verify:startup` | Check the Pages shell, cached files and retry behavior on two screen sizes |
+| `npm run verify:live` | After publishing, check the public HTML and entry module against the local Pages build, then accelerate and capture the HUD |
+| `npm run verify:ridge` | Render ten scenes, check the speed board and instrument display, and drive through a nitro reward |
 | `npm run verify:pass` | Drive through ten fixed views across six cars, including the three cabin layouts |
 | `npm run profile:ranges` | Compare procedural and precomputed range construction on the CPU |
 | `npm run generate:hardware` | Regenerate Blender hardware and game meshes |

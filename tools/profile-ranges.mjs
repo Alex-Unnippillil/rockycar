@@ -13,6 +13,8 @@ function measure(load){
   const v=new Valley(new Scene(),{},load?decodeRanges(bytes):null)
   const {user,system}=process.cpuUsage(before)
   for(const mesh of [...v.sides,v.water])mesh.geometry.dispose()
+  v.firs.geometry.dispose()
+  v.firs.material.dispose()
   v.material.dispose()
   v.water.material.dispose()
   return (user+system)/1000

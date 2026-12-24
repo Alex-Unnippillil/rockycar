@@ -162,9 +162,15 @@ void main(){
   mat2 rotStone=mat2(.6,.8,-.8,.6);
   vec2 otherUV=rotStone*atlas*.813+vec2(.17,.62);
   float patchMix=smoothstep(.34,.69,shape.b*.64+top.r*.36);
-  aggregate=mix(aggregate,texture2D(roadStone,otherUV).rgb,patchMix);
-  vec2 facet=texture2D(roadNormal,otherUV).rg*2.-1.;
-  pebble=mix(pebble,facet*rotStone,patchMix);
+  // Do not pay for a second anisotropic material at the horizon. Keep
+  // explicit gradients across the branch so tile boundaries stay stable.
+  vec2 tileX=dFdx(otherUV),tileY=dFdy(otherUV);
+  patchMix*=1.-smoothstep(28.,64.,dist);
+  if(patchMix>.003){
+    aggregate=mix(aggregate,textureGrad(roadStone,otherUV,tileX,tileY).rgb,patchMix);
+    vec2 facet=textureGrad(roadNormal,otherUV,tileX,tileY).rg*2.-1.;
+    pebble=mix(pebble,facet*rotStone,patchMix);
+  }
   float value=dot(aggregate,vec3(.274,.574,.152));
   float coat=(value-.51)*.91+(minerals.r-.966)*.27;
   fine=fine*.32+coat*1.88;
@@ -213,7 +219,16 @@ void main(){
   float grooves=(1.-smoothstep(.093,.124,edgeCut))*(1.-smoothstep(.055,.071,abs(mod(d,.311)-.1555)));
   grooves*=smoothstep(.03,.31,verge)*(1.-smoothstep(.034,.178,fwidth(d)));
   base+=vec3(.095,.073,.053)*(aggregate-vec3(.524,.508,.495));
-  float seam=1.-smoothstep(.012,.037+fwidth(lane),abs(lane-3.61-.84*verge+.051*(top.g-.5)));
+  // Aggregate separates at the paving joint. The edge collects a band
+  // of loose chips where the shoulder meets the traveled surface.
+  float joint=lane-3.61-.84*verge+.051*(top.g-.5);
+  float seam=1.-smoothstep(.012,.037+fwidth(lane),abs(joint));
+  float loose=smoothstep(3.52,4.31,roadside+.26*large+.113*grain);
+  float chipBand=smoothstep(.5,.76,rock.b+.41*coat-.23*grit.g)*loose;
+  base+=vec3(.225,.195,.144)*chipBand*(1.-moisture*.53);
+  base*=1.-loose*(.059+.16*grit.a);
+  float edgeDirt=smoothstep(.38,.82,top.a+.23*grit.g+.32*shape.g);
+  base=mix(base,base*vec3(.772,.704,.636),loose*edgeDirt);
   float tarmac=smoothstep(.27,.77,grit.g+large*.36);
   base*=1.-.125*resurfaced-.48*repair-.31*grooves-.069*polish-.125*seam*tarmac;
   rough-=.074*polish+.043*seam*tarmac;
@@ -236,6 +251,18 @@ void main(){
   lines*=smoothstep(-.44,-.16,fine+.41*large-top.a*.57);
   vec3 lineInk=vec3(.812,.79,.719);
   ${canada?'lineInk=lane<1.?vec3(1.,.696,.067):vec3(.872,.871,.811);':''}
+  ${canada?`
+  // Old paint breaks up around embedded chips first. Use meter-based
+  // widths for both shoulders and the center paint on changing road widths.
+  float stripeOffset=lane<1.?abs(x-.127):abs(x-3.937-verge);
+  float lip=smoothstep(.032,.062,stripeOffset)*(1.-smoothstep(.062,.085,stripeOffset));
+  float resolve=1.-smoothstep(.006,.061,fw);
+  float pinholes=smoothstep(.37,.65,.63*rock.g+.52*grit.a-.44*coat+.18*lip);
+  lines*=1.-resolve*pinholes*(.28+.41*lip);
+  float resin=(1.-smoothstep(.28,.71,grit.g))*lines*resolve;
+  rough=mix(rough,max(.11,rough*.59),resin*.73);
+  lineInk*=1.-resolve*.18*lip-.087*resin;
+  `:''}
   base=mix(base,lineInk+grain*.21,lines*.9);
   // Depth and footprint of the deck combs are tied to the same bay
   // survey used for axle impulses and the two close-spaced audio taps.
@@ -300,8 +327,11 @@ void main(){
   float seal=1.-smoothstep(.006,.015,abs(x-4.106-verge));
   base*=1.-.15*seal;
   float occlusion=1.-.38*smoothstep(3.96,4.588,roadside)-.109*shoulder;
-  float ao;
-  vec3 artificial=localLight(P,playerPos,playerDir,brakePower,max(inside,lampsOn),grain,lampOutput[0],highBeam,ao);
+  float ao=1.;
+  vec3 artificial=vec3(0.);
+  vec3 gap=P-playerPos;
+  if(dot(gap,gap)<(highBeam>.5?9604.:1681.))
+    artificial=localLight(P,playerPos,playerDir,brakePower,max(inside,lampsOn),grain,lampOutput[0],highBeam,ao);
   if(crashLight.w>0.){
     vec3 q=crashLight.xyz-P;
     artificial+=vec3(1.,.317,.059)*crashLight.w*.63/(.31+dot(q,q));
@@ -352,7 +382,8 @@ void main(){
   float distortion=mix(.061,.007,puddle)*(.4+.6*(1.-smoothstep(6.,150.,dist)));
   vec2 ripples=(top.rb-.5)*.0035+(grit.rg-.5)*.0011;
   uvRefl+=(bump*distortion+ripples*puddle)*vec2(.694,1.278);
-  vec3 env=textureLod(mirrorMap,clamp(uvRefl,.002,.998),lod).rgb;
+  vec3 env=vec3(0.);
+  if(damp>.001&&dist<201.)env=textureLod(mirrorMap,clamp(uvRefl,.002,.998),lod).rgb;
   float valid=smoothstep(0.,.04,min(min(uvRefl.x,uvRefl.y),min(1.-uvRefl.x,1.-uvRefl.y)));
   float reflectivity=(.033+fres*.316)*moisture+(.31+.36*fres)*puddle+.036*fres;
   reflectivity*=(1.-lines*.34)*smoothstep(0.,.135,damp);
@@ -373,6 +404,10 @@ void main(){
   // Glass beads in the line paint return headlight energy to the driver.
   float retro=lines*(1.-.78*puddle)*smoothstep(1.,6.,dist)*(1.-smoothstep(41.,83.,dist));
   c+=retro*lineInk*min(artificial,vec3(.88))*(.43+.25*grit.r);
+  // Tiny glass beads make a soft directional return at shallow angles.
+  float beads=lines*resolve*(1.-puddle)*smoothstep(.21,.71,rock.r+.27*coat);
+  c+=beads*lineInk*keyLight*shading*(.04+.31*fres)*lobe;
+  c+=chipBand*(.021+.14*quartz)*keyLight*shading;
   `:''}
   c+=keyLight*(spec+.267*sparkle)*shading;
   if(inside>.01){

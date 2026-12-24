@@ -14,6 +14,7 @@ scene.unit_settings.system='METRIC'
 palette={3:('Powder coat',(.024,.032,.044)),5:('Smoked glass',(.014,.018,.022)),
          6:('Brush',(.32,.35,.39)),7:('Machined',(.68,.69,.74)),8:('Graphite',(.092,.12,.14)),
          11:('White',(.93,.94,.88)),15:('Forged',(.18,.21,.23)),24:('Vermilion',(.8,.027,.009)),
+         17:('Burnished steel',(.24,.238,.25)),4:('Titanium',(.584,.624,.692)),
          20:('Zinc',(.31,.34,.36)),21:('Retroreflective amber',(1,.57,.008)),
          22:('Road black',(.017,.02,.022)),23:('Galvanized edge',(.72,.74,.77))}
 for i in range(81,92):
@@ -22,7 +23,7 @@ paints={}
 for tag,(name,color) in palette.items():
     mat=bpy.data.materials.new(name)
     mat.diffuse_color=(*color,1)
-    mat.metallic=.83 if tag in (6,7,8,15,20,23) else .03
+    mat.metallic=.83 if tag in (4,6,7,8,15,17,20,23) else .03
     mat.roughness=.24 if tag!=3 else .63
     paints[tag]=mat
 parts={}
@@ -103,6 +104,22 @@ band('Safety ring',[(.139,.0297),(.1397,.0291),(.1397,.0278)],24)
 for i in range(6):
     a=i*math.tau/6
     box('Witness mark',(.14,.0287*math.cos(a),.0287*math.sin(a)),(.001,.0024,.0024),11)
+# A 260 mm reference bead seat. The runtime scales the radial axis to
+# each forging and seats the rear flange inside its existing wheel lip.
+begin('bead','04 | Two-piece rim and fasteners',(-.47,0,1.30))
+band('Rolled outer step',[(-.006,.262),(.0008,.262),(.002,.261)],17,72)
+band('Turned chamfer',[(.002,.261),(.003,.2595)],5,72)
+band('Inset flange',[(.003,.2595),(.003,.249),(.001,.247),(-.012,.247)],15,72)
+for i in range(12):
+    a=(i+.5)*math.tau/12
+    y,z=.254*math.cos(a),.254*math.sin(a)
+    bm=bmesh.new()
+    bmesh.ops.create_cone(bm,cap_ends=True,cap_tris=False,segments=6,
+        radius1=.0044,radius2=.0037,depth=.0036)
+    for v in bm.verts:
+        p=v.co.copy()
+        v.co=Vector((.004+p.z,y+p.x,z+p.y))
+    emit('Tapered titanium hex',bm,4)
 for obj in scene.objects:
     obj.select_set(False)
 scene.render.fps=60

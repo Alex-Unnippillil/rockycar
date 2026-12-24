@@ -8,5 +8,5 @@ if(canada){
   const bytes=Buffer.from(encodeRanges().buffer)
   if(process.argv.includes('--check'))assert.deepEqual(await readFile(path),bytes)
   else await writeFile(path,bytes)
-  console.log('West and east ranges surveyed at',(bytes.length-4)/2,'positions')
+  console.log('West and east ranges surveyed at',(bytes.length-4)/3,'positions')
 }

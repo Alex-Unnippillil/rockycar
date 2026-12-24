@@ -1,3 +1,5 @@
+import {SpeedChecks} from './world/canada/radar.js'
+import {canada} from './world/world-registry.js'
 import {Courier} from './courier.js'
 import {Nitro,RoadGoals} from './nitro.js'
 import {Sprint,courses} from './sprints.js'
@@ -78,6 +80,7 @@ export class Drive {
     this.cleanPasses=0
     this.nitro=new Nitro()
     this.goals=new RoadGoals()
+    this.speedChecks=canada&&mode==='drive'?new SpeedChecks(d):null
     this.bestPasses=0
     this.lastPass=-Infinity
     this.hitHistory.clear()
@@ -120,6 +123,7 @@ export class Drive {
     if(this.sprint)this.sprint.combo=0
     this.cleanPasses=0
     this.goals.breakChain()
+    if(this.speedChecks)this.speedChecks.streak=0
     this.nitro.release()
     this.penalty+=penalty
     // Search backwards, never skip metres of the timed course. Stay in
@@ -216,6 +220,7 @@ export class Drive {
     if(this.sprint)this.sprint.combo=0
     this.cleanPasses=0
     this.goals.breakChain()
+    if(this.speedChecks)this.speedChecks.streak=0
     this.nitro.release()
     const penalize=!wasWrecked&&(this.racing||this.courier||this.sprint)&&this.started&&data.deltaV>=1
     data.penalty=penalize?(data.critical?8:data.traffic?3:1):0
@@ -290,6 +295,7 @@ export class Drive {
     }
     if(this.weather!=null)climate(this,this.weather,this.d)
     this.goals.advance(this,startD,dt)
+    this.speedChecks?.advance(this,startD)
     stepCoat(this,dt)
     this.peak=max(this.peak,this.kmh)
     this.legPeak=max(this.legPeak,this.kmh)

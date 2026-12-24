@@ -3,7 +3,7 @@ import {savedPlate} from './registration.js'
 import {starter,restoredCar} from './vehicles.js'
 import {installInspector} from './world/inspector.js'
 import {canada,world} from './world/world-registry.js'
-import {profiles,pixelBudget} from './fidelity.js'
+import {profiles,pixelBudget,renderPixelCap} from './fidelity.js'
 import {showPlates} from './plates.js'
 import {warmDevice,loaderProgress} from './warmup.js'
 import {Journey} from './journey.js'
@@ -35,7 +35,7 @@ const saveKey=world.key+'-1'
 function settings(){
   const p={
     ...savedPlate(),
-    sky:0,weather:0,season:0,layout:0,difficulty:0,camera:0,car:starter,assist:0,gearbox:0,goals:true,nitroMode:matchMedia('(pointer:coarse)').matches?1:0,chase:0,quality:0,highBeams:false,dynamic:true,frameLimit:monitorMode,traffic:true,hands:true,imperial:!canada,vibration:false,cinematic:!matchMedia('(prefers-reduced-motion: reduce)').matches,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,
+    sky:0,weather:0,season:0,layout:0,difficulty:0,camera:0,car:starter,assist:0,gearbox:0,goals:true,nitroMode:matchMedia('(pointer:coarse)').matches?1:0,chase:0,quality:0,minHeight:0,highBeams:false,dynamic:true,frameLimit:monitorMode,traffic:true,hands:true,imperial:!canada,vibration:false,cinematic:!matchMedia('(prefers-reduced-motion: reduce)').matches,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,
     steering:0,reach:1,controlSize:1,contrast:1,leftPedals:false,
     muted:false,track:0,rival:0,sfx:.8,music:.38,fps:false,best:0,paints:garage.map(c=>c.tint),designs:garage.map(()=>designFor())
   }
@@ -43,7 +43,7 @@ function settings(){
   let data
   try{data=JSON.parse(localStorage.getItem(saveKey))}catch{}
   if(!data)return p
-  const caps={steering:1,reach:2,controlSize:2,contrast:2,layout:1,difficulty:1,sky:canada?3:2,weather:canada?12:3,season:3,car:garage.length-1,assist:1,gearbox:1,nitroMode:1,chase:2,camera:4,quality:profiles.length-1,frameLimit:2,rival:2,track:tracks.length-1}
+  const caps={steering:1,reach:2,controlSize:2,contrast:2,layout:1,difficulty:1,sky:canada?3:2,weather:canada?12:3,season:3,car:garage.length-1,assist:1,gearbox:1,nitroMode:1,chase:2,camera:4,quality:profiles.length-1,minHeight:4,frameLimit:2,rival:2,track:tracks.length-1}
   for(const key in p){
     const value=data[key]
     if(typeof value==='boolean'&&typeof p[key]==='boolean')p[key]=value
@@ -239,10 +239,12 @@ export class Strada {
   quality(){
     const g=this.game,q=this.prefs.quality
     const rate=frameRates[this.prefs.frameLimit]||this.display.rate
-    if(!this.plan||q!==this.plan.profile||rate!==this.plan.rate){
+    const minimum=this.prefs.minHeight
+    if(!this.plan||q!==this.plan.profile||rate!==this.plan.rate||minimum!==this.plan.minimum){
       g.images?.select(q)
-      this.plan=resolutionPlan(profiles[q],g.canvas.clientWidth,g.canvas.clientHeight,devicePixelRatio,rate)
-      Object.assign(this.plan,{profile:q,rate})
+      this.plan=resolutionPlan(profiles[q],g.canvas.clientWidth,g.canvas.clientHeight,devicePixelRatio,rate,
+        minimum,renderPixelCap(profiles[q],g.handheld))
+      Object.assign(this.plan,{profile:q,rate,minimum})
       this.autoScale=this.plan.initial
       this.cooldown=0
     }
@@ -399,6 +401,12 @@ export class Strada {
     if(type==='goal'){
       const bonus=Math.round(data.gain*100)
       hud.toast('Goal '+data.round+' complete'+(bonus?'   +'+bonus+'% nitro':''),1.9)
+    }
+    if(type==='speedCheck'){
+      const bonus=Math.round(data.gain*100)
+      const status=data.ok?(data.speed===data.goal?'Perfect speed':'On target')+(data.streak>1?' ×'+data.streak:''):
+        (data.speed>data.goal?'Over by ':'Under by ')+Math.abs(data.speed-data.goal)+' km/h'
+      hud.toast(status+(bonus?'   +'+bonus+'% nitro':''),1.85)
     }
     if(type==='gate'){
       const label=data.miss?'Gate missed':data.slow?'Below target':data.perfect?'Perfect':'Clean gate'

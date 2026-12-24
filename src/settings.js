@@ -12,6 +12,7 @@ export const groups=[
   ['Video',[
     ['quality','Graphics','Higher detail draws more distant trees, rocks and road furniture.'],
     ['dynamic','Adaptive resolution','Adjust resolution while driving to keep the picture moving smoothly.'],
+    ['minHeight','Minimum resolution','Keep adaptive detail above this size, within the screen and graphics preset limits. Ultra supports 2160p.'],
     ['frameLimit','Frame limit','Monitor follows the browser’s refresh rate. Choose 60 or 30 FPS to save power.'],
     ['motion','Motion blur','Soften the road and scenery at speed.'],
     ['fps','Show FPS','Display the average frame rate in the corner.'],
@@ -21,7 +22,7 @@ export const groups=[
     ['assist','Handling','Tour helps you hold a line. Sport gives the rear wheels more freedom to slide.'],
     ['gearbox','Transmission','Shift manually with paddles or let the gearbox choose.'],
     ['nitroMode','Nitro','Use Shift, controller B or the N₂O button with the accelerator. Tap mode stops on a second press, braking or an empty tank.'],
-    ['goals','Road goals','Complete optional challenges in free drive to earn extra nitro.'],
+    ['goals','Road goals','Earn nitro for free drive goals and matching the radar target within 5 km/h.'],
     ['traffic','Road traffic','Add passing cars and oncoming traffic in free drive.'],
     ['rival','Time trial rival','Follow your best run or the reference car.'],
     ['cinematic','Crash camera','Briefly slow down the view after a major collision.'],

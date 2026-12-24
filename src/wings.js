@@ -1,6 +1,7 @@
 import * as T from 'three'
 import {binary} from './asset.js'
 import {common} from './light.js'
+import {VergeFlight} from './world/canada/flight.js'
 import {TAU,heading,roadPoint,smooth} from './route.js'
 
 // d, left offset, height over the road, type (0 gull, 1 eagle), group size.
@@ -44,6 +45,10 @@ const vertexShader=/*glsl*/`
       vec2 spans=vec2(min(r,joint.y)-joint.x,max(0.,r-joint.y));
       vec2 c=cos(angle),s=sin(angle);
       float ca=r<joint.y?c.x:c.y,sa=r<joint.y?s.x:s.y;
+      // Fold the long primaries along the bird's back while perched.
+      float fold=instanceMatrix[2].w;
+      p.z+=fold*(r-joint.x)*.34;
+      spans*=1.-fold*.91;
       p.xy=vec2(side*(joint.x+dot(spans,c)-z*sa),.024+dot(spans,s)+z*ca);
       n.xy=mat2(ca,side*sa,-side*sa,ca)*n.xy;
     }
@@ -105,7 +110,8 @@ export async function loadWings(u){
   const paths=flights()
   const p=new T.Vector3(),back=new T.Vector3(),right=new T.Vector3(),up=new T.Vector3()
   const matrix=new T.Matrix4()
-  function update(d,time){
+  const verge=new VergeFlight(),pose={}
+  function update(d,time,s,beams=false){
     birds[0].count=birds[1].count=0
     for(const f of paths){
       const diff=abs(d-f.d)
@@ -133,10 +139,29 @@ export async function loadWings(u){
       const batch=birds[t]
       batch.setMatrixAt(batch.count++,matrix)
     }
+    if(s&&verge.update(d,time,s.vel,beams)){
+      const batch=birds[0]
+      for(let i=0;i<4&&batch.count<batch.instanceMatrix.count;i++){
+        const f=verge.pose(i,time,pose)
+        if(f.scale<.001)continue
+        roadPoint(f.d,f.l,f.y,p)
+        const a=heading(f.d)+f.yaw
+        back.set(-sin(a),-Math.tan(f.pitch),cos(a)).normalize()
+        right.set(cos(a),0,sin(a)).applyAxisAngle(back,f.bank)
+        up.crossVectors(back,right)
+        matrix.makeBasis(right,up,back).multiplyScalar(f.scale).setPosition(p)
+        const span=1-f.fold
+        matrix.elements[3]=span*(.22+.63*sin(f.beat))
+        matrix.elements[7]=-.08+span*(.06+.76*sin(f.beat-.8))
+        matrix.elements[11]=f.fold
+        matrix.elements[15]=1
+        batch.setMatrixAt(batch.count++,matrix)
+      }
+    }
     for(const batch of birds){
       batch.visible=batch.count>0
       if(batch.visible)batch.instanceMatrix.needsUpdate=true
     }
   }
-  return {root,update}
+  return {root,update,verge}
 }

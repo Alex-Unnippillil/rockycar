@@ -1,3 +1,4 @@
+import {SpeedBoard} from './world/canada/speed-board.js'
 import {serviceTime} from './courier.js'
 import {Outcrops,scanData} from './world/canada/outcrops.js'
 import {Freight} from './world/canada/freight.js'
@@ -8,7 +9,7 @@ import {Valley,loadRanges} from './world/canada/relief.js'
 import * as T from 'three'
 import {boscoData} from './bosco.js'
 import {handheld,SurfaceImages} from './surface-images.js'
-import {prepareCoachView,beginCoachView} from './coach-lod.js'
+import {prepareCoachView,beginCoachView,shellDepth} from './coach-lod.js'
 import {collectLamps} from './lamp-field.js'
 import {PhotoLens} from './lens.js'
 import {orbitCamera} from './orbit.js'
@@ -22,7 +23,7 @@ import {loadLampGlass} from './lamp-glass.js'
 import {ondaData} from './onda.js'
 import {Riva} from './riva.js'
 import {readRiva} from './riva-records.js'
-import {profiles,renderPixelCap,screenScale,effectPlan,reflectionSchedule,reusePavement,approachingChunk,railDetailDistance} from './fidelity.js'
+import {profiles,renderPixelCap,screenScale,effectPlan,reflectionSchedule,reusePavement,steadyReflection,keepProbe,approachingChunk,railDetailDistance} from './fidelity.js'
 import {reflectionBand} from './reflection-band.js'
 import {signage} from './signage.js'
 import {surfaceMaterials} from './surface.js'
@@ -168,6 +169,8 @@ export class Renderer {
     this.scene.add(this.sky)
     if(canada){
       this.valley=new Valley(this.scene,this.u,ranges)
+      this.radar=new SpeedBoard(this.u)
+      this.scene.add(this.radar)
       this.freight=new Freight(this.u)
       this.outcrops=new Outcrops(this.u,rocks)
       this.scene.add(this.freight,this.outcrops)
@@ -246,7 +249,8 @@ export class Renderer {
   }
   async changeCar(id,tint=garage[id].tint){
     if(!this.data[id])await this.model(id)
-    prepareCoachView(this.data[id])
+    const compact=prepareCoachView(this.data[id])
+    if(compact)shellDepth(compact)
     this.crashes?.reset()
     this.cockpit?.repair?.()
     if(this.car){
@@ -419,6 +423,7 @@ export class Renderer {
     buddy.updateMatrixWorld()
     const u=this.u
     u.playerPos.value.copy(this.car.position);u.playerDir.value.set(Math.sin(a),0,-Math.cos(a))
+    u.wake.value=smooth(6,48,Math.abs(vel))*(1-.95*this.u.under.value)
     u.brakePower.value=brake;u.lampsOn.value=autoLight
     u.highBeam.value=Number(!!this.highBeams)
     u.forest.value=blend(d,forests,76)
@@ -645,10 +650,11 @@ export class Renderer {
     this.observatory.update(d,time)
     this.timing.update(s)
     this.flags.update(s)
+    this.radar?.update(s)
     this.freight?.update(d,time)
     this.outcrops?.update(d,this.handheld)
     this.porto?.update(d,time)
-    this.wings.update(d,time)
+    this.wings.update(d,time,canada?s:null,this.highBeams)
     this.villages.update(d)
     this.funivia.update(d,time)
     this.stella?.update(d,time)
@@ -669,7 +675,7 @@ export class Renderer {
     this.scene.updateMatrixWorld()
     const around=!!orbit||this.look.enabled||this.incident
     // Layer 7 is used only by the main camera. Its view is now final.
-    this.valley?.update(d,this.camera)
+    this.valley?.update(d,this.camera,this.view,around)
     this.crinale.update(d,this.view,around,this.valley?.view)
     this.bridges.update(d,this.view,around)
     this.tunnels.update(d,this.view,around)
@@ -692,8 +698,15 @@ export class Renderer {
     const schedule=reflectionSchedule(this.frame,skip,moving,!!request,
       Math.abs(this.mirrorMark-d),Math.abs(s.yaw-this.mirrorYaw),Math.abs(this.probeMark-d),
       this.frame-this.roadFrame,this.frame-this.paintFrame)
-    if(this.force||schedule&2){
+    const interval=time-this.lastPresentation
+    this.lastPresentation=time
+    const smoothDrive=!reframe&&!still&&!orbit&&!this.incident&&!this.look.enabled&&!s.wrecked
+    const stable=smoothDrive&&this.u.rain.value<.01&&!this.localCars.length
+    const recent=stable&&keepProbe(interval,time-this.probeTime,d-this.probeMark,s.l-this.probeLane)
+    if(this.force||((schedule&2)&&!recent)){
       this.reflections(d)
+      this.probeTime=time
+      this.probeLane=s.l
       this.paintFrame=this.frame
     }
     // The shader reprojects each road fragment with the matrix stored
@@ -701,7 +714,10 @@ export class Renderer {
     const reuse=!reframe&&!still&&!orbit&&!this.incident&&reusePavement(
       time-this.mirrorTime,d-this.mirrorMark,s.l-this.mirrorLane,s.yaw-this.mirrorYaw,
       this.camera.quaternion.dot(this.mirrorRotation),this.camera.fov-this.mirrorFov)
-    if(reframe||(schedule&1)&&!reuse&&this.u.damp.value>.001){
+    const steady=!reuse&&stable&&steadyReflection(interval,time-this.mirrorTime,d-this.mirrorMark,
+      s.l-this.mirrorLane,s.yaw-this.mirrorYaw,this.camera.quaternion.dot(this.mirrorRotation),
+      this.camera.fov-this.mirrorFov)
+    if(reframe||(schedule&1)&&!reuse&&!steady&&this.u.damp.value>.001){
       this.roadFrame=this.frame
       this.mirror(d)
       this.mirrorMark=d
@@ -731,8 +747,8 @@ export class Renderer {
     const restore=beginCoachView(this.car,this.camera,!around&&this.camIndex<2&&!still,this.crashes.player)
     const cover=this.car.cover
     if(cover){
-      cover.geometry=this.car.shell.geometry
       cover.visible=!!(this.bodyDepth!==false&&restore)
+      if(cover.visible)cover.geometry=shellDepth(this.car.shell.geometry)
     }
     const combined=this.mergeStrips!==false&&!around&&!still
     if(combined)this.bands.begin(this.camera)

@@ -1,3 +1,4 @@
+import {Timberline} from './timberline.js'
 import {binary} from '../../asset.js'
 import * as T from 'three'
 import {LENGTH,sidePoint,terrainHeight,mountainRelief,altitude,channel,smooth,noise,mix,bridges,ranges,heading} from '../../route.js'
@@ -35,14 +36,15 @@ const vertex=/*glsl*/`
     varying vec4 bankProfile,viaduct;
   #else
     attribute vec2 relief;
-    varying vec2 exposure;
+    attribute float horizon;
+    varying vec3 exposure;
   #endif
   void main(){
     info=mask; P=position; N=normal;
     #ifdef WATER
       bankProfile=shores; viaduct=deck;
     #else
-      exposure=relief;
+      exposure=vec3(relief,horizon);
     #endif
     gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*(P-cameraPosition),1.);
   }
@@ -52,7 +54,8 @@ export function rangeMaterial(u){
     uniform sampler2D schist,groves,cliff;
     uniform float snowLine;
     varying vec3 P,N;
-    varying vec2 info,exposure;
+    varying vec2 info;
+    varying vec3 exposure;
     void main(){
       vec3 n=safeNorm(N);
       if(n.y<0.)n=-n;
@@ -73,7 +76,13 @@ export function rangeMaterial(u){
       float strata=.42*layer+.31*ledge+.27*rib;
       vec3 folded=texture2D(cliff,bed*vec2(.014,.019)+.037*cuts.gr).rgb;
       vec3 ribs=texture2D(cliff,bed*vec2(.0048,.0077)-.061*cuts.ba).rgb;
-      float stone=dot(.67*folded+.33*ribs,vec3(.42,.48,.1))-.38;
+      // Turn the second projection around the buttress. A frontal cliff
+      // otherwise stretches a single rock column across the whole face.
+      float crossFace=smoothstep(.27,.88,abs(n.z));
+      vec2 seam=vec2(P.x-.18*P.z,bed.y+.09*P.z);
+      vec3 scarp=texture2D(cliff,seam*vec2(.012,.023)+.049*cuts.ba).rgb;
+      folded=mix(folded,scarp,crossFace);
+      float stone=dot(.69*folded+.31*ribs,vec3(.42,.48,.1))-.38;
       strata+=stone*.59;
       float shelf=n.y+.33*strata;
       vec3 shale=mix(vec3(.226,.249,.283),vec3(.595,.568,.527),
@@ -100,12 +109,31 @@ export function rangeMaterial(u){
       float glacier=smoothstep(10360.,12600.,-P.z)*(1.-smoothstep(15500.,17280.,-P.z));
       float blue=glacier*snow*smoothstep(.03,.56,pocket)*smoothstep(200.,420.,altitude);
       albedo=mix(albedo,vec3(.591,.795,.879)*(.968+.2*strata),blue*.74);
-      vec3 face=safeNorm(n+vec3(faults.r-.5,.62*strata,rib)*(.42-.29*trees));
-      float direct=max(0.,dot(face,sun));
+      // A screened height gradient from the actual rock albedo. At long
+      // range the slope normals take over before strata become subpixel.
+      vec3 dx=dFdx(P),dy=dFdy(P);
+      vec3 ax=cross(dy,n),ay=cross(n,dx);
+      float det=dot(dx,ax);
+      vec3 reliefGrad=(ax*dFdx(strata)+ay*dFdy(strata))*sign(det)/max(.01,abs(det));
+      reliefGrad*=inversesqrt(1.+dot(reliefGrad,reliefGrad)*46.);
+      float exposed=(1.-.8*trees)*(1.-.73*snow);
+      vec3 face=safeNorm(n+vec3(faults.r-.5,.62*strata,rib)*(.43-.29*trees)-
+        reliefGrad*exposed*(2.32-1.89*smoothstep(610.,1790.,d)));
+      // The surveyed skyline is measured along the afternoon/sunset
+      // azimuth. Fade it out for alternate sun directions in the editor.
+      float along=dot(normalize(sun.xz),vec2(-.5107,-.8597));
+      float raised=sun.y/max(.01,length(sun.xz))-.6*exposure.z;
+      float shelter=(1.-smoothstep(-.095,.076,raised+.04*strata))*smoothstep(.98,.9995,along);
+      float direct=max(0.,dot(face,sun))*(1.-.79*shelter);
       float openSky=(.65+.43*n.y)*(1.-.44*pocket);
       vec3 diffuse=bounce*openSky*mix(vec3(.874,.961,1.08),vec3(1.),rainCloud);
       vec3 key=keyLight*(.045+direct*.92)*(1.-.64*pocket);
-      vec3 color=albedo*(diffuse+key);
+      // Recessed faces pick up cooler skylight and exposed snow catches
+      // a broad forward lobe at sunset.
+      vec3 color=albedo*(diffuse*mix(vec3(1.),vec3(.82,.895,.985),shelter)+key);
+      float sheen=pow(sat(dot(face,safeNorm(sun-v))),19.);
+      color+=keyLight*snow*sheen*direct*(.18+.22*exposure.y);
+      color+=albedo*keyLight*.08*max(0.,dot(face,sun))*trees*(1.-shelter);
       color+=keyLight*(.061+.091*dusk)*exposure.y*smoothstep(.15,.85,direct);
       // A sloping cloud shelf hugs the lower faces. The existing fields
       // lookup breaks up its edges without another noise texture.
@@ -188,17 +216,19 @@ export function riverMaterial(u){
     }`})
 }
 function grid(points,meta,cols,starts){
-  const g=new T.BufferGeometry(),idx=[]
-  g.setAttribute('position',new T.Float32BufferAttribute(points,3))
-  g.setAttribute('mask',new T.Float32BufferAttribute(meta,2))
+  const g=new T.BufferGeometry(),idx=starts?[]:new Uint32Array((points.length/3-cols)/cols*(cols-1)*6)
+  let write=0
+  g.setAttribute('position',new T.BufferAttribute(points instanceof Float32Array?points:Float32Array.from(points),3))
+  g.setAttribute('mask',new T.BufferAttribute(meta instanceof Float32Array?meta:Float32Array.from(meta),2))
   for(let row=cols;row<points.length/3;row+=cols){
     if(starts?.has(row))continue
     for(let col=1;col<cols;col++){
       const i=row+col,a=i-cols-1
-      idx.push(a,a+1,i-1,i-1,a+1,i)
+      idx[write++]=a;idx[write++]=a+1;idx[write++]=i-1
+      idx[write++]=i-1;idx[write++]=a+1;idx[write++]=i
     }
   }
-  g.setIndex(idx)
+  g.setIndex(starts?idx:new T.BufferAttribute(idx,1))
   if(!starts)g.computeVertexNormals()
   return g
 }
@@ -233,21 +263,59 @@ export function surveyRange(side,options=defaults){
 
 // The launch survey is quantized to 1/16 m. The inspector still generates
 // arbitrary seeds at full precision. Both routes share the same grid.
+// Side points beyond 32 m share one Z per row. Intersect a sun ray
+// with the next rows in world coordinates, including on curved roads.
+// Encode the largest rise/run as one byte. Near ridges are sampled more
+// densely than distant ones. The GPU can move the sun in elevation.
+export function ridgeHorizon(side,heights,scale=1){
+  const cols=lateral.length,rows=heights.length/cols
+  const x=new Float64Array(rows),z=new Float64Array(rows)
+  const out=new Uint8Array(heights.length),p=new T.Vector3()
+  for(let i=0;i<rows;i++){
+    sidePoint(start+i*pitch,side*32,0,p)
+    x[i]=p.x-32*side; z[i]=p.z
+  }
+  const az=-.536,tan=Math.tan(az),cos=Math.cos(az)
+  for(let i=0;i<rows;i++)for(let j=0;j<cols;j++){
+    const k=i*cols+j
+    let top=0,col=j
+    for(let step=2;step<=72&&i+step<rows;step+=step<12?1:step<32?2:4){
+      const next=i+step,dz=z[i]-z[next]
+      if(dz<12)continue
+      const hit=lateral[j]+side*(x[i]-x[next]+dz*tan)
+      if(hit<lateral[0]||hit>lateral[cols-1])continue
+      while(col>0&&hit<lateral[col])col--
+      while(col<cols-2&&hit>lateral[col+1])col++
+      col=Math.min(cols-2,col)
+      const t=(hit-lateral[col])/(lateral[col+1]-lateral[col])
+      const a=next*cols+col
+      const rise=(heights[a]+t*(heights[a+1]-heights[a])-heights[k])*scale
+      top=Math.max(top,rise*cos/dz)
+      if(top>=.6)break
+    }
+    out[k]=Math.round(Math.min(.6,top)*425)
+  }
+  return out
+}
 export function encodeRanges(){
-  const packed=new Int16Array(2+2*count)
-  packed[0]=signature;packed[1]=1
+  const packed=new Int16Array(2+3*count)
+  packed[0]=signature;packed[1]=2
   let k=2
   for(const side of [-1,1])for(const h of surveyRange(side)){
     if(!Number.isFinite(h)||Math.abs(h)>=2047)throw Error('Mountain elevation out of range')
     packed[k++]=Math.round(h*16)
   }
+  const light=new Uint8Array(packed.buffer,4+count*4)
+  for(let i=0;i<2;i++)light.set(ridgeHorizon(i?1:-1,packed.subarray(2+i*count,2+(i+1)*count),1/16),i*count)
   return packed
 }
 export function decodeRanges(buffer){
-  if(buffer.byteLength!==4+4*count)return null
+  if(buffer.byteLength!==4+6*count)return null
   const data=new Int16Array(buffer)
-  if(data[0]!==signature||data[1]!==1)return null
-  return [data.subarray(2,2+count),data.subarray(2+count)]
+  if(data[0]!==signature||data[1]!==2)return null
+  const samples=[data.subarray(2,2+count),data.subarray(2+count,2+2*count)]
+  samples.horizons=[0,1].map(i=>new Uint8Array(buffer,4+(4+i)*count,count))
+  return samples
 }
 export async function loadRanges(){
   try{
@@ -255,7 +323,7 @@ export async function loadRanges(){
     return response.ok?decodeRanges(await response.arrayBuffer()):null
   }catch{return null}
 }
-function bank(side,options,stored){
+function bank(side,options,stored,horizon){
   const v=new Float32Array(count*3),m=new Float32Array(count*2)
   const heights=stored||surveyRange(side,options)
   const point=new T.Vector3()
@@ -283,7 +351,8 @@ function bank(side,options,stored){
     relief[j*2]=255*smooth(0,69,bowl)
     relief[j*2+1]=255*smooth(0,52,-bowl)
   }
-  g.setAttribute('relief',new T.Uint8BufferAttribute(relief,2,true))
+  g.setAttribute('relief',new T.BufferAttribute(relief,2,true))
+  g.setAttribute('horizon',new T.BufferAttribute(horizon||ridgeHorizon(side,heights,stored?1/16:1),1,true))
   return g
 }
 export function waterGrid(){
@@ -323,6 +392,8 @@ export class Valley{
       mesh.name=s<0?'West range':'East range'
       mesh.layers.set(7);mesh.frustumCulled=false;scene.add(mesh)
     }
+    this.firs=new Timberline(u)
+    scene.add(this.firs)
     this.rebuild(defaults,survey)
     this.water=new T.Mesh(waterGrid(),riverMaterial(u))
     this.water.layers.set(7);this.water.name='Glacial lakes and rivers'
@@ -331,12 +402,14 @@ export class Valley{
   }
   rebuild(options,survey=null){
     for(const [i,m] of this.sides.entries()){
-      const g=bank(i?1:-1,options,survey?.[i])
+      const g=bank(i?1:-1,options,survey?.[i],survey?.horizons?.[i])
       m.geometry.dispose();m.geometry=g
       m.bounds=stripBounds(g,(lateral.length-1)*2*8)
     }
+    this.firs.rebuild(this.sides)
   }
-  update(d,camera){
+  update(d,camera,quality,around=false){
+    if(quality)this.firs.update(d,quality,around)
     this.view.set(camera)
     const n=(lateral.length-1)*6
     const a=Math.max(0,Math.floor((d-start-3900)/pitch))
