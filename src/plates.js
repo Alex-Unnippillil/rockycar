@@ -1,8 +1,8 @@
 import {canada,world} from './world/world-registry.js'
-// The owner's Photo mode captures. Keep two decoded frames, never a pile of
+// Photo mode captures. Keep two decoded frames, never a pile of
 // full-screen textures. The game starts the instant WebGL is ready.
 import {asset} from './asset.js'
-export const plates=canada?world.landmarks.filter((_,i)=>[0,2,3,5,6,8,9,10,11].includes(i)).map(([,name],i)=>[i+1,'Canadian Rockies',name,.5]):[
+export const plates=canada?world.landmarks.filter((_,i)=>[0,2,3,5,6,8,9,10,11].includes(i)).map(([,name],i)=>[i+1,world.name,name,i===0?.43:.5]):[
   [2,'Starting grid','Lago di Sera',.47],
   [8,'Veylan Surge R','Passo delle Aquile',.73],
   [5,'Veylan Larch 6S','Passo delle Aquile',.50],
@@ -18,7 +18,9 @@ export function showPlates(loader){
   const frames=loader.querySelectorAll('.plate')
   const note=loader.querySelector('.photoNote')
   if(frames.length!==2||!note)return ()=>{}
-  const car=loader.querySelector('#plateName'),place=loader.querySelector('#platePlace')
+  const title=loader.querySelector('#plateName'),place=loader.querySelector('#platePlace')
+  const counter=loader.querySelector('#plateIndex')
+  const number=n=>String(n).padStart(2,'0')
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
   let front=0,timer,closed=false,index=0
   // On quick repeat visits pick up the gallery where it left off.
@@ -45,7 +47,8 @@ export function showPlates(loader){
     frames[front].classList.remove('visible')
     front=1-front
     if(!reduced)note.animate?.([{opacity:0},{opacity:1}],{duration:540,easing:'ease-out'})
-    car.textContent=name;place.textContent=region
+    title.textContent=name;place.textContent=region
+    counter.textContent=number(index+1)+' / '+number(plates.length)
     index=(index+1)%plates.length
     queue(reduced?6300:4380)
   }

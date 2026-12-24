@@ -23,7 +23,10 @@
       <p class="routeName">Calgary to Revelstoke</p>
     </div>
     <div class="photoNote">
-      <span id="plateName">Canadian Rockies</span>
+      <div class="sceneLabel">
+        <span id="plateName">Canadian Rockies</span>
+        <span id="plateIndex" aria-hidden="true">01 / 09</span>
+      </div>
       <span id="platePlace">Calgary Foothills</span>
     </div>
     <div class="loadFooter">
@@ -33,8 +36,8 @@
       <div class="loadMeter">
         <p id="loadMessage" role="status">Opening the route</p>
         <span class="loadNumber" aria-hidden="true"></span>
-        <div id="bar"></div>
       </div>
+      <div id="bar" role="progressbar" aria-label="Loading game" aria-valuenow="3"></div>
     </div>
   </div>
   <script type="module" src="./src/boot.js"></script>

@@ -1,3 +1,4 @@
+@import './loading.css';
 @import './controls.css';
 @import './road-menu.css';
 @import './garage.css';
@@ -30,68 +31,8 @@ svg{display:block;flex-shrink:0}
 #world,#load,#overlay,#hud{position:absolute;inset:0;width:100%;height:100%}
 #world{z-index:0;display:block}
 #world:focus{outline:none}
-#load{
- --margin:clamp(23px,4.7vw,140px);
- position:absolute;z-index:5;pointer-events:none;overflow:hidden;
- background:#0b0f12;transition:opacity .42s ease;isolation:isolate;
- font-family:var(--body);
-}
-#plates,#plates:after,.plate{position:absolute;inset:0;width:100%;height:100%}
-#plates{z-index:-1;background:#0b0f12}
-#plates:after{content:"";background:
- linear-gradient(180deg,#03122275,transparent 35%,transparent 62%,#03131fea 100%),
- radial-gradient(ellipse 64% 48% at 0% 6%,#031622df,transparent)}
-.plate{object-fit:cover;object-position:47% 50%;opacity:0;transition:opacity 1.07s ease;will-change:opacity}
-.plate.visible{opacity:1}
-#load.done{opacity:0}
-.bootBlock,.photoNote{position:absolute;top:calc(6.7vh + env(safe-area-inset-top,0px))}
-.bootBlock{left:var(--margin);display:flex;flex-direction:column;align-items:flex-start}
 .brand{display:inline-flex;color:var(--white);max-width:100%;flex-shrink:0}
 .brand svg{height:1.96em;width:auto;max-width:100%}
-#load .brand{width:clamp(275px,min(36vw,66vh),775px)}
-#load .brand svg{width:100%;height:auto}
-#load .routeName{display:flex;align-items:center;gap:.85em;letter-spacing:.19em;text-transform:uppercase;font-size:clamp(12px,min(.96vw,1.68vh),22px);font-weight:700;
- margin:1.07em 0 0 .11em;color:#eaf5ff;line-height:1.25}
-#load .routeName:before{content:"";width:2.6em;height:2px;background:var(--red-text)}
-.photoNote{text-shadow:0 1px 7px #000b;right:var(--margin);text-align:right;color:#fff;line-height:1.28}
-#plateName{font-size:clamp(12px,min(.96vw,1.72vh),22px);font-weight:700;letter-spacing:.145em;text-transform:uppercase;color:var(--red-text)}
-#platePlace{display:block;color:var(--white);font-size:clamp(16px,min(1.54vw,2.85vh),35px);font-weight:700;letter-spacing:-.025em;margin-top:.18em}
-.loadFooter{position:absolute;left:var(--margin);right:var(--margin);bottom:calc(6.4vh + env(safe-area-inset-bottom,0px));display:flex;gap:3vw;align-items:flex-end;justify-content:space-between}
-.loadMeter{width:clamp(225px,23.5vw,520px);margin-left:auto;display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:.68em 1.3em;font-size:clamp(14px,min(1.12vw,2.18vh),24px)}
-#loadMessage,.loadNumber{margin:0;line-height:1.2;font-variant-numeric:tabular-nums;letter-spacing:.008em}
-#loadMessage{font-weight:380;color:#f5f4ed}
-.loadNumber{counter-reset:progress calc(var(--loaded,.03)*100);font-weight:700;color:var(--red-text)}
-.loadNumber:after{content:counter(progress) "%"}
-#bar{grid-column:1/-1;height:4px;border-radius:3px;overflow:hidden;background:#ffffff35}
-#bar:after{content:"";display:block;width:100%;height:100%;background:var(--red-text);transform:scaleX(var(--loaded,.03));transition:transform .32s ease;transform-origin:left}
-#load.error .loadMeter{width:min(100%,36em);margin:0;background:#061422e8;border-left:3px solid var(--red-text);padding:1em 1.2em;border-radius:.4em}
-#load.error #loadMessage{font-size:16px;font-weight:400;line-height:1.5;color:var(--white)}
-#load.error :is(.boarding,#bar,.loadNumber,.photoNote){display:none}
-.boarding,.boarding span{display:flex;justify-content:center;align-items:center}
-.boarding{gap:1.58em;color:#f0f0ef;font-size:clamp(13px,min(1.03vw,1.89vh),22px);font-weight:380}
-.boarding span{gap:.62em}
-.boarding kbd+kbd{margin-left:-.39em}
-.boarding kbd{font-size:.928em;font-weight:520;background:#d5f9ff14;border-color:#bce8ff55;box-shadow:inset 0 -2px #bce8ff25;border-radius:.36em}
-@media (pointer:coarse),(max-width:828px){
- .boarding{display:none}
- .loadMeter{width:min(350px,100%);margin:0}
-}
-@media (max-width:590px) and (orientation:portrait){
- #load{--margin:7vw}
- .photoNote{top:auto;bottom:calc(18vh + env(safe-area-inset-bottom,0px));left:var(--margin);text-align:left}
- #plates:after{background:linear-gradient(180deg,#04091199,transparent 35%,transparent 56%,#040812c9 94%)}
- .loadMeter{width:100%}
- #load .brand{width:min(77vw,400px)}
- #plateName{font-size:21px}
- #platePlace{font-size:15px}
-}
-@media(max-height:500px){
- #load .brand{width:clamp(174px,39vw,290px)}
- #load .routeName{font-size:9px}
-}
-@media(prefers-reduced-motion:reduce){
- #load,.plate,#bar:after{transition:none}
-}
 /* Instruments sit over a very soft falloff so they stay readable against the sun. */
 #hud{
  --dial:clamp(163px,min(13.65vw,24.6vh),364px);--map:calc(.9 * var(--dial));

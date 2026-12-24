@@ -7,7 +7,8 @@ import {readSurface} from '../src/sonic-state.js'
 
 test('Offline decoding hands the loading bar to the engine without moving backwards',()=>{
   const values=[],label={}
-  const root={style:{setProperty:(name,value)=>{assert.equal(name,'--loaded');values.push(+value)}}}
+  const bar={setAttribute:(name,value)=>{assert.equal(name,'aria-valuenow');assert.equal(+value,Math.round(values.at(-1)*100))}}
+  const root={querySelector:selector=>{assert.equal(selector,'#bar');return bar},style:{setProperty:(name,value)=>{assert.equal(name,'--loaded');values.push(+value)}}}
   const progress=loaderProgress(root,label,true)
   for(const n of [0,.054,.03,.55,.49,.82,.97,1,1.08])progress(n,n<.95?'Loading':'Ready')
   assert.equal(values[0],.21)

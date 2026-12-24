@@ -47,10 +47,11 @@ assert(html.includes('<style>'+await readFile('dist/'+style,'utf8')+'</style>'))
 assert(!/@import|url\(\s*['"]?https?:/.test(await readFile('dist/'+style,'utf8')))
 let entry,progress=0
 const label={textContent:''}
+const bar={setAttribute(name,value){assert.equal(name,'aria-valuenow');assert.equal(+value,Math.round(progress*100))}}
 const screen={style:{setProperty(key,x){assert.equal(key,'--loaded');assert(x>progress&&x<=.211);progress=x}}}
 const document={
   querySelectorAll(s){assert.equal(s,'script[data-file]');return nodes},
-  getElementById(id){assert(['load','loadMessage'].includes(id));return id==='load'?screen:label}
+  getElementById(id){assert(['load','loadMessage','bar'].includes(id));return {load:screen,loadMessage:label,bar}[id]}
 }
 const win={DecompressionStream}
 await runInNewContext(script.replace('import(entry)','intercept(entry)'),{

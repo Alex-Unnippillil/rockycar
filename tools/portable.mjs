@@ -49,6 +49,7 @@ async function boot(){
   const files=window.__stradaFiles=Object.create(null)
   const screen=document.getElementById('load')
   const label=document.getElementById('loadMessage')
+  const bar=document.getElementById('bar')
   function bytes(s){
     if(Uint8Array.fromBase64)return Uint8Array.fromBase64(s)
     const raw=atob(s)
@@ -72,7 +73,9 @@ async function boot(){
       }
       files[name]=URL.createObjectURL(file)
       if(type==='text/javascript')entry=files[name]
-      screen.style.setProperty('--loaded',.03+.18*++index/list.length)
+      const progress=.03+.18*++index/list.length
+      screen.style.setProperty('--loaded',progress)
+      bar.setAttribute('aria-valuenow',String(Math.round(progress*100)))
     }
     await import(entry)
   }catch(error){

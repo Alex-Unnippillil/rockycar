@@ -142,6 +142,7 @@ export async function warmDevice(g,progress,interior=false){
   trace?.('warmed')
 }
 export function loaderProgress(root,label,offline){
+  const bar=root.querySelector('#bar')
   const start=offline?.21:.03
   let value=start
   return (amount,stage)=>{
@@ -149,6 +150,7 @@ export function loaderProgress(root,label,offline){
     if(pct<value)return
     value=pct
     root.style.setProperty('--loaded',String(value))
+    bar.setAttribute('aria-valuenow',String(Math.round(value*100)))
     if(label.textContent!==stage)label.textContent=stage
   }
 }
