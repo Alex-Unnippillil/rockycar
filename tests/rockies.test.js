@@ -7,7 +7,7 @@ import {Scene} from 'three'
 import {summit,waterGrid,Valley} from '../src/world/canada/relief.js'
 import {readScene,defaults} from '../src/world/inspector.js'
 import {lookouts} from '../src/lookouts.js'
-import {scatter} from '../src/scatter.js'
+import {scatter,STRIDE} from '../src/scatter.js'
 import {Drive} from '../src/drive.js'
 import {roadSigns} from '../src/sign-sites.js'
 import {faces} from '../src/sign-layout.js'
@@ -142,5 +142,23 @@ test('Both ranges keep their lee slopes, wet beds and reflected shores on the sa
     const r=channel(start+pitch*Math.floor(i/columns))
     if(r?.fade===1&&-mask.getY(i)>=r.left&&-mask.getY(i)<=r.right)
       assert.ok(p.getY(i)<r.level)
+  }
+})
+
+test('Firs across the Bow, Lake Louise and Kicking Horse stay out of the water and within budget',()=>{
+  for(const chunk of [73,178,223,224,225,226,227,228]){
+    const sites=scatter(chunk)
+    let count=0
+    for(let i=0;i<sites.length;i+=STRIDE){
+      if(sites[i+19]!==17)continue
+      const d=sites[i+15]
+      if(sites[i+12]-roadPoint(d).x>=-50)continue
+      const creek=channel(d)
+      if(creek)assert.ok(sites[i+13]>creek.level+1.79)
+      assert.ok(sites[i+7]>=12&&sites[i+7]<20)
+      assert.equal(sites[i+11],1)
+      count++
+    }
+    assert.ok(count>30&&count<=89)
   }
 })

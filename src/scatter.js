@@ -116,11 +116,14 @@ export function scatter(index){
       put(id,p,girth,scale,girth,a,autumn?b*.893:b,hue,0,0,phase)
       treeSites.push(d,l,girth)
     }
+    canopy(d,p,id,scale,girth,a,b*(autumn?.84:.941),hue,phase,far)
+  }
+  function canopy(d,p,id,scale,girth,a,brightness,hue,phase,far){
     const [w,H]=crown[id]
     const view=roadPoint(d-60,1.3)
     const viewYaw=Math.atan2(view.x-p.x,view.z-p.z)
     const tile=(Math.round((viewYaw-a)*4/TAU)+32)%4+4*id
-    put(17,p,girth*w,scale*H,scale,0,b*(autumn?.84:.941),hue,0,0,phase)
+    put(17,p,girth*w,scale*H,scale,0,brightness,hue,0,0,phase)
     records[n-STRIDE+7]=tile
     records[n-STRIDE+11]=far?1:0
     // The affine last row is available to the tree shader. Store the
@@ -269,5 +272,30 @@ export function scatter(index){
     records[n+19]=id
     n+=STRIDE
   },treeSites)
+  // The original downhill sea edge cuts off roadside trees at -31 m.
+  // Beyond that edge, plant separate groups of firs on the dry Canadian
+  // slopes. Use the worker triangles for the roots and the same atlas
+  // and draw as the distant canopy. Keep all roadside seeds unchanged.
+  if(canada&&end>2620&&start<23900){
+    const stand=random(index*1709+557)
+    let planted=0
+    for(let i=0;i<157&&planted<89;i++){
+      const d=start+stand()*CHUNK
+      if(d>=23900||d>17055&&d<17490)continue
+      const water=channel(d)
+      const shore=water?Math.max(57,8-water.left):57
+      const l=-mix(shore,305,stand())
+      const clump=noise(d*.014,l*.019)+.38*noise(d*.044,l*.047)
+      if(clump<-.24+.59*stand()-.22*Number(!!water))continue
+      const p=ground(d,l,-.81)
+      if(p.y<2||water&&p.y<water.level+1.8||p.y>385+33*clump)continue
+      const rise=ground(d,l-3).y-ground(d,l+3).y
+      if(Math.abs(rise)>7.8)continue
+      const id=stand()<.66?3:4,scale=.55+.48*stand()+.14*clump
+      canopy(d,p,id,scale,scale*(.89+.3*stand()),stand()*TAU,
+        .68+.34*stand(),.872+.143*stand(),stand()*6.2,true)
+      planted++
+    }
+  }
   return records.slice(0,n)
 }
