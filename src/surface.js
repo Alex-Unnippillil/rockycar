@@ -13,6 +13,10 @@ varying vec3 P,N;
 varying vec2 coord;
 varying vec3 paint;
 attribute vec3 tone;
+#ifdef PAVEMENT
+  attribute vec2 extraWidth;
+  varying vec2 crossSection;
+#endif
 #ifdef RAIL
   attribute vec4 enamel;
   varying vec4 vScuff;
@@ -20,6 +24,9 @@ attribute vec3 tone;
 void main(){
   #ifdef RAIL
     vScuff=enamel;
+  #endif
+  #ifdef PAVEMENT
+    crossSection=extraWidth;
   #endif
   P=position;
   #ifdef BROOK
@@ -74,6 +81,8 @@ vec3 localLight(vec3 w,vec3 p,vec3 axis,float brake,float lamps,float grain,vec4
 }`
 const roadFrag=/*glsl*/`
 uniform sampler2D chip,weather,mirrorMap;
+varying vec2 crossSection;
+${canada?'uniform sampler2D roadStone,roadNormal,roadArm;':''}
 uniform mat4 mirrorVP;
 uniform float damp,rain;
 // Expanding capillary waves in the standing water, measured in metres.
@@ -97,15 +106,19 @@ void main(){
   float dist=length(v);
   v/=dist;
   float lane=abs(coord.x);
+  float verge=crossSection.x;
+  float roadside=lane-verge;
   float d=coord.y;
   vec2 uv=vec2(coord.x,d);
+  float passing=step(.5,crossSection.y)*step(0.,coord.x);
+  float dashDistance=abs(mod(d,12.)-3.);
   if(passId>1.5){
     // Fill the lower hemisphere of the paint probe with local pavement.
     // Avoid reflecting recursively into the road's own mirror texture.
     vec4 chipTex=texture2D(chip,uv*.213);
     vec4 rainTex=texture2D(weather,uv*vec2(.087,.071));
     vec3 pavement=vec3(.305,.3,.296)+(chipTex.b-.5)*.212;
-    float mark=step(abs(lane-3.937),.057)+step(lane,.057)*step(abs(mod(d+5.,9.)-4.5),1.71);
+    float mark=step(abs(roadside-3.937),.057)+${canada?'step(abs(lane-.127),.063)*(1.-passing*step(1.5,dashDistance))':'step(lane,.057)*step(abs(mod(d+5.,9.)-4.5),1.71)'};
     pavement+=vec3(.349,.332,.312)*mark;
     pavement*=1.-rainTex.g*.378*damp;
     pavement*=bounce*.974+keyLight*.379*surfaceLight(P,norm);
@@ -122,10 +135,22 @@ void main(){
   vec4 shape=texture2D(fields,uv*vec2(.044,.018));
   float fine=(rock.b-.5)*.8+(grit.b-.5)*.58;
   float large=(top.r-.5)*.55+(shape.z-.5)*.45;
+  ${canada?`
+  // Keep the photographed aggregate at survey scale, including on the
+  // wider outside ribbon. The long waves break up repeats between lanes.
+  vec2 atlas=uv/4.04+vec2(.047,.079)*(shape.rg-.5);
+  vec3 aggregate=texture2D(roadStone,atlas).rgb;
+  vec2 minerals=texture2D(roadArm,atlas).rg;
+  vec2 pebble=texture2D(roadNormal,atlas).rg*2.-1.;
+  float value=dot(aggregate,vec3(.274,.574,.152));
+  float coat=(value-.51)*.91+(minerals.r-.966)*.27;
+  fine=fine*.32+coat*1.88;
+  large=large*.71+.32*(grit.r-.52);
+  `:''}
   float grain=large+fine;
-  float shoulder=smoothstep(3.63,4.52,lane+.19*grain);
-  float sideGutter=smoothstep(3.85,4.334,lane+grain*.07);
-  float laneWear=.5+.5*sin(lane*3.59+.3+shape.x*.49);
+  float shoulder=smoothstep(3.63,4.52,roadside+.19*grain);
+  float sideGutter=smoothstep(3.85,4.334,roadside+grain*.07);
+  float laneWear=.5+.5*sin((lane-.49*verge)*3.59+.3+shape.x*.49);
   float wear=smoothstep(.03,1.,laneWear)*smoothstep(.19,.62,lane)*(1.-shoulder);
   float inside=max(paint.r,max(paint.g,paint.b));
   float wet=damp*(1.-inside*.442);
@@ -144,8 +169,25 @@ void main(){
   base+=large*.159+fine*.285;
   base*=1.-.091*wear-.19*moisture-.16*puddle;
   base-=top.a*.131;
+  ${canada?`
+  // Occasional tar over transverse frost cracks, with a slightly darker
+  // resurfaced section on one lane. Fade tiny cuts before they shimmer.
+  float cell=floor((d+17.)/61.);
+  float seed=hash21(vec2(cell,sign(coord.x)));
+  float across=mod(d+17.,61.)-8.-seed*37.+coord.x*(seed-.5)*.28;
+  float frost=across+.22*(grit.g-.5)+.048*sin(coord.x*13.+seed*14.);
+  float aa=clamp(fwidth(frost),.002,.8);
+  float repair=(1.-smoothstep(.012,.029+aa,abs(frost)))*(.035/(.035+aa));
+  float resurfaced=smoothstep(.0,.07,across)*(1.-smoothstep(3.,3.07,across))*step(.84,seed);
+  float edgeCut=abs(roadside-4.242);
+  float grooves=(1.-smoothstep(.093,.124,edgeCut))*(1.-smoothstep(.055,.071,abs(mod(d,.311)-.1555)));
+  grooves*=smoothstep(.03,.31,verge)*(1.-smoothstep(.034,.178,fwidth(d)));
+  base+=vec3(.095,.073,.053)*(aggregate-vec3(.524,.508,.495));
+  base*=1.-.125*resurfaced-.48*repair-.31*grooves;
+  rough=clamp(rough+.37*(minerals.g-.93)-.21*repair,.035,.96);
+  `:''}
   if(snowCover>.01){
-    float tracks=smoothstep(.171,.522,abs(abs(lane-1.9)-.814)+grain*.28);
+    float tracks=smoothstep(.171,.522,abs(abs(lane-1.9-.49*verge)-.814)+grain*.28);
     float ice=clamp(.126+.072*large+.082*fine+tracks*.74,0.,.93);
     base=mix(base,vec3(.78,.857,.91)+grain*.125,snowCover*ice);
   }
@@ -153,9 +195,10 @@ void main(){
   float fw=max(.002,fwidth(coord.x));
   float broken=1.-smoothstep(1.692,1.72+fwidth(d),abs(mod(d+5.,9.)-4.5));
   float x=lane+grain*.008;
-  float edge=1.-smoothstep(.049-fw*.52,.06+fw*.54,abs(x-3.937));
+  float edge=1.-smoothstep(.049-fw*.52,.06+fw*.54,abs(x-3.937-verge));
   float stripe=1.-smoothstep(.05-fw*.45,.062+fw*.57,x);
   if(${canada?'true':'false'})stripe=1.-smoothstep(.051-fw*.43,.071+fw*.57,abs(x-.127));
+  stripe*=1.-passing*smoothstep(1.45,1.55+min(.6,fwidth(d)),dashDistance);
   float lines=max(edge,stripe*${canada?'1.':'broken'});
   lines*=smoothstep(-.44,-.16,fine+.41*large-top.a*.57);
   vec3 lineInk=vec3(.812,.79,.719);
@@ -202,9 +245,9 @@ void main(){
     puddle*=1.-bed;
     moisture=mix(moisture,.21,bed);
   }
-  float seal=1.-smoothstep(.006,.015,abs(x-4.106));
+  float seal=1.-smoothstep(.006,.015,abs(x-4.106-verge));
   base*=1.-.15*seal;
-  float occlusion=1.-.38*smoothstep(3.96,4.588,lane)-.109*shoulder;
+  float occlusion=1.-.38*smoothstep(3.96,4.588,roadside)-.109*shoulder;
   float ao;
   vec3 artificial=localLight(P,playerPos,playerDir,brakePower,max(inside,lampsOn),grain,lampOutput[0],ao);
   if(crashLight.w>0.){
@@ -221,6 +264,15 @@ void main(){
     }
   }
   vec2 bump=(rock.rg-.5)*.87+(grit.rg-.5)*.36+(top.br-.5)*.21;
+  ${canada?`
+  // Derive the signed road tangent from metres along the surface, so
+  // the normal map turns with the bend rather than following world X.
+  vec3 dp=dFdx(P)*dFdy(d)-dFdy(P)*dFdx(d);
+  float orientation=sign(dFdx(coord.x)*dFdy(d)-dFdy(coord.x)*dFdx(d));
+  vec3 right=safeNorm(dp)*orientation;
+  vec3 micro=right*pebble.x+cross(norm,right)*pebble.y;
+  bump=bump*.37+micro.xz*.68*(1.-.61*lines)*(1.-.75*snowCover);
+  `:''}
   if(rain>.025&&inside<.88&&dist<24.&&puddle>.02){
     vec2 pulses=rings(uv*1.911,clock*2.37)+rings(uv*2.746-.318,clock*3.13)*.759;
     float strength=rain*puddle*(1.-inside)*(1.-smoothstep(6.,24.,dist));
@@ -250,6 +302,7 @@ void main(){
   vec3 c=base*(amb+sunColor*shadow+artificial*.84)*occlusion;
   c=mix(c,env,reflectivity);
   float spec=.107*pow(nH,53.)+moisture*.287*pow(nH,284.)+puddle*1.91*pow(nH,1441.);
+  ${canada?'spec*=clamp(1.23-.45*minerals.g+.28*repair,.67,1.46);':''}
   float quartz=smoothstep(.601,.891,rock.b+.204*grit.b-.163*wear);
   float sparkle=pow(nH,114.)*quartz*(1.-.86*puddle);
   c+=keyLight*(spec+.267*sparkle)*shading;
@@ -271,6 +324,7 @@ void main(){
 }`
 const groundFrag=forestGLSL+soilGLSL+alpineSurface+/*glsl*/`
 uniform sampler2D schist,chip,slate;
+${canada?'uniform sampler2D duffMap,cliff;':''}
 uniform float damp;
 uniform vec2 canopySample;
 `+highland+/*glsl*/`
@@ -353,6 +407,16 @@ void main(){
   grass=mix(grass,grass*vec3(1.12,.94,.82),alpine);
   float talus=smoothstep(.528,.79,large.g*.39+flint.a*.253+rock.a*.357+.197*(1.-edge));
   float lip=(1.-smoothstep(5.2,8.4,abs(coord.x)))*(1.-wall);
+  ${canada?`
+  vec3 litterMap=texture2D(duffMap,P.xz*.318+large.rg*.041).rgb;
+  vec3 faceMap=texture2D(cliff,vert*vec2(.091,.113)+.055*large.ba).rgb;
+  float strataTint=dot(faceMap,vec3(.42,.48,.1))-.38;
+  granite=mix(granite,vec3(.355,.359,.366)+strataTint*.97+.29*detail,wall*.68);
+  granite*=1.+.94*strataTint;
+  grass*=clamp(.55+.86*litterMap.g,.58,1.33);
+  grass=mix(grass,litterMap*vec3(.523,.476,.368),forest*(.21+.54*litter));
+  sand*=.61+.77*litterMap.g;
+  `:''}
   vec3 col=mix(sand,mix(granite,grass,m),edge);
   col=mix(col,sand*vec3(.964,1.,1.054),talus*lip);
   // Soil darkens under the surveyed footprint, transitioning to
@@ -390,6 +454,7 @@ void main(){
 const hardFrag=/*glsl*/`
 varying vec4 vScuff;
 uniform sampler2D chip,schist;
+${canada?'uniform sampler2D planks,masonry;':''}
 void main(){
   vec3 n=normalize(N);
   vec3 V=normalize(cameraPosition-P);
@@ -412,8 +477,34 @@ void main(){
     c+=vec3(.09,.128,.03)*smoothstep(.543,.947,knot.r);
     spec=.184;
   }
+  ${canada?`
+  vec2 facade=vec2(dot(P.xz,safeNorm(vec3(-n.z,0.,n.x)).xz),P.y);
+  if(abs(n.y)>.74)facade=P.xz;
+  if(abs(coord.x+1.)<.1){
+    vec3 timber=texture2D(planks,facade*vec2(.34,.51)).rgb;
+    c=paint*max(vec3(.33),vec3(.19)+timber*2.01)*(.83+.31*tex.b);
+  }else if(abs(coord.x+3.)<.1){
+    vec3 blocks=texture2D(masonry,facade/3.25).rgb;
+    c=mix(blocks*vec3(.96,1.047,1.188),vec3(blocks.g),.22);
+    spec=.036;
+  }else if(abs(coord.x+5.)<.1){
+    // Roll-formed galvanized steel. Filter the corrugations by their
+    // screen footprint to avoid flicker through the foothill bends.
+    float phase=P.y*64.112;
+    float flute=sin(phase)*(1.-smoothstep(1.04,3.27,fwidth(phase)));
+    float weathering=texture2D(fields,facade*vec2(.419,.046)).g-.5;
+    c=paint*(.947+.112*flute+.376*weathering+.128*grain);
+    s=pow(sat(dot(normalize(V+sun),safeNorm(n+vec3(0.,.183*flute,0.)))),58.);
+    spec=.424;
+  }else if(abs(coord.x+4.)<.1){
+    float sky=smoothstep(.032,.26,dir.y+.061*(tex.b-.5));
+    c=mix(vec3(.046,.074,.077),vec3(.258,.385,.47),sky);
+    spec=.58+.41*pow(1.-sat(dot(n,V)),3.);
+  }
+  `:''}
   c*=ambientLight(n,P)+(nl+.144)*sh*keyLight;
   c+=spec*(sh*s*keyLight+.27*smoothstep(-.06,.159,dir.y)*bounce);
+  ${canada?'if(abs(coord.x+4.)<.1)c+=vec3(.87,.487,.196)*(.081*dusk+.411*nightMix);':''}
   if(coord.x>6.){
     float along=coord.x-2048.,h=coord.y;
     float aa=clamp(fwidth(along),.001,.12);
@@ -533,7 +624,7 @@ void main(){
   gl_FragColor=vec4(aerial(c,P),1.);
 }`
 export function surfaceMaterials(u){
-  const mat=(code)=>new T.ShaderMaterial({defines:code===hardFrag?{RAIL:1}:code===streamFrag?{BROOK:1}:{},vertexShader:worldVertex,fragmentShader:common+varying+code,uniforms:u,side:code===signFrag?T.FrontSide:T.DoubleSide})
+  const mat=(code)=>new T.ShaderMaterial({defines:code===hardFrag?{RAIL:1}:code===streamFrag?{BROOK:1}:code===glint+roadFrag?{PAVEMENT:1}:{},vertexShader:worldVertex,fragmentShader:common+varying+code,uniforms:u,side:code===signFrag?T.FrontSide:T.DoubleSide})
   // Set just the relief depth before the opaque rocks. Shade the bank
   // after rocks, bridge arches and vegetation have hidden the buried soil.
   // This pass is limited to complete, non-dissolving rows around the car.

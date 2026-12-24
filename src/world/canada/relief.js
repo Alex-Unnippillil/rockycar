@@ -6,8 +6,8 @@ import {reaches} from './route.js'
 
 // A continuous rock fold on each side. The inner rows tuck under the
 // actual shoulder, including at the ends of the streamed road window.
-const lateral=[98,121,150.5,182,202,236,270,310,350,390,435,480,530,580,630,685,740,800,860,915,980,1070,1160,1290,1480,1650,1940,2320]
-const pitch=20,start=-1500,end=LENGTH+1500
+const lateral=[98,121,150.5,182,202,236,270,310,350,390,435,457,480,505,530,555,580,604,630,657,685,713,740,769,800,830,860,887,915,947,980,1025,1070,1160,1290,1480,1650,1940,2320]
+const pitch=12.5,start=-1500,end=LENGTH+1500
 export function summit(d,l,seed=917){
   const x=Math.abs(l),u=l*.004+seed*3
   const flank=smooth(147,820,x)
@@ -48,7 +48,7 @@ const vertex=/*glsl*/`
 `
 export function rangeMaterial(u){
   return new T.ShaderMaterial({uniforms:u,side:T.DoubleSide,vertexShader:vertex,fragmentShader:common+/*glsl*/`
-    uniform sampler2D schist,groves;
+    uniform sampler2D schist,groves,cliff;
     uniform float snowLine;
     varying vec3 P,N;
     varying vec2 info,exposure;
@@ -70,10 +70,15 @@ export function rangeMaterial(u){
       float pocket=exposure.x;
       float altitude=P.y-info.x;
       float strata=.42*layer+.31*ledge+.27*rib;
+      vec3 folded=texture2D(cliff,bed*vec2(.014,.019)+.037*cuts.gr).rgb;
+      vec3 ribs=texture2D(cliff,bed*vec2(.0048,.0077)-.061*cuts.ba).rgb;
+      float stone=dot(.67*folded+.33*ribs,vec3(.42,.48,.1))-.38;
+      strata+=stone*.59;
       float shelf=n.y+.33*strata;
       vec3 shale=mix(vec3(.226,.249,.283),vec3(.595,.568,.527),
         smoothstep(.15,.81,faults.r+.55*strata));
       shale*=.91+.94*strata+.28*(gravel.b-.5);
+      shale*=max(.37,1.+1.18*stone);
       float treeline=1.-smoothstep(81.,226.,altitude-106.*rib-72.*(grovesAt.r-.5));
       float trees=treeline*smoothstep(.32,.84,shelf+.3*grovesAt.b);
       vec3 fir=mix(vec3(.067,.112,.113),vec3(.252,.328,.202),grovesAt.g);
@@ -83,7 +88,7 @@ export function rangeMaterial(u){
       // the snow line, and catch the last warm light on exposed crests.
       float frost=P.y-snowLine+122.*strata+85.*pocket-55.*exposure.y;
       float settled=smoothstep(.29,.84,shelf+.29*pocket+.24*rib-.13*exposure.y);
-      float snow=settled*smoothstep(-66.,68.,frost);
+      float snow=settled*smoothstep(-66.,68.,frost+stone*92.);
       albedo=mix(albedo,vec3(.901,.952,1.)*(.96+.21*ledge),snow);
       vec3 face=safeNorm(n+vec3(faults.r-.5,.62*strata,rib)*(.42-.29*trees));
       float direct=max(0.,dot(face,sun));

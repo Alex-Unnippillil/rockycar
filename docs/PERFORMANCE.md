@@ -1,5 +1,15 @@
 # Canadian Rocky Racer verification
 
+## Highline · 24 December 2026
+
+The Canadian suite passed **444 tests**. The reference suite passed 424, with two Canada-only cases skipped. All 68 GLSL ES 3.00 shader pairs compiled and linked. The route sweep checked the streaming window and the regenerated terrain and shoreline tables matched their inputs.
+
+The 120 Hz endurance simulation drove the full 24 km with each car and traffic disabled. A separate test placed the player, a slower vehicle and approaching traffic side by side near the Kananaskis rock cuts. Each car completed the pass without contact and returned to its lane. The geometry tests check the two metre cross sections and the clearance of all 633 new placements.
+
+The offline build verified all 103 payloads. The static build packed 29 geometry files into seven bundles. The updated field views use Chromium 158 and ANGLE SwiftShader. These are functional checks. No physical display refresh or graphics card benchmark was recorded.
+
+[Road, rendering and asset details](HIGHLINE.md)
+
 ## Raven fleet and Alpine sprints · 24 December 2026
 
 The Canadian suite passed 439 tests. The reference world passed 424 tests and skipped one Canada-only course check. The driving check completed 24,000 m with each car. The course check drove all 18 combinations of car and sprint in simulation. The route survey measured zero degrees of seam discontinuity. All 67 GLSL ES program pairs passed validation.

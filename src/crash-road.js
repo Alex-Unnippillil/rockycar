@@ -1,5 +1,5 @@
 import {Vector3} from 'three'
-import {bank,bridges,clamp,curve,grade,heading,ranges,roadPoint,smooth,terrainHeight,tunnels} from './route.js'
+import {widening,bank,bridges,clamp,curve,grade,heading,ranges,roadPoint,smooth,terrainHeight,tunnels} from './route.js'
 import {railKind} from './rails.js'
 
 const {abs,cos,sin,sqrt,min,max,sign,round}=Math
@@ -45,6 +45,7 @@ export class Ground {
     this.beam=0
     this.deck=0
     this.vault=0
+    const wide=this.extra=widening(d)
     const nearVerge=max(x,abs(lastL))>4.04
     if(nearVerge||this.y>spring-.38){
       const bore=ranges(d,tunnels,4)
@@ -64,18 +65,18 @@ export class Ground {
         }
         if(l>0||span)this.kerb=.124
         const kind=railKind(2*Math.floor(d/2),l>0?1:-1)
-        if(kind)this.beam=kind===2?4.605:4.671
+        if(kind)this.beam=wide+(kind===2?4.605:4.671)
       }
-      if(x>4.35&&this.kerb&&(bore||this.deck||x<4.625)){
+      if(x>4.35+wide&&this.kerb&&(bore||this.deck||x<4.625+wide)){
         this.road=false
         if(this.deck&&x>this.deck){
           this.drop=true // no imaginary road extending out over a viaduct
         }else{
           const pitch=bore?.012:this.deck?.013:.067
-          top=y+this.kerb+min(.053,pitch*(x-4.35))
+          top=y+this.kerb+min(.053,pitch*(x-4.35-wide))
           across=tilt+sign(l)*pitch
         }
-      }else if(x>4.585){
+      }else if(x>4.585+wide){
         this.road=false
         top=terrainHeight(d,l)
         // Sloped rock, gravel, forest floor and snow beyond the kerb.
@@ -158,10 +159,11 @@ export function verge(p,lastL,lastY,fresh=false){
       }
     }
   }
-  if(x+r<=4.35&&abs(lastL)+r<4.35)return
-  if(g.kerb&&(fresh||abs(lastL)<=4.35)&&beam(p,lastL,lastY,4.35,-1,g.kerb,.23,fresh))return
+  const lip=4.35+g.extra
+  if(x+r<=lip&&abs(lastL)+r<lip)return
+  if(g.kerb&&(fresh||abs(lastL)<=lip)&&beam(p,lastL,lastY,lip,-1,g.kerb,.23,fresh))return
   if(g.beam){
-    const wood=g.beam<4.62
+    const wood=g.beam<4.62+g.extra
     const post=abs(g.d-round(g.d*.25)*4)<(wood?.079:.052)+r
     const displacement=g.rails?.shift(g.d,sign(g.l))??0
     const down=displacement*.274

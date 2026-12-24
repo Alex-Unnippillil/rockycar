@@ -31,7 +31,7 @@ function homestead(b,d,lodge){
     p.x+=Math.sin(heading(d))*z;p.z-=Math.cos(heading(d))*z
     return p
   }
-  box(15.5,foundation-.47,9,1.28,10.9,slab)
+  box(15.5,foundation-.47,9,1.28,10.9,slab,-3)
   box(15.5,foundation+h/2,8.8,h,10.62,lodge?wood:red,-1)
   const trim=lodge?wood:pale
   for(const f of [-1,1]){
@@ -43,7 +43,7 @@ function homestead(b,d,lodge){
     for(const x of [11.08,19.92])b.box(at(x,5.3*f,h/2),.25,h,.21,heading(d),trim)
   }
   if(lodge){
-    box(17.92,roof+1.57,.91,3.6,1.17,slab)
+    box(17.92,roof+1.57,.91,3.6,1.17,slab,-3)
     box(17.92,roof+3.42,1.16,.18,1.4,steel)
     box(9.72,foundation+.294,2.711,.31,10.76,wood,-1)
     box(9.72,foundation+3.348,2.794,.31,10.93,wood,-1)
@@ -53,6 +53,34 @@ function homestead(b,d,lodge){
       b.box(at(8.765,i*2.52,2.87),.18,.256,.193,heading(d),[.996,.679,.271],.44,.93)
     }
     box(8.61,foundation+4.14,.124,.12,10.23,pale)
+    // Timber-framed verandah with a stone plinth and a short flight of
+    // treads. Keep the supports behind the guard even on a banked bend.
+    const part=(x,z,y,w,height,len,c,s=-1)=>b.box(at(x,z,y),w,height,len,heading(d),c,s)
+    for(let i=0;i<3;i++)part(8.19-.32*i,0,.381-i*.154,.346,.136,2.11,wood)
+    for(const side of [-1,1]){
+      for(const col of [0,1,2]){
+        const z=side*col*2.52
+        if(side===1||col)part(8.61,z,.465,.428,1.53,.452,slab,-3)
+        if(col<2){
+          beam(b,at(8.61,z,2.19),at(8.61,z+.86*side,3.23),.14,.164,wood,-1)
+          beam(b,at(8.61,z+2.52*side,2.19),at(8.61,z+1.66*side,3.23),.14,.164,wood,-1)
+        }
+      }
+      for(let i=0;i<10;i++)part(8.61,side*(.24+i*.483),3.806,.069,.677,.069,pale)
+      // Red slatted park chairs on the deck, facing out over the pass.
+      const z=side*3.73
+      for(let j=-2;j<=2;j++){
+        const h=1.567-.034*j*j
+        const offset=z+j*.114
+        beam(b,at(9.48,offset,.812),at(9.752,offset,h),.102,.055,red)
+        part(9.284,offset,.829,.527,.046,.104,red,0)
+      }
+      for(const u of [-.324,.324]){
+        part(9.084,z+u,.758,.084,.621,.07,red,0)
+        part(9.263,z+u,1.058,.716,.065,.11,red,0)
+        beam(b,at(9.023,z+u,.851),at(9.756,z+u,.459),.079,.099,red)
+      }
+    }
   }
   // Flashing and vertical battens give each roof a standing seam.
   for(let i=-8;i<=8;i++)for(const side of [-1,1]){
@@ -62,7 +90,7 @@ function homestead(b,d,lodge){
     const side=j?1:-1
     const pane=at(15.5,5.349*side,h+1.054)
     b.box(pane,1.12,1.12,.094,heading(d),trim)
-    b.box(at(15.5,5.407*side,h+1.054),.917,.931,.053,heading(d),blue,.46)
+    b.box(at(15.5,5.407*side,h+1.054),.917,.931,.053,heading(d),blue,-4)
     for(let n=-2;n<=2;n++)b.box(at(15.5,5.441*side,h+1.054+n*.162),.953,.055,.06,heading(d),trim)
   }
   for(const z of [-3.9,-2.15,0,2.15,3.9]){
@@ -70,8 +98,16 @@ function homestead(b,d,lodge){
       const door=z===0&&y<3
       const size=door?2.97:1.35,Y=door?1.57:y
       b.box(at(11.06,z,Y),.174,size+.26,door?2.31:1.37,heading(d),pale)
-      b.box(at(10.94,z,Y),.145,size,door?2.05:1.16,heading(d),door?wood:blue,.26)
+      b.box(at(10.94,z,Y),.145,size,door?2.05:1.16,heading(d),door?wood:blue,door?-1:-4)
       b.box(at(10.858,z,Y),.04,size,.079,heading(d),trim)
+      if(!door){
+        b.box(at(10.858,z,Y+.158),.045,.054,1.16,heading(d),trim)
+        b.box(at(10.812,z,Y-size*.5-.012),.299,.099,1.459,heading(d),pale)
+      }else if(!lodge){
+        for(const side of [-1,1]){
+          for(const dir of [-1,1])beam(b,at(10.789,.086*side,Y+1.42*dir),at(10.789,.986*side,Y-1.42*dir),.085,.084,pale)
+        }
+      }
     }
   }
 }
@@ -194,7 +230,7 @@ function grainBins(b,d,l){
        [h-2.22,h-1.26,r,r,red],[h-1.26,h,r,r,zinc],[h,h+.13,r+.135,r+.135,steel],
        [h+.13,h+1.977,r+.135,.453,pale],[h+1.977,h+2.39,.46,.46,red],[h+2.39,h+2.55,.5,.001,steel]]){
       for(let i=0;i<24;i++){
-        b.face(at(i,low,r0),at(i+1,low,r0),at(i+1,high,r1),at(i,high,r1),tint,.52)
+        b.face(at(i,low,r0),at(i+1,low,r0),at(i+1,high,r1),at(i,high,r1),tint,low>=.27&&high<=h?-5:.52)
       }
     }
     for(let y=1.73;y<h-.37;y+=1.89){

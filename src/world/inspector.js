@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {CHUNK,RAIL,PAVE,LENGTH,roadPoint,heading,clamp} from '../route.js'
+import {widening,passingWidth,CHUNK,RAIL,PAVE,LENGTH,roadPoint,heading,clamp} from '../route.js'
 import {weatherNames} from '../climate.js'
 import {seasons} from './canada/conditions.js'
 import {landmarks} from './canada/route.js'
@@ -63,7 +63,7 @@ export function installInspector(app){
       }
       const base=Math.floor(s.d/CHUNK)*CHUNK
       if(mode===2)for(let d=base-80;d<base+384;d+=2){
-        for(const x of [-RAIL,RAIL])segment(roadPoint(d,x,.96),roadPoint(d+2,x,.96),0xff8a31)
+        for(const x of [-RAIL,RAIL])segment(roadPoint(d,x+Math.sign(x)*widening(d),.96),roadPoint(d+2,x+Math.sign(x)*widening(d+2),.96),0xff8a31)
       }
       if(mode===3)for(let d=base-80;d<base+600;d+=CHUNK)segment(roadPoint(d,-9,.09),roadPoint(d,9,.09),0x61fff5)
       if(mode===4)for(const [range,c] of [[g.view.limbs,0x8af8cf],[g.view.crown,0xffc453],[g.view.forest,0xff705e]]){
@@ -135,7 +135,7 @@ export function installInspector(app){
       }
       if(control.type==='range')control.oninput=()=>text[key].textContent=control.value
     }
-    make('small',area,{textContent:'Pavement '+(PAVE*2)+' m · Fixed bridge and tunnel widths. Use Weather to change the road surface.'})
+    make('small',area,{textContent:'Pavement '+(PAVE*2)+' to '+((PAVE+passingWidth)*2).toFixed(1)+' m · Tapers at bridges, tunnels and towns. Use Weather to change the road surface.'})
     const footer=make('footer',ui)
     const upload=make('input',ui,{type:'file',accept:'.json',hidden:true})
     upload.onchange=async()=>{

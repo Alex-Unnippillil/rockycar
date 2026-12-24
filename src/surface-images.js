@@ -1,3 +1,4 @@
+import {highlineMaps} from './world/canada/materials.js'
 import {canada} from './world/world-registry.js'
 import * as T from 'three'
 import {asset} from './asset.js'
@@ -5,7 +6,7 @@ import {asset} from './asset.js'
 // Half-size base mip on handhelds. These are distant panoramas and the
 // architecture atlases, all addressed in continuous UV coordinates.
 // Leave road markings, near foliage, signage, paint and instruments alone.
-const compact=new Set(['luce.webp','tramonto.webp','aretes.webp','treeline.webp',
+const compact=new Set([...highlineMaps,'luce.webp','tramonto.webp','aretes.webp','treeline.webp',
   'villages.webp','stella.webp','bridges.webp','forte.webp','tunnels.webp'])
 
 export function handheld(coarse,width,height){

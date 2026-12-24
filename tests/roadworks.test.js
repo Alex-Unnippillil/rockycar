@@ -1,3 +1,4 @@
+import {widening} from '../src/route.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {MeshBasicMaterial,Vector3} from 'three'
@@ -88,10 +89,10 @@ test('No drain overlaps a stud, and bridges, towns and tunnels have their own su
     }
   }
   assert(drains>275&&studs>840)
-  assert.equal(shoulderContact(21.86,22.17,-drainLane),0)
+  assert.equal(shoulderContact(21.86,22.17,-drainLane-widening(22)),0)
   assert.equal(shoulderContact(21.86,22.17,1.93),0)
-  assert(shoulderContact(21.86,22.17,drainLane)>.6)
-  assert(shoulderContact(9.8,10.38,-buttonLane)>.7)
+  assert(shoulderContact(21.86,22.17,drainLane+widening(22))>.6)
+  assert(shoulderContact(9.8,10.38,-buttonLane-widening(10))>.7)
 })
 
 test('A shoulder fitting announces each axle once at speed and in reverse, never in the lane',()=>{
@@ -99,7 +100,7 @@ test('A shoulder fitting announces each axle once at speed and in reverse, never
     const s=new Drive()
     s.trafficEnabled=false
     s.reset(start)
-    s.l=l;s.vel=speed
+    s.l=l+(l===1.69?0:Math.sign(l)*widening(start));s.vel=speed
     const cfg=setup[s.carId]
     const cues=Object.create(AcousticCues.prototype),out=[]
     cues.rng=()=>.37

@@ -18,6 +18,14 @@ Drive west from the Calgary foothills to Revelstoke on a **24 km mountain road**
 | :---: | :---: | :---: |
 | [![Glacial water from the overlook](docs/screens/lake.webp)](docs/screens/lake.webp) | [![Kairo S in snowfall](docs/screens/snow.webp)](docs/screens/snow.webp) | [![Elevated crossing at sunset](docs/screens/canyon.webp)](docs/screens/canyon.webp) |
 
+## Highline
+
+The pavement opens from **8.5 m to 9.3 m** where the terrain allows. Look for a broken yellow stripe on your side of the centreline on ten straighter sections. In free drive, try three clean passes. There is no countdown. Contact or recovery resets the streak.
+
+[![The Kairo S approaching a rock cut in Kananaskis](docs/screens/cut.webp)](docs/screens/cut.webp)
+
+See the [Highline guide](docs/HIGHLINE.md) for the road design, photogrammetry credits, model pipeline and passing tests.
+
 ## Alpine sprints
 
 Choose **T** during free drive, tap **Alpine sprints** on the starting HUD or open **Esc → Alpine sprints**. All six courses are available immediately. Select **Foothill weave** for a first run. Your clock starts on the throttle.
@@ -123,7 +131,7 @@ Open the local URL printed by Vite. For a single-file offline copy, run `npm run
 
 [F8 opens the scene inspector](docs/screens/ui/inspector.jpg) and pauses free drive. Jump by metre or scenic start, preview light, valley fog, snow line, ridge seed and scale, tree and grass detail, shadow resolution and traffic. Inspect with a free camera and wireframe, barrier, chunk or level-of-detail overlays. Export JSON before resetting to keep an arrangement. Import accepts version 1 Canadian scenes. Closing restores the driving configuration at the chosen road location.
 
-The seed affects distant ridges. The surveyed road stays 8.5 m wide to match bridge decks, tunnel walls, barriers and replay coordinates. Barrier lines are a visual guide. The inspector reports frame preparation time and renderer counters. Use the in-game frame rate display on the target GPU to tune quality.
+The seed affects distant ridges. The surveyed road expands to 9.3 m on open stretches and tapers to 8.5 m at bridge decks, tunnel walls and village sidewalks. Barrier lines are a visual guide. The inspector reports frame preparation time and renderer counters. Use the in-game frame rate display on the target GPU to tune quality.
 
 [![Canadian Rocky Racer settings](docs/screens/ui/settings.jpg)](docs/screens/ui/settings.jpg)
 

@@ -1,3 +1,5 @@
+import {canada} from '../src/world/world-registry.js'
+import {widening} from '../src/route.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Drive,TICK} from '../src/drive.js'
@@ -186,23 +188,23 @@ test('Crossing a bridge recess excites each axle in order, even between 120 Hz s
   }
 })
 
-test('A white dash, gutter and gravel only affect the tyres actually touching them',()=>{
+test('Centre stripes, gutter and gravel only affect the tyres actually touching them',()=>{
   const s=fixture(0,29)
   const x=s.ride.track*.5
   const z=s.ride.wheels[0].z
   s.d=98.5+z
-  s.l=x
+  s.l=x+(canada?.127:0)
   const [fl,fr,rl,rr]=sample(s).wheels
   near(fl.paint,1)
-  near(rl.paint,0)
+  near(rl.paint,canada?1:0)
   near(fr.paint+rr.paint,0)
   assert.ok(fl.grip<fr.grip)
-  s.l=3.937-x
+  s.l=3.937+widening(s.d)-x
   sample(s)
   near(fr.paint,1)
   near(rr.paint,1)
   for(const side of [-1,1]){
-    s.l=side*3.54
+    s.l=side*(3.54+widening(s.d))
     const ride=sample(s)
     assert.ok(ride.shoulder>.97&&s.curb>.97)
     assert.ok(ride.drag>.6&&side*ride.pull>.3)
@@ -289,4 +291,16 @@ test('The ride remains deterministic with a changing water mask and grouped fram
   assert.ok(a.d>1032&&!a.contact)
   for(const key of ['d','l','vel','sideVel','yaw','rot','heave','pitch','roll','shake'])near(a[key],b[key])
   assert.deepEqual(a.ride,b.ride)
+})
+
+test('The right yellow stripe has paint only on the dash, the opposing stripe stays solid',{skip:!canada},()=>{
+  const s=fixture(0,27)
+  const w=s.ride.wheels[0]
+  for(const side of [-1,1]){
+    s.l=-w.x+side*.127
+    for(const [d,expected] of [[4767,1],[4772,side<0?1:0],[4940,1]]){
+      s.d=d+w.z
+      near(sample(s).wheels[0].paint,expected)
+    }
+  }
 })

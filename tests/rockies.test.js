@@ -1,3 +1,10 @@
+import {readFileSync} from 'node:fs'
+import {Vector3} from 'three'
+import {passingSections,passingSection,widening,pavedHalfWidth,edgeLine,bridges,tunnels,towns,ranges,clamp,heading} from '../src/route.js'
+import {roadWidth} from '../src/contact.js'
+import {roadData} from '../src/road.js'
+import {scanGeometries,scanLocations,Outcrops} from '../src/world/canada/outcrops.js'
+import {highlineMaps} from '../src/world/canada/materials.js'
 import {Freight} from '../src/world/canada/freight.js'
 import {railStations,fireTowers,granaries,marinas,landmarkClearing} from '../src/world/canada/route.js'
 import test from 'node:test'
@@ -193,5 +200,113 @@ test('Landmarks have cleared approaches and the docks sit in open water',()=>{
     assert(landmarkClearing(d-35,-12))
     assert(terrainHeight(d,water.right-17)<water.level)
     assert(Array.from({length:19},(_,i)=>terrainHeight(d,water.right+i)).some(h=>h>=water.level+.32))
+  }
+})
+
+test('Both lanes gain 40 cm in the open and taper continuously to the fixed structures',()=>{
+  assert.equal(passingSections.length,10)
+  let widened=0,full=0
+  for(let d=0;d<=LENGTH;d+=2){
+    const w=widening(d)
+    assert(w>=0&&w<=.400001)
+    if(w>.39999)full+=2
+    if(w>0)widened+=2
+    assert(Math.abs(w-widening(d+2))<.02001)
+    assert.equal(widening(d+1),.5*(w+widening(d+2)))
+    if(ranges(d,bridges,26)||ranges(d,tunnels,16)||ranges(d,towns,8))assert.equal(w,0)
+    if(w>0){
+      assert(Math.abs(roadWidth(d,1)-4.385-w)<1e-6)
+      assert(Math.abs(roadWidth(d,-1)-4.647-w)<1e-6)
+    }
+    if(passingSection(d))assert(w>.3999)
+    // Interpolate actual bank vertices. Sampling the height function
+    // inside a triangle can miss soil showing through the edge line.
+    for(const side of [-1,1]){
+      const x=4.35+w,left=x<4.54?4.235:4.54,right=x<4.54?4.54:4.97
+      const t=(x-left)/(right-left)
+      const height=terrainHeight(d,side*left)*(1-t)+terrainHeight(d,side*right)*t
+      assert(height<altitude(d)+bank(d)*x*side-.00117*x*x-.012,'shoulder at '+d)
+    }
+  }
+  assert(widened>14000&&full>10600)
+  assert(Math.abs(pavedHalfWidth(0)*2-9.3)<1e-6)
+  assert.equal(pavedHalfWidth(730)*2,8.5)
+})
+
+test('Pavement, paint and kerbs share the same survey over a chunk boundary',()=>{
+  for(const start of [0,560,640,720,4720,4800,15920,23920]){
+    const data=roadData(start)
+    const road=data.find(p=>p.name==='road').packet
+    const {uv,position}=road
+    for(let row=0;row<=CHUNK/2;row++){
+      const d=start+2*row
+      for(const column of [0,1,5,6]){
+        const s=column>3?1:-1,i=row*7+column,x=uv[i*2]
+        const inset=column===0||column===6?.648:.023
+        assert(Math.abs(s*x-edgeLine(d)-inset)<1e-5)
+        assert(roadPoint(d,x,-.00117*x*x).distanceTo(new Vector3().fromArray(position,i*3))<.002)
+      }
+    }
+  }
+})
+
+test('All three cars can overtake at the same time as oncoming traffic, then return to lane',()=>{
+  for(let id=0;id<3;id++){
+    const s=new Drive()
+    s.select(id);s.reset(4770)
+    s.l=2.06;s.vel=32
+    const van=s.traffic.find(t=>t.sign>0&&t.d>s.d)
+    const car=s.traffic.find(t=>t.sign<0&&t.d>s.d)
+    Object.assign(van,{d:s.d+36,l:2.12,speed:15,desired:15})
+    Object.assign(car,{d:s.d+110,l:-2.12,speed:18,desired:18})
+    s.traffic=[car,van];s.updateTraffic(0)
+    let simultaneous=false
+    for(let i=0;i<590;i++){
+      const target=i<390?0:2.07
+      s.tick({turn:clamp((target-s.l)*.466-s.lat*.108,-.963,.963),
+        throttle:clamp(.24+(32-s.vel)*.361,0,1),brake:0,hand:0})
+      if(Math.abs(van.d-s.d)<4.8&&Math.abs(car.d-s.d)<4.8){
+        simultaneous=true
+        assert(van.l-s.l>2.35&&s.l-car.l>2.35)
+      }
+      assert.equal(s.hitHistory.size,0)
+    }
+    assert(simultaneous&&s.l>1.73&&s.l<2.3&&van.d<s.d&&car.d<s.d)
+    assert.equal(s.bestPasses,1)
+    s.recover()
+    assert.equal(s.cleanPasses,0)
+    assert.equal(s.bestPasses,1)
+  }
+})
+
+test('Photogrammetry meshes clear the barriers even at their widest vertex',()=>{
+  const buffer=readFileSync('public/models/highline.bin')
+  const data=buffer.buffer.slice(buffer.byteOffset,buffer.byteOffset+buffer.length)
+  const models=scanGeometries(data),locations=scanLocations(),p=new Vector3()
+  assert.equal(models.length,4)
+  assert.throws(()=>scanGeometries(data.slice(0,-4)),/Incomplete/)
+  for(const file of highlineMaps)assert.equal(readFileSync('public/surface/'+file).toString('ascii',8,12),'WEBP')
+  for(const [id,g] of models.entries()){
+    assert(g.index.count>6000&&g.index.count<15000)
+    assert(locations[id].length>85)
+    const {position,normal,uv}=g.attributes
+    assert.equal(position.count,uv.count)
+    assert.equal(position.count,normal.count)
+    assert(g.index.array.every(x=>x<position.count))
+    for(const {matrix,d} of locations[id]){
+      const o=roadPoint(d),a=heading(d),s=Math.sin(a),c=Math.cos(a)
+      let margin=Infinity
+      for(let j=0;j<position.count;j++){
+        p.fromBufferAttribute(position,j).applyMatrix4(matrix).sub(o)
+        const x=Math.abs(p.x*c+p.z*s),f=p.x*s-p.z*c
+        margin=Math.min(margin,x-(RAIL+widening(d+f)+.01*f*f))
+      }
+      assert(margin>.6,'scan '+id+' at '+d)
+    }
+  }
+  const scene=new Outcrops({},data)
+  for(const handheld of [false,true])for(let d=0;d<=LENGTH;d+=32){
+    scene.update(d,handheld)
+    for(const mesh of scene.children)assert(mesh.count<=mesh.instanceMatrix.count)
   }
 })

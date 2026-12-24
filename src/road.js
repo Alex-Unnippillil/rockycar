@@ -11,7 +11,7 @@ import {signAt} from './sign-sites.js'
 import {erect,finishKit} from './placards.js'
 import {cuts} from './scatter.js'
 import {tunnelLampColors} from './tunnels-light.js'
-import {CHUNK,LENGTH,STAGE,drift,RAIL,PAVE,sidePoint,groundPoint,roadPoint,bank,heading,curve,grade,tunnels,ranges,bridges,towns,noise,random,mix,smooth,clamp} from './route.js'
+import {passingSection,widening,pavementX,pavementRows,CHUNK,LENGTH,STAGE,drift,RAIL,PAVE,sidePoint,groundPoint,roadPoint,bank,heading,curve,grade,tunnels,ranges,bridges,towns,noise,random,mix,smooth,clamp} from './route.js'
 
 const V=T.Vector3
 const zinc=[.302,.314,.322], black=[.071,.068,.064], concrete=[.507,.478,.421], dark=[.137,.148,.157]
@@ -62,20 +62,25 @@ function strip(b,xs,start,end,step,point){
   const n=xs.length
   for(let d=start;d<=end;d+=step){
     for(let i=0;i<n;i++){
-      const index=b.vertex(point(d,xs[i]),xs[i],d)
+      const x=xs===pavementRows?pavementX(d,xs[i]):xs[i]
+      const index=b.vertex(point(d,x),x,d)
       if(i&&d>start)b.quad(index-n-1,index-n,index,index-1)
     }
   }
 }
 function ribbon(b,d,l,h,l2,h2,t,metal=0,glow=0,n=2){
+  // Evaluate both ends independently so the taper joins at chunk seams.
+  const near=widening(d),far=widening(d+n),side=Math.sign(l)
+  const end=l+side*far,end2=l2+side*far
+  l+=side*near;l2+=side*near
   const course=metal>.8?1:metal===0?-1:0
   if(course){
     const j=b.vertex(roadPoint(d,l,h),course*(2048+d),h,t)
     b.vertex(roadPoint(d,l2,h2),course*(2048+d),h2,t)
-    b.vertex(roadPoint(d+n,l2,h2),course*(2048+d+n),h2,t)
-    b.vertex(roadPoint(d+n,l,h),course*(2048+d+n),h,t)
+    b.vertex(roadPoint(d+n,end2,h2),course*(2048+d+n),h2,t)
+    b.vertex(roadPoint(d+n,end,h),course*(2048+d+n),h,t)
     b.quad(j,j+1,j+2,j+3)
-  }else b.face(roadPoint(d,l,h),roadPoint(d,l2,h2),roadPoint(d+n,l2,h2),roadPoint(d+n,l,h),t,metal,glow)
+  }else b.face(roadPoint(d,l,h),roadPoint(d,l2,h2),roadPoint(d+n,end2,h2),roadPoint(d+n,end,h),t,metal,glow)
 }
 // A distant barrier still follows every 2 m bend and keeps every post
 // and beacon. Reuse its exact top and bottom vertices and welded seams
@@ -101,12 +106,12 @@ function guardrail(b,d,s){
   span(b,start,4,7)
   span(b,start,8,10)
   if(d%4===0){
-    const a=heading(d)
-    b.box(roadPoint(d,x+s*.134,.344),.128,.971,.096,a,zinc,.31)
+    const a=heading(d),post=x+s*widening(d)
+    b.box(roadPoint(d,post+s*.134,.344),.128,.971,.096,a,zinc,.31)
     silhouettePost(b)
-    b.box(roadPoint(d,x+s*.108,.792),.192,.042,.125,a,zinc,.74)
+    b.box(roadPoint(d,post+s*.108,.792),.192,.042,.125,a,zinc,.74)
     for(const z of [.512,.748]){
-      b.box(roadPoint(d,x-s*.014,z),.022,.031,.039,a,zinc,.88)
+      b.box(roadPoint(d,post-s*.014,z),.022,.031,.039,a,zinc,.88)
     }
     if(d%12===0)railEye(b,d,s)
   }
@@ -123,7 +128,7 @@ function handrail(b,d){
   span(b,start,1,2)
   if(d%4===0&&railKind(d-2,1)===2){
     const a=heading(d)
-    const p=(u,y,v=0)=>roadPoint(d+v,x+u,y)
+    const p=(u,y,v=0)=>roadPoint(d+v,x+u+widening(d+v),y)
     b.box(p(.118,.283),.141,.674,.143,a,wood,-1)
     silhouettePost(b)
     b.box(p(.118,.138),.16,.104,.167,a,dark,.587)
@@ -216,7 +221,7 @@ export function roadData(start){
   const data=[]
   const b=new Batch(),hill=new Batch(),road=new Batch(),sig=new Batch()
   b.contour=[]
-  strip(road,[-4.585,-3.96,-2.36,0,2.36,3.96,4.585],start,end,2,(d,l)=>roadPoint(d,l,-.00117*l*l))
+  strip(road,pavementRows,start,end,2,(d,l)=>roadPoint(d,l,-.00117*l*l))
   // Paint lamp tint into the vertices across each tunnel threshold. The
   // road ahead already has its own exposure when viewed through a portal.
   for(let d=start;d<=end;d+=2){
@@ -259,6 +264,15 @@ export function corridor(start,materials,data=roadData(start)){
     const geometry=new T.BufferGeometry()
     for(const key of ['position','normal','uv','tone']){
       if(packet[key])geometry.setAttribute(key,new T.BufferAttribute(packet[key],key==='uv'?2:3))
+    }
+    if(name==='road'){
+      const width=new Float32Array(packet.uv.length)
+      for(let i=0;i<width.length;i+=2){
+        const d=packet.uv[i+1]
+        width[i]=widening(d)
+        width[i+1]=Number(passingSection(d))
+      }
+      geometry.setAttribute('extraWidth',new T.BufferAttribute(width,2))
     }
     if(name==='hard'){
       geometry.setAttribute('enamel',new T.BufferAttribute(new Uint8Array(4*geometry.attributes.position.count),4,true))

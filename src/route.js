@@ -35,6 +35,41 @@ export function blend(d,list,pad){
   const m=ranges(d,list,pad)
   return m?smooth(-pad,0,Math.min(d-m[0],m[1]-d)):0
 }
+// Extra pavement on *each* side. Leave room for the fixed abutments,
+// parapets, sidewalks and tunnel wings. Fit the taper to the same 2 m
+// cross sections used in the WebGL mesh. No trigonometry or range scans
+// on the wheel-contact and traffic hot paths.
+export const passingWidth=canada?.40:0
+const extra=new Float32Array(LENGTH/2+1)
+if(canada){
+  extra.fill(passingWidth)
+  for(const [group,buffer] of [[bridges,26],[tunnels,16],[towns,8],[[[23910,LENGTH]],12]]){
+    for(const [start,end] of group){
+      const first=Math.max(0,start-buffer-60),last=Math.min(LENGTH,end+buffer+60)
+      for(let d=first;d<=last;d+=2){
+        const dist=Math.max(start-d,d-end)-buffer
+        extra[d/2]=Math.min(extra[d/2],passingWidth*smooth(0,60,dist))
+      }
+    }
+  }
+}
+export function widening(d){
+  const x=clamp(d*.5,0,LENGTH*.5),i=Math.min(LENGTH/2-1,Math.floor(x))
+  return extra[i]+(extra[i+1]-extra[i])*(x-i)
+}
+export const pavedHalfWidth=d=>PAVE+widening(d)
+export const edgeLine=d=>3.937+widening(d)
+// Broken stripe on the player's side in the more open passes. The other
+// side stays solid. These are game cues, not a claim of traffic clearance.
+export const passingSections=canada?[[1152,1368],[2604,2760],[3936,4068],[4764,4932],
+  [5028,5196],[8628,8832],[10140,10308],[13212,13500],[15936,16116],[20088,20220]]:[]
+const dashed=new Uint8Array(LENGTH/2+1)
+for(const [a,b] of passingSections)dashed.fill(1,a/2,b/2)
+export const passingSection=d=>d>=0&&d<LENGTH&&dashed[Math.floor(d*.5)]===1
+export const pavementRows=[-4.585,-3.96,-2.36,0,2.36,3.96,4.585]
+export function pavementX(d,l){
+  return Math.abs(l)>3.95?l+Math.sign(l)*widening(d):l
+}
 export function random(seed){
   let x=seed|0
   return ()=>{
@@ -139,7 +174,7 @@ export const creekHead=d=>altitude(d+1.538*Math.sin(.45*d)+.171*Math.sin(1.34*d)
 // coverage in the ground material. Keep the kerbs and bridge joints clear.
 export function drift(d,l){
   if(d<16732||d>18344)return 0
-  const width=Math.abs(l)
+  const width=Math.abs(l)-widening(d)
   if(width<4.53||width>8.38)return 0
   const verge=smooth(4.53,5.25,width)*(1-smooth(5.41,8.38,width))
   const line=smooth(16732,16926,d)*(1-smooth(17980,18344,d))*(1-blend(d,bridges,35))
@@ -299,6 +334,19 @@ function inlandHeight(d,l){
     if(Math.abs(at-d)>13)continue
     const pad=(1-smooth(7,13,Math.abs(at-d)))*smooth(6,10,l)*(1-smooth(21,30,l))
     y=mix(y,altitude(at)+bank(at)*9+.12,pad)
+  }
+  // Cut the bank under the added shoulder. Ground triangles run from
+  // 4.54 to 4.97 to 5.57 m. Keep their inner edge below the crowned
+  // asphalt but preserve the terrain elevation behind the posts.
+  if(x<5.58){
+    const w=widening(d)
+    if(x<=4.54||w>0){
+      // The tyre can sit on the triangle joining 4.235 and 4.54 even
+      // before a taper starts. Cut both ends, not just its contact point.
+      const ramp=x<=4.54?1:smooth(0,.18,w)
+      const cap=base+bank(d)*l-.00117*x*x-.032+Math.max(0,x-4.97)*.46
+      y=mix(y,Math.min(y,cap),ramp)
+    }
   }
   return Math.max(.65,y-185*smooth(273,468,x))
 }

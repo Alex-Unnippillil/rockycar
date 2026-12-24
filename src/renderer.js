@@ -1,3 +1,4 @@
+import {Outcrops,scanData} from './world/canada/outcrops.js'
 import {Freight} from './world/canada/freight.js'
 import {GateMarkers} from './gate-markers.js'
 import {setCamera} from './world/inspector.js'
@@ -133,10 +134,11 @@ export class Renderer {
     this.landscape.warm(0)
     let count=0
     const notify=()=>this.report?.(++count/(surfaceFiles.length+26))
-    const [maps,data,habitat,lite,loam,windTable]=await Promise.all([
+    const [maps,data,habitat,lite,loam,windTable,rocks]=await Promise.all([
       fetchMaps([...surfaceFiles,'botany.webp'],notify,images),
       vehicleData(initial).then(v=>{notify();return v}),habitatData(),
-      fetchFleet(vehicleData),boscoData().then(t=>{notify();return t}),ondaData().then(t=>{notify();return t})
+      fetchFleet(vehicleData),boscoData().then(t=>{notify();return t}),ondaData().then(t=>{notify();return t}),
+      canada?scanData():null
     ])
     maps.bosco={value:loam}
     maps.onda={value:windTable}
@@ -156,7 +158,8 @@ export class Renderer {
     if(canada){
       this.valley=new Valley(this.scene,this.u)
       this.freight=new Freight(this.u)
-      this.scene.add(this.freight)
+      this.outcrops=new Outcrops(this.u,rocks)
+      this.scene.add(this.freight,this.outcrops)
     }
     this.trails=new ContactTrails(this.scene,this.u)
     this.leaves=new Leaves(this.scene,this.u)
@@ -608,6 +611,7 @@ export class Renderer {
     this.timing.update(s)
     this.flags.update(s)
     this.freight?.update(d,time)
+    this.outcrops?.update(d,this.handheld)
     this.porto?.update(d,time)
     this.wings.update(d,time)
     this.villages.update(d)

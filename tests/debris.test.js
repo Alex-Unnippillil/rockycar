@@ -1,3 +1,4 @@
+import {widening} from '../src/route.js'
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Group,Quaternion,Vector3} from 'three'
@@ -81,7 +82,7 @@ test('Drag and gravity compose over arbitrary substeps, including buoyancy and z
 
 test('Steel and timber rails allow high and low trajectories and block the actual posts',()=>{
   const shoot=(d,y,side=-1)=>{
-    const p=spark(d,4.423*side,y,side*24)
+    const p=spark(d,(4.423+widening(d))*side,y,side*24)
     advance(p,1/60)
     return side*p.v.dot(p.ground.wall)
   }
@@ -94,25 +95,25 @@ test('Steel and timber rails allow high and low trajectories and block the actua
   // Nothing on the bare uphill verge at this height.
   assert.ok(shoot(83.23,.596,1)>19)
   // A new emitter spanning the rail starts on the traffic side.
-  const inside=spark(83.23,-4.75,.61,-21)
-  assert.ok(inside.ground.l> -4.67)
+  const inside=spark(83.23,-4.75-widening(83.23),.61,-21)
+  assert.ok(inside.ground.l> -4.67-widening(83.23))
   assert.ok(inside.v.dot(inside.ground.wall)>0)
   assert.equal(inside.trail,0)
   // An inbound chip can cross the entire shoulder in one update. The
   // outboard face must still be detected when it ends inside a lane.
-  roadPoint(83.23,-5.16,.61,inside.p)
+  roadPoint(83.23,-5.16-widening(83.23),.61,inside.p)
   inside.v.copy(inside.ground.wall).multiplyScalar(81)
   release(inside,83.23,false)
   advance(inside,1/60)
-  assert.ok(inside.ground.l< -4.67&&inside.v.dot(inside.ground.wall)<0)
+  assert.ok(inside.ground.l< -4.67-widening(83.23)&&inside.v.dot(inside.ground.wall)<0)
 })
 
 test('Kerbs, viaduct edges, tunnel walls and arched vaults follow the road survey',()=>{
   for(const [d,side] of [[43,1],[831,-1],[1510,-1]]){
-    const p=spark(d,side*4.221,.079,side*17)
+    const p=spark(d,side*(4.221+widening(d)),.079,side*17)
     advance(p,1/60)
     assert.ok(side*p.v.dot(p.ground.wall)<0)
-    assert.ok(Math.abs(p.ground.l)<4.35)
+    assert.ok(Math.abs(p.ground.l)<4.35+widening(d))
   }
   const walk=spark(1510,5.04,.63,0)
   assert.ok(!walk.ground.road)

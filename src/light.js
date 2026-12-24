@@ -1,3 +1,4 @@
+import {highlineMaps} from './world/canada/materials.js'
 import {canada,world} from './world/world-registry.js'
 import * as T from 'three'
 import {lampField} from './lamp-field.js'
@@ -6,7 +7,7 @@ import {materialImage} from './surface-images.js'
 import {tunnelLampColors} from './tunnels-light.js'
 import {mix,smooth,tunnels,ranges,tunnelShade} from './route.js'
 
-export const surfaceFiles=['weather','chip','fields','beads','bark','schist','slate','groves','treeline.webp','luce.webp','tramonto.webp','aretes.webp']
+export const surfaceFiles=['weather','chip','fields','beads','bark','schist','slate','groves','treeline.webp','luce.webp','tramonto.webp','aretes.webp',...(canada?highlineMaps:[])]
 export async function fetchMaps(names,onLoad,images){
   const items=await Promise.all(names.map(async n=>{
     const f=n.includes('.')?n:n+'.png'
@@ -15,8 +16,8 @@ export async function fetchMaps(names,onLoad,images){
     t.name=key
     t.wrapS=t.wrapT=T.RepeatWrapping
     if(['luce','tramonto','aretes'].includes(key))t.wrapT=T.ClampToEdgeWrapping
-    if(['weather','chip'].includes(key))t.anisotropy=4
-    if(['bark','schist','slate'].includes(key))t.anisotropy=2
+    if(['weather','chip','roadStone','roadNormal','roadArm'].includes(key))t.anisotropy=4
+    if(['bark','schist','slate','cliff','duffMap','masonry','planks'].includes(key))t.anisotropy=2
     onLoad?.()
     return [key,{value:t}]
   }))

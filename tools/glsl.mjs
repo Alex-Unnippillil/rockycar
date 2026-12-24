@@ -1,3 +1,4 @@
+import {scanMaterial} from '../src/world/canada/outcrops.js'
 import {Freight} from '../src/world/canada/freight.js'
 import {GateMarkers} from '../src/gate-markers.js'
 import {rangeMaterial,riverMaterial} from '../src/world/canada/relief.js'
@@ -113,6 +114,7 @@ const u=new LightRig({}).u
 u.crashLight={value:new T.Vector4()}
 for(const [name,mat] of Object.entries({...plantMaterials(u),...surfaceMaterials(u)}))await verify(name,mat)
 await verify('freight',new Freight(u).material)
+await verify('outcrops',scanMaterial(u,'boulder_01'))
 await verify('sprint',new GateMarkers().children[0].material)
 await verify('valley',rangeMaterial(u))
 await verify('watershed',riverMaterial(u))

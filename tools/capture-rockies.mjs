@@ -26,6 +26,9 @@ try{
    // name, station, weather, season, camera, sky, car, photo pose
    const takes=[
      ['ranch',69,3,0,0,'afternoon',1,{azimuth:-.64,pitch:.18,height:.88,radius:7.4,fov:35}],
+     ['cut',4810,3,0,0,'afternoon',1,{azimuth:.53,pitch:.168,height:.758,radius:7.32,fov:39}],
+     ['timber',9782,3,1,0,'afternoon',2,{azimuth:.83,pitch:.228,height:.86,radius:9.2,fov:44}],
+     ['bend',4892,3,0,0,'afternoon',0],
      ['falls',4040,3,3,0,'afternoon',0],
      ['bow',5946,3,0,0,'afternoon',1,{azimuth:-1.41,pitch:.79,height:1,radius:32,fov:69,overlook:true}],
      ['boats',8775,3,0,0,'afternoon',0,{azimuth:1.36,pitch:.89,height:.91,radius:149,fov:76,overlook:true}],

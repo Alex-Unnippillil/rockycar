@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {blend,forests,towns,tunnels,bridges,ranges,roadPoint,TAU,smooth,clamp} from './route.js'
+import {pavementRows as lanes,pavementX,widening,blend,forests,towns,tunnels,bridges,ranges,roadPoint,TAU,smooth,clamp} from './route.js'
 import {bladeWidths} from './leaf-blade.js'
 import {drainAt,studAt} from './road-detail.js'
 
@@ -57,18 +57,17 @@ export function fillAir(cell,i,rng){
   }
 }
 
-const lanes=[-4.585,-3.96,-2.36,0,2.36,3.96,4.585]
 const sizeBySpecies=[1.14,1.086,.976,1.14]
 const origin=new T.Vector3(),lateral=new T.Vector3(),forward=new T.Vector3(),up=new T.Vector3()
-function vertex(result,d,l){return roadPoint(d,l,-.00117*l*l,result)}
+function vertex(result,d,l){l=pavementX(d,l);return roadPoint(d,l,-.00117*l*l,result)}
 
 // Match the 2 m strips, diagonal and crown in road.js exactly. Following
 // the smooth path instead puts the tips above or below the actual asphalt.
 export function restPose(q){
   let j=0
-  while(j<lanes.length-2&&q.l>lanes[j+1])j++
+  while(j<lanes.length-2&&q.l>pavementX(q.d,lanes[j+1]))j++
   const a=lanes[j],b=lanes[j+1],d=2*floor(q.d*.5)
-  const u=(q.l-a)/(b-a),v=(q.d-d)*.5
+  const left=pavementX(q.d,a),u=(q.l-left)/(pavementX(q.d,b)-left),v=(q.d-d)*.5
   if(u+v<=1){
     vertex(origin,d,a)
     vertex(lateral,d,b).sub(origin)
@@ -93,14 +92,15 @@ export function restPose(q){
     e[i+12]=origin.getComponent(i)+n*(.0017+.0014*q.energy)
   }
 }
-function clearPaint(l){
-  const x=abs(l)
-  return x>=.28&&x<3.765||x>=4.105&&x<=4.409
+function clearPaint(l,d){
+  const x=abs(l)-widening(d)
+  return abs(l)>=.28&&x<3.765||x>=4.105&&x<=4.409
 }
 function hardware(d,l){
-  if(abs(l)<4)return false
+  const x=abs(l)-widening(d)
+  if(x<4)return false
   const mark=Math.round(d),gap=abs(d-mark)
-  return l>4&&gap<.432&&drainAt(mark)||abs(l)<4.248&&gap<.193&&studAt(mark)
+  return l>0&&gap<.432&&drainAt(mark)||x<4.248&&gap<.193&&studAt(mark)
 }
 function timedStripe(d){
   return abs(d-Math.round(d/4000)*4000)<.685
@@ -134,8 +134,8 @@ export function fillLitter(cell,i,rng){
       const depth=fan?reach-.15+.27*along:reach*tail
       const width=fan?.516:outer?.24:.42
       const d=d0+along*radius+drift
-      const l=side*(x0+across*width+.107*sin(along*4)-depth)
-      if(!clearPaint(l)||timedStripe(d)||density(d)===0||hardware(d,l))continue
+      const l=side*(x0+widening(d)+across*width+.107*sin(along*4)-depth)
+      if(!clearPaint(l,d)||timedStripe(d)||density(d)===0||hardware(d,l))continue
       const q=cell.items[cell.count++]
       q.d=d
       q.l=l
@@ -164,7 +164,7 @@ export function lift(q,s,prevD,prevL,prevTime,strength){
   const speed=sqrt(force)
   const d=q.d+speed*(.58+1.76*q.energy)
   const target=q.l+speed*((x<0?-.44:.44)+q.skew*.75)
-  const l=clearPaint(target)?target:q.l
+  const l=clearPaint(target,d)?target:q.l
   if(timedStripe(d)||density(d)===0||hardware(d,l))return
   q.start=prevTime+(s.time-prevTime)*t
   q.duration=(.36+.513*q.energy)*speed

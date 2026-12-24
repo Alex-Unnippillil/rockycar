@@ -1,7 +1,7 @@
 // Woodland understory. A separate seed leaves the tree and boulder
 // populations untouched. Placement runs in the road survey worker and
 // always uses the same triangle interpolation as the rendered banks.
-import {altitude,bank,blend,bridges,CHUNK,creekExtent,creekHead,creekWidth,drift,forests,heading,
+import {widening,altitude,bank,blend,bridges,CHUNK,creekExtent,creekHead,creekWidth,drift,forests,heading,
   noise,random,ranges,smooth,TAU,towns,tunnels} from './route.js'
 import {signPocket} from './sign-sites.js'
 import {cascadeClearing} from './falls-site.js'
@@ -124,13 +124,15 @@ export function underplant(index,ground,put){
           }else a=5.093+.723*reach
         }
       }
+      const extra=widening(d)
+      a+=extra*(1-smooth(5.69,7.2,a))
       const l=s*a
       if(cascadeClearing(d,l,1.74)||drift(d,l)>.057)continue
       const tilt=(rng()-.5)*.164
       const roll=(rng()-.5)*.147
       const lean=(abs(tilt)+abs(roll))*tips[species]*height
       // Even downwind the leaves must stay outside the kerb.
-      width=min(width,(a-4.654-lean-.048)/crowns[species])
+      width=min(width,(a-4.654-extra-lean-.048)/crowns[species])
       if(width<.24)continue
       const p=ground(d,l)
       if(p.y<.269||river>.35&&p.y<creekHead(d)-.115)continue

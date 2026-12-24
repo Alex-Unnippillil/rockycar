@@ -2,7 +2,7 @@ import {climate} from './climate.js'
 import {damp,resetChassis,setRatio,stepChassis,suspension} from './chassis.js'
 import {barrierContact,vehicleContact} from './contact.js'
 import {lineup,paint} from './motor.js'
-import {LENGTH,clamp,curve,smooth} from './route.js'
+import {widening,LENGTH,clamp,curve,smooth} from './route.js'
 
 const {abs,cos,sin,max,min,sign,sqrt}=Math
 export const difficultyNames=['Club','Pro']
@@ -174,9 +174,11 @@ function plan(s,t){
   const apex=curve(t.d+9)*144-curve(t.d+69)*78
   const line=clamp(apex,-1,1)*1.39+.29*side
   const paired=close||t.d<72||t.time<t.commit
-  let lane=paired?1.87*side:line
+  const room=min(widening(t.d),widening(t.d+max(12,u*.87)))
+  const outer=2.87+room*.65
+  let lane=paired?(1.87+room*.47)*side:line
   if(!paired&&abs(t.l)>.83)side=sign(t.l)
-  let low=-2.87,high=2.87
+  let low=-outer,high=outer
   for(const row of race.order){
     const b=row.car||s
     if(b===t||b.finished)continue
@@ -187,7 +189,7 @@ function plan(s,t){
     const overlap=abs(t.l-b.l)
     if(dz<8&&dz> -9.8&&overlap>.69){
       side=sign(t.l-b.l)
-      lane=side*1.9
+      lane=side*(1.9+room*.61)
       t.commit=max(t.commit,t.time+.64)
       if(side>0)low=max(low,b.l+margin+.3)
       else high=min(high,b.l-margin-.3)
@@ -200,7 +202,7 @@ function plan(s,t){
   // vehicle. Neither driver should steer back into it to make room for
   // the car passing on its far side.
   if(low<=high)lane=clamp(lane,low,high)
-  lane=clamp(lane,-2.87,2.87)
+  lane=clamp(lane,-outer,outer)
   for(const row of race.order){
     const b=row.car||s
     if(b===t||b.finished)continue

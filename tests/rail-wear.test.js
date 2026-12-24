@@ -1,3 +1,4 @@
+import {widening} from '../src/route.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {MeshBasicMaterial,Vector3} from 'three'
@@ -102,14 +103,14 @@ test('Physical hits update the collision envelope and chip bounce point until a 
   assert(roadWidth(joint,-1,r)>roadWidth(joint,-1)+.05)
   const chip=ballistic()
   chip.radiusHit=.003
-  chip.p.copy(roadPoint(joint,-RAIL-.02,.55))
+  chip.p.copy(roadPoint(joint,-RAIL-widening(joint)-.02,.55))
   chip.ground.locate(chip.p,joint)
   chip.ground.rails=r
   const before=chip.p.clone()
-  verge(chip,-RAIL+.089,.55)
+  verge(chip,-RAIL-widening(joint)+.089,.55)
   assert(before.equals(chip.p))
   chip.ground.rails=null
-  verge(chip,-RAIL+.089,.55)
+  verge(chip,-RAIL-widening(joint)+.089,.55)
   assert(chip.p.distanceTo(before)>.005)
   s.recover()
   assert.equal(s.rails,r)

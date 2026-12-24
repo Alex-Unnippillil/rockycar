@@ -2,7 +2,7 @@
 // survey seed keeps the recorded tree and road object positions unchanged.
 import {signPocket} from './sign-sites.js'
 import {cascadeClearing} from './falls-site.js'
-import {CHUNK,TAU,blend,bridges,towns,tunnels,forests,creekExtent,creekWidth,creekHead,
+import {widening,CHUNK,TAU,blend,bridges,towns,tunnels,forests,creekExtent,creekWidth,creekHead,
   drift,random,ranges,heading,noise,smooth,clamp} from './route.js'
 
 const {abs,min,max,sin,cos,atan2,sqrt}=Math
@@ -21,7 +21,7 @@ export function beds(index,ground,put){
       const large=id<29
       const water=id===30
       const a=abs(l)
-      if(a<=4.74||a>21.884||drift(d,l)>.154&&id>=29)return
+      if(a<=4.74+widening(d)||a>21.884||drift(d,l)>.154&&id>=29)return
       if(cascadeClearing(d,l,r+.351))return
       // The centre always remains inside the bed, including on the
       // steepest cut. Follow only part of the grade for exposed plates.
@@ -42,7 +42,7 @@ export function beds(index,ground,put){
       // over the length of one stone. Includes the 2 m station chord error.
       const span=sqrt(w*w+h*h+r*r)
       const margin=footprint+.012*span*span+.028
-      if(a<4.691+margin||signPocket(d,l,span+.248,margin+.041)>.0001)return
+      if(a<4.691+widening(d)+margin||signPocket(d,l,span+.248,margin+.041)>.0001)return
       if(water&&centre.y<creekHead(d)-h*.594)return
       centre.y-=h*((large?.206:.15)+level)
       put(id,centre,w,h,r,-heading(d)+yaw,u(.795,1.276),u(.863,1.158),tilt,roll,rng())
@@ -55,7 +55,7 @@ export function beds(index,ground,put){
       const woods=blend(d,forests,61)
       if(s<0&&rng()>.143+woods*.497)continue
       const water=s>0?creekExtent(d):0
-      const toe=water>.321?creekWidth(d)-.15:5.278
+      const toe=water>.321?creekWidth(d)-.15:5.278+widening(d)
       const material=noise(d*.043,s*3.68)
       const formation=smooth(-.59,.66,material)*.757+.403
       if(rng()>formation)continue
@@ -93,7 +93,7 @@ export function beds(index,ground,put){
         plant(30,d,b+u(-.174,.556),radius*.91,radius*.739,radius*1.214,u(.1,TAU),-.051)
       }else if(rng()<(s>0?.679:.385)){
         const size=u(.049,.252)
-        const l=s*(4.836+size+u(.01,.63))
+        const l=s*(4.836+widening(d)+size+u(.01,.63))
         plant(29,d,l,size,size*u(.345,.79),size*u(.729,1.344),u(0,TAU))
       }
     }
@@ -109,7 +109,7 @@ export function beds(index,ground,put){
     for(const [d,base,w,h,r] of lips){
       // The outside corner of the warning sign defines the clearance.
       // Set the face into the uphill shoulder where that corridor widens.
-      const edge=max(4.719,.1+signPocket(d,.1,r*1.3+.38,0))
+      const edge=max(4.719+widening(d),.1+signPocket(d,.1,r*1.3+.38,0))
       const scale=.636+.114*sin(d*2.824)
       const width=w*scale,height=h*scale,radius=r*(.758+.121*cos(d*3.4))
       const yaw=.172*cos(d*1.53),roll=.657+.234*sin(d*1.214)

@@ -31,9 +31,9 @@ const lines=[
   '<meta property="og:description" content="Drive 24 km from the Calgary foothills to Revelstoke in your browser.">',
   '<meta property="og:url" content="'+url.origin+'/">',
   '<meta property="og:image" content="'+url.origin+'/rocky-racer.webp">',
-  '<meta property="og:image:width" content="960">',
-  '<meta property="og:image:height" content="540">',
-  '<meta property="og:image:alt" content="Aster GT on the Trans-Canada Highway in the Calgary foothills">',
+  '<meta property="og:image:width" content="1600">',
+  '<meta property="og:image:height" content="900">',
+  '<meta property="og:image:alt" content="Raven Kairo S on a bend in the Calgary foothills">',
   '<meta name="twitter:card" content="summary_large_image">',
   '<!-- Canadian Rocky Racer\n'+license+'\n-->'
 ]

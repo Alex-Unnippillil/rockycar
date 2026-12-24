@@ -1,3 +1,4 @@
+import {cabins} from './world/canada/route.js'
 import {canada,world} from './world/world-registry.js'
 // Lago di Sera towns. The authored kit and its atlas live in art/Villages.blend.
 // Each street block has one draw per pass. Merge the models on demand so the
@@ -437,12 +438,17 @@ function roadside(start,end,id){
   const pick=list=>list[Math.floor(rng()*list.length)]
   const church=canada?null:plaza[id],gate=canada?null:gateway[id]
   const neighbors=[]
+  // The Canadian timber lodge is a separate, road-aligned mesh. Reserve
+  // its entire frontage through the back wall, including the bend throw.
+  const lodges=canada?cabins.filter(d=>d>=start-10&&d<=end+10):[]
+  const frontage=(d,s,extent=0)=>s===1&&lodges.find(x=>Math.abs(x-d)<7.32+extent)
   const festoon={0:2266,2:8182,4:10803,8:21664}[id]
   const beforeGate=(d,margin)=>gate&&Math.abs(gate-d)<margin
   const marker=(d,s,margin)=>s===1&&Math.abs(8000-d)<margin
   const place=(name,d,s,l,h=pavement(l),a=0,tone=cm(1),sx=1,sy=1,sz=1)=>
     block(d).object(name,d,l*s,h,sideHeading(d,s)-a,tone,sx,sy,sz)
   const tree=(d,s,l=9.11)=>{
+    if(frontage(d,s,1.052))return
     const size=.792+rng()*.467
     place('cypress',d,s,l,pavement(l),rng()*6,cm(.853+rng()*.264),size,size,size)
   }
@@ -460,6 +466,8 @@ function roadside(start,end,id){
       const center=d+clearance
       const edge=center+clearance
       if(edge>end-7.5)break
+      const lodge=frontage(center,s,clearance)
+      if(lodge){d=lodge+7.38;continue}
       if(beforeGate(center,clearance+5.33)){d=gate+5.37;continue}
       if(aroundChurch(center,clearance+17.6)){d=church.d+17.7;continue}
       const l=8.324+rng()*1.752
@@ -585,7 +593,8 @@ export async function loadVillages(u,renderer,images){
   const {kit,ao}=await unpack(buffer)
   const blocks=towns.flatMap(([a,b],i)=>canada&&i<2?[]:roadside(a,b,i))
   const shelter=streetShadows(blocks,ao)
-  const plots=[]
+  const plots=canada?cabins.filter(d=>towns.some(([a,b])=>d>=a&&d<=b))
+    .map(d=>({d,l:8.38,width:10.94,depth:11.62})):[]
   for(const block of blocks)for(const obj of block.items){
     const width=widths[obj.id]||{Torre:4.315,Cappella:11.647}[obj.id]
     if(width)plots.push({d:obj.d,l:obj.l,width:width*obj.sx,depth:7.08*obj.sz})

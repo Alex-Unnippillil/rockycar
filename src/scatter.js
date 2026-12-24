@@ -1,5 +1,5 @@
 import {canada,world} from './world/world-registry.js'
-import {channel} from './route.js'
+import {widening,channel} from './route.js'
 import {crossings,sheds,pads,landmarkClearing} from './world/canada/route.js'
 import {Matrix4,Quaternion,Euler,Vector3 as V} from 'three'
 import {signPocket} from './sign-sites.js'
@@ -137,13 +137,13 @@ export function scatter(index){
     const a=heading(d)
     const footprint=(w*1.14*Math.cos(yaw)+depth*1.073*Math.abs(Math.sin(yaw))+
       1.26*h*Math.abs(Math.sin(roll))*Math.cos(yaw)+1.21*h*Math.abs(Math.sin(tilt)*Math.sin(yaw)))
-    let l=s*(offset+footprint)+(s>0&&id<9?creekExtent(d)*(creekWidth(d)-4.993):0)
+    let l=s*(offset+widening(d)+footprint)+(s>0&&id<9?creekExtent(d)*(creekWidth(d)-4.993):0)
     if(h>.25)l+=s*signPocket(d,l,1.24*depth+.6*w,footprint*.937)
     if(cascadeClearing(d,l,Math.min(5.5,depth)))return
     if(plaza(d,l)||s>0&&d>17269&&d<17286&&id<9)return
     if(s<0&&d>17060&&d<17220&&h>1.14)return
     const base=ground(d,l,-h*(s>0?.48:.411))
-    const lower=ground(d,s*Math.max(4.619,Math.abs(l)-footprint*.679))
+    const lower=ground(d,s*Math.max(4.619+widening(d),Math.abs(l)-footprint*.679))
     if(base.y-lower.y>h*.823)base.y=lower.y+h*.716
     if(base.y+h<0)return
     put(id,base,w,h,depth,-a+yaw,b,g,tilt,roll)
@@ -200,7 +200,7 @@ export function scatter(index){
       const d=u(start,end)
       if(ranges(d,tunnels,6)||ranges(d,bridges,27)||ranges(d,towns,5))continue
       const layer=rng(),wood=blend(d,forests,54)
-      const l=s*(4.626+u(.01,.365)+Math.pow(layer,2.2)*6.228)
+      const l=s*(4.626+widening(d)+u(.01,.365)+Math.pow(layer,2.2)*6.228)
       let id=rng()<.176+wood*.298?11:rng()<.67?12:15
       if(layer>.36&&rng()<.569)id=14
       if(layer<.486&&noise(d*.55,s*7)>.147&&rng()>.387+wood*.376)id=13
@@ -229,7 +229,7 @@ export function scatter(index){
     for(let j=0;j<49;j++){
       const d=u(start,end)
       if(ranges(d,tunnels,2)||ranges(d,bridges,7))continue
-      const l=s*u(3.859,4.265),p=roadPoint(d,l,-.00117*l*l+.009)
+      const l=s*(widening(d)+u(3.859,4.265)),p=roadPoint(d,l,-.00117*l*l+.009)
       if(plaza(d,l))continue
       put(16,p,u(.49,1.01),1,u(.739,1.83),-heading(d),u(.76,1.136),1,grade(d),bank(d)-.00234*l)
     }
@@ -251,7 +251,7 @@ export function scatter(index){
     for(let i=0;i<205;i++){
       const d=start+CHUNK*(i+blades())/205
       if(ranges(d,bridges,24)||ranges(d,tunnels,5)||ranges(d,towns,6))continue
-      const a=4.811+.163*blades()+blades()**2*1.684
+      const a=4.811+widening(d)+.163*blades()+blades()**2*1.684
       const l=s*a,wood=blend(d,forests,54)
       if(plaza(d,l)||s>0&&creekExtent(d)>.14&&a>5.647||drift(d,l)>.087)continue
       const bunch=noise(d*.297,s*28.76+a*.956)

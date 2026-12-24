@@ -1,3 +1,4 @@
+import {widening} from '../src/route.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Drive,TICK} from '../src/drive.js'
@@ -391,7 +392,7 @@ test('Rapid changes to all controls keep body motion finite and inside the road 
       const d=s.d,l=s.l
       s.tick(input)
       assert.ok(Number.isFinite(s.vel+s.sideVel+s.rpm+s.yaw+s.ay+s.ax+s.roll+s.pitch+s.rot+s.slip+s.tcs+s.abs+s.camYaw))
-      assert.ok(abs(s.l)<3.9&&abs(s.yaw)<1.45)
+      assert.ok(abs(s.l)<3.9+widening(s.d)&&abs(s.yaw)<1.45)
       assert.ok(hypot(s.d-d,s.l-l)<.89)
       if(s.wrecked&&s.wreckTime>1.5)s.recover()
     }

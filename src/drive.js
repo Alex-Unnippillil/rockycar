@@ -71,6 +71,7 @@ export class Drive {
     this.sprint=mode==='sprint'?new Sprint(courses.find(c=>c.start===distance)??courses[0]):null
     const d=mode==='race'?0:this.sprint?.route.start??clamp(distance,0,LENGTH)
     this.cleanPasses=0
+    this.bestPasses=0
     this.lastPass=-Infinity
     this.hitHistory.clear()
     this.rails=new RailHistory()

@@ -368,7 +368,11 @@ export class Strada {
       const value=data.penalty?'+'+data.penalty+' s':(data.combo>1?'×'+data.combo+'   ':'')+(data.reward?'−'+data.reward.toFixed(2)+' s':'')
       hud.toast(label+'   '+value,1.38)
     }
-    if(type==='overtake')hud.toast(data>1?'Clean passes   ×'+data:'Clean pass',2.1)
+    if(type==='overtake'){
+      const streak=data>1?'Clean passes   ×'+data:'Clean pass'
+      const label=data<3?'Clean passes   '+data+' / 3':data===3?'Three clean passes!':streak
+      hud.toast(canada?label:streak,2.1)
+    }
     if(type==='blowout')this.input.feedback.blowout()
     if(type==='impact'){
       hud.expire(Infinity)

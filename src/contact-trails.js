@@ -1,6 +1,6 @@
 import * as T from 'three'
 import {quad,preserveTags} from './weather.js'
-import {heading,roadPoint,random,smooth,tunnelShade,clamp} from './route.js'
+import {widening,heading,roadPoint,random,smooth,tunnelShade,clamp} from './route.js'
 
 const {sin,cos,min,max,abs}=Math
 const count=1056, capacity=1040
@@ -198,7 +198,7 @@ export class ContactTrails{
     const spray=rolling*(.173*wet+.637*puddle+.153*this.u.rain.value)*smooth(1,31,speed)
     // A dry shoulder throws loose fines instead of leaving a black stripe.
     // Reuse the mist pool. Wet, snowy and covered surfaces suppress dust.
-    const loose=smooth(3.94,4.43,abs(l))
+    const loose=smooth(3.94,4.43,abs(l)-widening(d))
     const dust=player&&rear?loose*rolling*(1-smooth(.06,.58,wet))*(1-(s.snow||0))*(1-tunnelShade(d)):0
     const smoke=lock*(1-.84*wet)*(1-.76*loose)
     if(player){

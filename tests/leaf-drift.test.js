@@ -1,3 +1,4 @@
+import {widening} from '../src/route.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {Scene,Triangle,Vector3} from 'three'
@@ -106,13 +107,13 @@ test('Drifts reach into lanes and avoid edge paint, timing lines, buildings, dec
       const {d,l,size}=list.items[j],a=Math.abs(l)
       assert(!ranges(d,tunnels,16)&&!ranges(d,towns,6)&&!ranges(d,bridges,24))
       assert(d<=15900||d>=18600)
-      assert(a>.255&&a<4.42&&Math.abs(a-3.937)>.16)
+      assert(a>.255&&a<4.42+widening(d)&&Math.abs(a-3.937-widening(d))>.16)
       assert(Math.abs(d-Math.round(d/4000)*4000)>.68)
       const mark=Math.round(d),gap=Math.abs(mark-d)
-      if(l>4&&drainAt(mark))assert(gap>=.432)
-      if(a>4&&a<4.248&&studAt(mark))assert(gap>=.193)
+      if(l>4+widening(d)&&drainAt(mark))assert(gap>=.432)
+      if(a>4+widening(d)&&a<4.248+widening(d)&&studAt(mark))assert(gap>=.193)
       assert(size>.06&&size<.19)
-      if(a<2.86)lane++
+      if(a<2.86+widening(d)*.69)lane++
       total++
     }
   }

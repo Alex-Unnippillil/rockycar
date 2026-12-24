@@ -1,7 +1,7 @@
 import {canada,world} from './world/world-registry.js'
 // Passo Sera route survey. Distances are even so each fixture belongs to
 // exactly one road strip, including at a streaming boundary.
-import {LENGTH,STAGE,roadPoint,curve,heading,bridges,towns,tunnels,altitude,terrainHeight,ranges,clamp} from './route.js'
+import {widening,LENGTH,STAGE,roadPoint,curve,heading,bridges,towns,tunnels,altitude,terrainHeight,ranges,clamp} from './route.js'
 import {socketHeight} from './verge-ground.js'
 import {shortRun,tunnelCell} from './sign-layout.js'
 
@@ -33,7 +33,7 @@ const reserved=(d,s,pad)=>{
 }
 function place(d,s,kind,cell,lower=null,mirror=false){
   const wide=kind==='direction'
-  const x=s*(wide?6.48:kind==='chevron'?5.057:5.019)
+  const x=s*(widening(d)+(wide?6.48:kind==='chevron'?5.057:5.019))
   const a=heading(d),p=roadPoint(d,x)
   // Aim the reflective face at the approach lane, particularly important
   // on reverse bends where the road tangent at the sign points away.

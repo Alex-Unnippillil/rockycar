@@ -1,6 +1,6 @@
 import {canada,world} from './world/world-registry.js'
 import {signAt,signPocket} from './sign-sites.js'
-import {roadPoint,bridges,tunnels,towns,ranges,curve,random} from './route.js'
+import {widening,roadPoint,bridges,tunnels,towns,ranges,curve,random} from './route.js'
 
 // Late snow above the tree line. Compute the boundary in fixed world
 // coordinates so the coverage cannot slide as the eye moves. The same
@@ -47,7 +47,7 @@ export function markers(batch,d){
   const rng=random(d+3741)
   for(const s of [-1,1]){
     const lean=(rng()-.5)*.043
-    const l=s*(s===1?4.803:4.963)
+    const l=s*(widening(d)+(s===1?4.803:4.963))
     // On the tightest switchback the inside pole can cover a warning
     // nearly twenty metres ahead. Keep its opposite marker in place.
     if(signPocket(d,l,0,.025))continue

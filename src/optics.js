@@ -1,3 +1,4 @@
+import {canada} from './world/world-registry.js'
 import * as T from 'three'
 import {airPass,applyAir} from './air.js'
 import {reconstruct} from './reconstruct.js'
@@ -273,6 +274,9 @@ const final=/*glsl*/`
     beams*=1.-.782*backlight;
     float volume=medium.y*(.092+.682*woods)*(1.-.614*dusk);
     volume*=(1.-smoothstep(.397,.764,sm.a))*(1.-weatherRain);
+    // Keep a readable silhouette when backlit traffic crosses the
+    // forest. Roll off dense shafts while preserving the lighter rays.
+    ${canada?'volume/=1.+1.12*volume; beams*=1.-.36*smoothstep(.024,.284,beams);':''}
     c=mix(c,sunTint*1.26,volume);
     c+=sunTint*volume*.221;
     c+=sunTint*beams*(.425+exp(-d*3.35)*1.11);

@@ -2,7 +2,7 @@ import {binary} from './asset.js'
 import {setup} from './chassis.js'
 import {advanceWiper} from './cockpit-weather.js'
 import {Roadside} from './sonic-sites.js'
-import {altitude,bank,blend,bridges,clamp,forests,mix,noise,smooth,terrainHeight,towns,tunnelShade} from './route.js'
+import {widening,altitude,bank,blend,bridges,clamp,forests,mix,noise,smooth,terrainHeight,towns,tunnelShade} from './route.js'
 import {railKind} from './rails.js'
 
 const {abs,max,min,hypot,floor}=Math
@@ -49,7 +49,7 @@ export async function readSurface(maps){
     if(!sample)return null
     return (l,d)=>{
       const lane=abs(l)
-      const shoulder=smooth(3.63,4.52,lane)
+      const shoulder=smooth(3.63,4.52,lane-widening(d))
       const shape=sample(l*.044,d*.018,0)
       const laneWear=.5+.5*Math.sin(lane*3.59+.3+shape*.49)
       const wear=smooth(.03,1,laneWear)*smooth(.19,.62,lane)*(1-shoulder)

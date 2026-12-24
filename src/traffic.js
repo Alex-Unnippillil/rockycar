@@ -1,9 +1,10 @@
+import {canada} from './world/world-registry.js'
 import {variantAt,localTint} from './fleet.js'
 import {resetRace,stepRace} from './race.js'
 import {paint} from './motor.js'
 import {setup,damp} from './chassis.js'
 import {barrierContact,vehicleContact} from './contact.js'
-import {LENGTH,curve,heading,random,clamp,ranges,towns} from './route.js'
+import {widening,LENGTH,curve,heading,random,clamp,ranges,towns} from './route.js'
 
 const {sin,cos,min,max,abs,sqrt,atan2,hypot}=Math
 const ahead=984,behind=660
@@ -14,7 +15,7 @@ function createCar(rng,d,dir){
   const speed=15.71+rng()*7.45
   const variant=variantAt(id,d,dir)
   return {
-    id,variant,d,sign:dir,l:dir*(1.93+rng()*.164),speed,tint:localTint(id,variant,Math.floor(rng()*8)),
+    id,variant,d,sign:dir,l:dir*(1.93+rng()*.164+.49*widening(d)),speed,tint:localTint(id,variant,Math.floor(rng()*8)),
     desired:speed,travel:0,brake:0,coast:0,phase:rng()*6.28,delay:0,passed:false,active:true,
     wrecked:false,sideVel:0,yaw:0,rot:dir*speed*curve(d),steer:0,roll:0,pitch:0,
     engineDamage:0,tyreDamage:[0,0,0,0],
@@ -136,8 +137,14 @@ function plan(s){
       target=min(target,max(15.42,t.speed-1.11))
       lane=max(lane,2.426)
     }
+    // Keep the centre clear when the player draws alongside a slower
+    // vehicle. Look ahead to avoid steering towards an approaching kerb.
+    const room=min(widening(t.d),widening(t.d+direction*max(8,t.speed*.68)))
+    const alongside=room>0&&s.started&&!s.wrecked&&abs(s.l)<1.36&&abs(t.d-s.d)<68
+    const yielding=alongside&&(direction<0||s.vel>t.speed+1.2)
+    if(yielding)lane=max(lane,2.69)
     t.targetSpeed=target
-    t.targetLane=lane*direction
+    t.targetLane=(lane+room*(lane>2.38?.88:.49))*direction
   }
 }
 function passCandidate(s,blocked,grip){
@@ -201,7 +208,8 @@ export function cruiseControls(s,dt){
     cruisePlan(s)
     s.nextPlan=s.time+.112
   }
-  s.cruiseLane=damp(s.cruiseLane,s.passing?-1.881:1.886,2.27,dt)
+  const margin=.48*widening(s.d)
+  s.cruiseLane=damp(s.cruiseLane,s.passing?-1.881-margin:1.886+margin,2.27,dt)
   const deficit=s.cruiseTarget-s.vel
   const correction=clamp((s.cruiseLane-s.l)*.466-s.lat*.108,-.963,.963)
   // A stationary obstacle needs a true stop while the passing lane is busy.
@@ -296,7 +304,10 @@ export function updateTraffic(s,dt){
     if(!t.passed&&t.sign>0&&gap<0&&gap>-1.9&&s.vel>t.speed&&s.started&&abs(s.l-t.l)>1.881){
       t.passed=true;s.passes++
       if(s.mode==='drive'&&!s.autopilot&&!s.wrecked&&!t.wrecked&&!s.hitTimer&&s.vel>t.speed+1.5){
-        s.cleanPasses=s.time-s.lastPass<35?s.cleanPasses+1:1
+        // There can be a long wait for another straight. In Canada,
+        // only contact or recovery breaks a streak, never the clock.
+        s.cleanPasses=canada||s.time-s.lastPass<35?s.cleanPasses+1:1
+        s.bestPasses=max(s.bestPasses,s.cleanPasses)
         s.lastPass=s.time
         s.event('overtake',s.cleanPasses)
       }
