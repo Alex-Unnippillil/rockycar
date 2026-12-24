@@ -142,7 +142,14 @@ export class Party{
     }
     flag.hidden=!label
     const lock=remaining>0||!!n.offline
-    if(this.locked!==lock){this.locked=lock;a.clearInput();a.invalidate()}
+    if(this.locked!==lock){
+      this.locked=lock
+      // Release stale controls when a connection drops. At the green light
+      // the driver may already be holding a key, pedal or touch target.
+      if(lock)a.clearInput()
+      else {a.step=0;a.last=0;a.pacer.reset();a.renderPose.reset()}
+      a.invalidate()
+    }
   }
   clearTags(){
     for(const tag of this.tags.values())tag.remove()

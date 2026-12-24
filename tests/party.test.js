@@ -191,3 +191,34 @@ test('The Ultra budget accepts native 4K and still scales when the frame budget 
   assert.ok(screenScale(3840,2160,1,.82,ultra.pixels)<.83)
   assert.ok(profiles[0].pixels<ultra.pixels)
 })
+
+test('Launch retains held controls without applying countdown time. A disconnect clears stale input',async()=>{
+  const {Party}=await import('../src/party.js')
+  const original=globalThis.document
+  const flag={hidden:true,textContent:''}
+  globalThis.document={getElementById:()=>flag}
+  try{
+    let clears=0
+    const net={roster:{start:3600},clock:2800,offline:0}
+    const app={state:{pair:{party:true}},step:.5,last:2450,audio:{cue(){}},invalidate(){},pacer:{reset(){}},
+      renderPose:{reset(){}},clearInput(){clears++}}
+    const party={app,net,locked:true}
+    Party.prototype.tickGate.call(party)
+    assert.equal(flag.textContent,'1')
+    assert.equal(party.locked,true)
+    net.clock=3600
+    Party.prototype.tickGate.call(party)
+    assert.equal(flag.textContent,'Go')
+    assert.equal(clears,0)
+    assert.equal(app.last,0)
+    assert.equal(app.step,0)
+    assert.equal(party.locked,false)
+    net.offline=3700
+    Party.prototype.tickGate.call(party)
+    assert.equal(party.locked,true)
+    assert.equal(clears,1)
+  }finally{
+    if(original)globalThis.document=original
+    else delete globalThis.document
+  }
+})
