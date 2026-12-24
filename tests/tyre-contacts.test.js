@@ -190,3 +190,47 @@ test('Wheel-arch strikes kick the rack away from the rail and decay independentl
     for(let i=0;i<a.length;i++)near(a[i],b[i])
   }
 })
+
+test('Inside and outside slip follow the uprights in both directions and relax with distance',()=>{
+  const responses=[]
+  for(let id=0;id<3;id++){
+    for(const direction of [1,-1]){
+      const s=car(id,18*direction,0,0)
+      s.steer=.20
+      s.rot=.42*direction
+      const r=s.rot,across=setup[id].wb*(1-setup[id].front)*r
+      stepChassis(s,{},TICK)
+      const [l,h]=s.ride.wheels
+      for(const w of [l,h]){
+        const rack=Math.tan(s.steer)
+        const steer=Math.atan(rack/(1-w.x*rack/setup[id].wb))
+        const u=direction*18-r*w.x
+        const speed=abs(u*cos(steer)+across*sin(steer))
+        near(w.slipAngle,Math.atan2(u*sin(steer)-across*cos(steer),speed))
+        assert.ok(direction*w.deflection>0&&abs(w.deflection)<abs(w.slipAngle))
+        near(w.deflection/w.slipAngle,1-exp(-speed*TICK/setup[id].relaxation))
+      }
+      assert.ok(direction*(h.slipAngle-l.slipAngle)>0)
+      if(direction>0)responses.push(l.deflection/l.slipAngle)
+      s.steer=-.25
+      stepChassis(s,{},TICK)
+      assert.ok(direction*l.fy<0)
+      s.reset(98)
+      assert.ok(s.ride.wheels.every(w=>w.deflection===0&&w.slipAngle===0))
+    }
+  }
+  assert.ok(responses[1]>responses[0]&&responses[0]>responses[2])
+})
+
+test('Engine drag loads driven tyres without applying service brakes',()=>{
+  for(let id=0;id<3;id++){
+    const s=car(id,28,0,0)
+    stepChassis(s,{},TICK)
+    const [fl,fr,rl,rr]=s.ride.wheels
+    const total=fl.fx+fr.fx+rl.fx+rr.fx
+    assert.ok(total<-.3)
+    near((fl.fx+fr.fx)/total,setup[id].drive)
+    for(const w of s.ride.wheels)near(w.brakeJ,0)
+    assert.equal(s.brakeLight,0)
+  }
+})

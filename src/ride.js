@@ -18,7 +18,7 @@ const patches=[
 
 function wheel(x,z){
   return {x,z,d:0,l:0,load:0,grip:1,shoulder:0,paint:0,puddle:0,film:0,
-    skim:0,capacity:0,fx:0,fy:0,contactUse:0,...newCasing(),
+    skim:0,slipAngle:0,deflection:0,capacity:0,fx:0,fy:0,contactUse:0,...newCasing(),
     joint:0,relief:0,travel:0,drag:0,stud:0,clacks:0,strength:0,steel:false}
 }
 
@@ -28,6 +28,7 @@ export function resetRide(s){
   const {x,f,r}=patches[s.carId]
   s.ride={
     wheels:[wheel(-x,f),wheel(x,f),wheel(-x,r),wheel(x,r)], // FL FR RL RR
+    power:{},frontForces:{},rearForces:{},
     burstMask:0,front:0,rear:0,frontSplit:0,rearSplit:0,track:x*2,water:0,drag:0,
     frontShock:0,leftShock:0,rack:0,frontRate:0,leftRate:0,rackRate:0,
     pull:0,shoulder:0,heave:0,pitch:0,roll:0,vibration:0

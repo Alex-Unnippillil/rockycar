@@ -9,17 +9,18 @@ const GRAVITY=9.81
 // Distances in metres, inertia per kg in m², redline speeds by gear in km/h.
 // front and drive give the front axle's share of static weight and torque.
 // aero adds vertical load in g per (m/s)², delivery is throttle lag in s.
+// relaxation is the dry tread response length in metres.
 // spring scales the body resonance, preserving the damping ratio.
 export const setup=[
   {wb:2.54,radius:.352,front:.421,height:.465,inertia:1.55,drive:.34,
     nose:2.24,tail:2.274,redline:7850,gears:[72,113,159,204,248,283,318],
-    corner:11.2,aero:.000143,delivery:.104,spring:1,brakes:.604,lock:.487,boost:.994},
+    corner:11.2,relaxation:.358,aero:.000143,delivery:.104,spring:1,brakes:.604,lock:.487,boost:.994},
   {wb:2.77,radius:.364,front:.438,height:.412,inertia:1.624,drive:0,
     nose:2.305,tail:2.36,redline:8850,gears:[89,132,180,228,273,313,349],
-    corner:12.4,aero:.000196,delivery:.068,spring:1.115,brakes:.615,lock:.441,boost:.969},
+    corner:12.4,relaxation:.287,aero:.000196,delivery:.068,spring:1.115,brakes:.615,lock:.441,boost:.969},
   {wb:2.49,radius:.334,front:.484,height:.528,inertia:1.47,drive:0,
     nose:2.215,tail:2.208,redline:7440,gears:[82,133,191,243,292],
-    corner:10.1,aero:.000089,delivery:.235,spring:.873,brakes:.646,lock:.524,boost:.941}
+    corner:10.1,relaxation:.436,aero:.000089,delivery:.235,spring:.873,brakes:.646,lock:.524,boost:.941}
 ]
 
 export function setRatio(s,snap){
@@ -102,17 +103,45 @@ function powertrain(s,cfg,dt){
   // lasts. Distorted panels continue to add drag until the car is repaired.
   const scrub=s.scrape*(.34+.076*speed+(.00083+.00126*s.grinding)*speed*speed)
   const bent=s.bodyWear*(.271+.000546*speed*speed)
-  const resist=drag+rolling+scrub+bent+(1-throttle)*(.373+.692*load)+hand*.29
+  const resist=drag+rolling+scrub+bent+hand*.29
   const force=s.wrecked?0:demand*(1-.839*brake)*(1-.454*s.engineDamage)
   const overrun=paddle?(1-throttle)*.511*load*load+smooth(1,1.049,coupled/rev)*1.71:0
-  return [force,brake,resist+overrun]
+  // Clutch drag acts through the driven contact patches. Fade it out
+  // below engagement speed and during a shift. It doesn't heat the discs.
+  const coast=(1-throttle)*(.373+.692*load)+overrun
+  const engaged=smooth(1.1,3.7,speed)*(1-shiftCut)
+  const out=s.ride.power
+  out.drive=force-sign(u)*coast*engaged
+  out.brake=brake
+  out.resistance=resist+coast*(1-engaged)
+  return out
+}
+
+// Resolve velocity at the actual tyre, including the yaw-induced speed
+// difference across the track. Normalising (sin, cos - x*sin/wb) gives
+// the same Ackermann angles as the two rendered front uprights.
+function patch(w,u,across,r,sd,cd,cfg,dt){
+  const vx=u-r*w.x
+  const z=cd-w.x*sd/cfg.wb
+  const inv=sd===0?1:1/sqrt(z*z+sd*sd)
+  const speed=abs((vx*z+across*sd)*inv)
+  const angle=w.slipAngle=atan2((vx*sd-across*z)*inv,max(5.5,speed))
+  // Integrate the first-order casing response over distance rolled.
+  // Deep water and a soft sidewall build force more gradually. Release
+  // stored twist on reversal so old lateral force cannot power a slide.
+  const length=cfg.relaxation*(1+.42*w.skim+.53*(1-w.pressure))
+  const lag=smooth(2,8,speed)*exp(-speed*dt/length)
+  const stored=w.deflection*angle>0?w.deflection:0
+  w.deflection=angle+(stored-angle)*lag
 }
 
 // Forces in the wheel frame, divided by vehicle mass (m/s²). Each contact
 // has its own friction circle, so a saturated inside tyre cannot borrow
 // cornering force from the far side of the car. A soft casing and a lifted
 // tread build cornering force more slowly as slip angle increases.
-function tire(w,request,flex,slide,capacity,priority,modulation,lock){
+function tire(w,request,corner,capacity,priority,modulation,lock){
+  const flex=corner*w.deflection
+  const slide=1-.154*smooth(.137,.58,abs(w.deflection))
   const grip=w.capacity=capacity*w.load*w.grip
   const raw=tanh(flex*(1-.261*w.skim-.349*(1-w.pressure)))*slide
   const reserve=priority*raw
@@ -127,7 +156,7 @@ function tire(w,request,flex,slide,capacity,priority,modulation,lock){
 // pressure and drive torque to the planted wheel, retaining the inside
 // wheel's own braking and combined slip limits. The contact split excludes
 // ordinary cornering weight transfer, which the yaw model already sees.
-function axle(l,r,request,alpha,capacity,corner,priority,modulation,lock,braking){
+function axle(out,l,r,request,capacity,corner,priority,modulation,lock,braking){
   const left=l.load*l.grip,right=r.load*r.grip
   const use=smooth(.41,.881,abs(request)/(capacity*(left+right)))
   let share=mix(.5,left/(left+right),use)
@@ -135,14 +164,19 @@ function axle(l,r,request,alpha,capacity,corner,priority,modulation,lock,braking
     const a=share*(1-l.fade),b=(1-share)*(1-r.fade)
     share=a/(a+b)
   }
-  const flex=corner*alpha,slide=1-.154*smooth(.137,.58,abs(alpha))
-  tire(l,request*share,flex,slide,capacity,priority,modulation,lock)
-  tire(r,request*(1-share),flex,slide,capacity,priority,modulation,lock)
+  tire(l,request*share,corner,capacity,priority,modulation,lock)
+  tire(r,request*(1-share),corner,capacity,priority,modulation,lock)
   const x=l.fx+r.fx,y=l.fy+r.fy
   const shortfall=abs(request-x)
   const loss=shortfall>.01?clamp(shortfall/max(1,abs(request)),0,1):0
   const split=l.fx-r.fx-x*use*(l.load-r.load)/(l.load+r.load)
-  return [x,y,loss,split,abs(x)>.001?l.fx/x:share,use]
+  out.x=x
+  out.y=y
+  out.loss=loss
+  out.split=split
+  out.share=abs(x)>.001?l.fx/x:share
+  out.use=use
+  return out
 }
 
 export function resetChassis(s){
@@ -201,7 +235,7 @@ export function stepChassis(s,input,dt){
   const weightF=clamp(cfg.front-aft/g-transfer,.241,.782)
   const lateralTransfer=clamp(abs(s.ay)/GRAVITY*.035,0,.063)
   const ride=sampleRide(s,cfg,dt,speed,cy,sy,weightF,g)
-  const [drive,brake,resistance]=powertrain(s,cfg,dt)
+  const {drive,brake,resistance}=powertrain(s,cfg,dt)
   const capacity=coefficient*g*(1-lateralTransfer)
   const front=capacity*ride.front,rear=capacity*ride.rear,grip=front+rear
   const a=cfg.wb*(1-cfg.front),b=cfg.wb*cfg.front
@@ -232,10 +266,13 @@ export function stepChassis(s,input,dt){
   s.steer=damp(s.steer,s.steerDemand,auto?19.5:22.1-4.3*fast,dt)
   const sd=sin(s.steer),cd=cos(s.steer)
   const fwdFront=u*cd+(v+a*r)*sd
-  const frontSlip=atan2(u*sd-(v+a*r)*cd,max(5.5,abs(fwdFront)))
-  const rearSlip=atan2(b*r-v,max(5.5,speed))
-  s.frontSlip=frontSlip
-  s.rearSlip=rearSlip
+  const [fl,fr,rl,rr]=ride.wheels
+  patch(fl,u,v+a*r,r,sd,cd,cfg,dt)
+  patch(fr,u,v+a*r,r,sd,cd,cfg,dt)
+  patch(rl,u,v-b*r,r,0,1,cfg,dt)
+  patch(rr,u,v-b*r,r,0,1,cfg,dt)
+  const frontSlip=s.frontSlip=.5*(fl.slipAngle+fr.slipAngle)
+  const rearSlip=s.rearSlip=.5*(rl.slipAngle+rr.slipAngle)
   // A tyre sliding broadside with almost no forward motion uses its
   // friction to arrest lateral slip even with the brakes fully applied.
   const rolling=abs(v)>.31?min(1,speed/(.64*abs(v))):1
@@ -250,11 +287,11 @@ export function stepChassis(s,input,dt){
   // ABS backs pressure off before lock-up, retaining a steering margin
   // under full braking. Wet surfaces need a larger margin.
   const modulation=1-brake*(.058+.074*wet)
-  const [fl,fr,rl,rr]=ride.wheels
-  const [fx0,fy0,lossF,splitF,shareF,frontUse]=axle(fl,fr,driveF-dir*stopF,frontSlip,
-    capacity,cfg.corner,priority,modulation,0,stopF>abs(driveF))
-  const [fx1,fy1,lossR,splitR,shareR,rearUse]=axle(rl,rr,driveR-dir*stopR,rearSlip,
-    capacity,cfg.corner*1.082,rearPriority*(1-s.hand),modulation,s.hand,serviceR>abs(driveR))
+  const {x:fx0,y:fy0,loss:lossF,split:splitF,share:shareF,use:frontUse}=
+    axle(ride.frontForces,fl,fr,driveF-dir*stopF,capacity,cfg.corner,priority,modulation,0,stopF>abs(driveF))
+  const {x:fx1,y:fy1,loss:lossR,split:splitR,share:shareR,use:rearUse}=
+    axle(ride.rearForces,rl,rr,driveR-dir*stopR,capacity,cfg.corner*1.082,rearPriority*(1-s.hand),
+      modulation,s.hand,serviceR>abs(driveR))
   const fx=fx0*cd-fy0*sd,fy=fy0*cd+fx0*sd
   const ax=fx+fx1, ay=fy+fy1
   const groundX=-GRAVITY*(slope*cy+incline*sy)*smooth(0,1.6,speed)
