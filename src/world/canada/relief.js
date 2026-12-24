@@ -23,7 +23,15 @@ export function summit(d,l,seed=917){
   const tooth=1-Math.abs(noise(d*.0137+x*.004,u*1.62))
   const crest=smooth(390,815,x)*(1-smooth(1070,1530,x))
   const cut=crest*(170*spine**3+72*tooth**3-104*(1-rib)**2)
-  const mass=(478+215*fold+rib*119+sisters+cut*rock)*mix(.235,1,rock)
+  // Inclined thrust sheets with narrow transverse gullies. The rib and
+  // ravine share a strike across neighboring survey rows. Keep the near
+  // watershed, the flat eastern apron and the lake beds undisturbed.
+  const strike=d*.0058+l*.0036+u*.056
+  const dip=noise(strike,x*.009+seed*.073)
+  const spineCut=Math.abs(noise(strike*2.15+.51*dip,x*.011+u*.28))
+  const flutes=1-Math.min(1,Math.abs(noise(strike*5.5+.72*dip,x*.016+u*.38)))
+  const outcrop=rock*crest*(34*dip+48*spineCut**2-47*flutes**4)
+  const mass=(478+215*fold+rib*119+sisters+cut*rock+outcrop)*mix(.235,1,rock)
   return altitude(d)-53+mountainRelief(d,l)+flank*mass*(1-smooth(1140,2260,x))+
     32*noise(d*.012,u*2.8)*smooth(125,420,x)
 }
@@ -84,6 +92,15 @@ export function rangeMaterial(u){
       folded=mix(folded,scarp,crossFace);
       float stone=dot(.69*folded+.31*ribs,vec3(.42,.48,.1))-.38;
       strata+=stone*.59;
+      // Thin, slanted limestone beds continue over both projections of
+      // the escarpment. Integrate narrow layers at distance to avoid shimmer.
+      float dip=(P.y+.16*P.x-.09*P.z+11.*rib+2.9*layer)*.195;
+      float seamDetail=1.-smoothstep(.08,.54,fwidth(dip));
+      float planes=fract(dip);
+      float chalk=smoothstep(.68,.93,planes)*(1.-smoothstep(.93,1.,planes));
+      float ledges=seamDetail*(.26*chalk-.19*(1.-smoothstep(.01,.19,planes)));
+      float wall=smoothstep(37.,194.,altitude)*(1.-smoothstep(.43,.91,n.y));
+      strata+=ledges*wall;
       float shelf=n.y+.33*strata;
       vec3 shale=mix(vec3(.226,.249,.283),vec3(.595,.568,.527),
         smoothstep(.15,.81,faults.r+.55*strata));
@@ -98,13 +115,20 @@ export function rangeMaterial(u){
       float talus=smoothstep(.49,.83,shelf)*(1.-smoothstep(.82,.98,shelf));
       talus*=smoothstep(22.,149.,altitude)*(.32+.68*pocket);
       shale=mix(shale,vec3(.443,.41,.374)*(.9+.81*ledge+.29*layer),.53*talus);
+      // A cool crevice and a sun-bleached top on each exposed rock bed.
+      float fissure=wall*smoothstep(.55,.84,ribs.r+.42*cuts.b-.16*folded.g);
+      shale*=mix(vec3(1.),vec3(.62,.689,.767),fissure);
+      shale+=vec3(.12,.098,.079)*wall*max(0.,ledges);
       vec3 albedo=mix(shale,fir,trees);
       // Accumulation favours lee gullies. Keep rock ribs bare above
       // the snow line, and catch the last warm light on exposed crests.
       float frost=P.y-snowLine+122.*strata+85.*pocket-55.*exposure.y;
       float settled=smoothstep(.29,.84,shelf+.29*pocket+.24*rib-.13*exposure.y);
       float snow=settled*smoothstep(-66.,68.,frost+stone*92.);
-      albedo=mix(albedo,vec3(.901,.952,1.)*(.96+.21*ledge),snow);
+      float drift=smoothstep(.37,.81,pocket+.41*rib-.21*layer);
+      snow+=drift*(1.-snow)*smoothstep(-151.,36.,frost)*.65;
+      vec3 snowTint=mix(vec3(.652,.79,.938),vec3(.972,.979,1.),sat(.78-.84*pocket+.43*ledge));
+      albedo=mix(albedo,snowTint*(.972+.19*ledge),snow);
       // Blue firn collects in the shaded folds below the Divide.
       float glacier=smoothstep(10360.,12600.,-P.z)*(1.-smoothstep(15500.,17280.,-P.z));
       float blue=glacier*snow*smoothstep(.03,.56,pocket)*smoothstep(200.,420.,altitude);
@@ -139,7 +163,9 @@ export function rangeMaterial(u){
       // lookup breaks up its edges without another noise texture.
       float shelfCloud=1.-smoothstep(10.,91.,abs(P.y-valleyAir.x-62.-51.*rib-34.*layer));
       color+=valleyAir.z*vec3(.162,.042,.013)*snow*direct*(1.-pocket);
-      float haze=1.-exp(-d*(.00037+.00015*trees+rainCloud*.0036+hazeBoost+.00079*valleyMist(P)));
+      // Separate the clear, nearer ridges from the hazy receding folds.
+      float density=mix(.000286,.000445,smoothstep(560.,1680.,d));
+      float haze=1.-exp(-d*(density+.00012*trees+rainCloud*.0036+hazeBoost+.00079*valleyMist(P)));
       haze+=(1.-haze)*shelfCloud*valleyAir.y*.58*smoothstep(225.,950.,d);
       // Return the same sky radiance as the background before the far
       // survey cutoff. Flat fog here used to leave pale triangular peaks.
@@ -409,8 +435,8 @@ export class Valley{
     this.firs.rebuild(this.sides)
   }
   update(d,camera,quality,around=false){
-    if(quality)this.firs.update(d,quality,around)
     this.view.set(camera)
+    if(quality)this.firs.update(d,quality,around,this.view)
     const n=(lateral.length-1)*6
     const a=Math.max(0,Math.floor((d-start-3900)/pitch))
     const b=Math.ceil((d-start+3900)/pitch)

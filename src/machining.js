@@ -1,6 +1,7 @@
 // Player-only detailing, in metres in the original wheel master. Use the
 // modelled embossing, drill ports and hard edges as masks. All coordinates
 // rotate with the unsprung assembly except the light and fixed liner.
+import {canada} from './world/world-registry.js'
 export const machining=/*glsl*/`
 #ifndef LITE
 uniform vec4 wheelWell;
@@ -138,11 +139,11 @@ void forgedParts(inout vec3 c,int m,vec3 ambient,vec3 reflection,float shade,flo
          +light*.126*inkBand(abs(x-.0325),.008,.0015,aa);
       return;
     }
-    if(x>.042&&x<.056&&r>.346*R&&r<.50*R&&detail>.001){
+    ${canada?'':`if(x>.042&&x<.056&&r>.346*R&&r<.50*R&&detail>.001){
       // The brake bell is retained by ten shouldered bobbins.
       float d=length(vec2(pitchOffset(10.,.15,r),r-.432*R));
       c+=light*detail*(.311*inkBand(d,.0062,.0021,aa)-.09*inkBand(d,0.,.004,aa));
-    }
+    }`}
     if(r>lip-.026&&x<width*.763)c*=.61;
   }
   if(m==17&&wheelFinish.w!=1.&&detail>.001){

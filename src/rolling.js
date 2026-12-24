@@ -20,6 +20,7 @@ function coverage(speed,radius,count,split){
   return .93*(1-fundamental*forks)
 }
 
+export const rimRadius=id=>profile[id][0]
 export function attachRolling(car){
   const {params,data}=car,id=data.variant??data.id
   const [lip,width,stock]=profile[id]??profile[0]

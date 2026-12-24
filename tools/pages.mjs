@@ -32,7 +32,7 @@ await retainPagesBuilds('dist')
 await writeFile(path, html.replace('</head>', `  <meta name="party-build" content="true">
   <meta property="og:title" content="Canadian Rocky Racer">
   <meta property="og:description" content="Race from Calgary to Revelstoke solo or host a party for up to four drivers.">
-  <meta property="og:image" content="https://alex-unnippillil.github.io/rockycar/plates/ca-1.webp">
+  <meta property="og:image" content="https://alex-unnippillil.github.io/rockycar/plates/west-hd.webp">
   ${markup.join('\n  ')}
   <link rel="canonical" href="https://alex-unnippillil.github.io/rockycar/">
 </head>`))

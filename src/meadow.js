@@ -56,6 +56,27 @@ export function meadowGeometry(){
       }
     }
   }
+  // A tall fireweed shoot with alternating lanceolate leaves. Petals
+  // share stem vertices so all four tiers stay connected in the wake.
+  let last
+  for(let tier=0;tier<6;tier++){
+    const y=tier===0?0:.61+.137*tier,x=.091+y*y*.028,z=-.085+.018*y
+    const flex=y/1.295
+    const b=vertex(x-.006,y,z,4,flex,.86)
+    vertex(x+.006,y,z,4,flex,.95)
+    if(tier){
+      idx.push(last,last+1,b,b,last+1,b+1)
+      for(let k=0;k<3;k++){
+        const a=2.4*tier+k*TAU/3,c=Math.cos(a),s=Math.sin(a)
+        const size=tier===1?.121:.048-.004*tier
+        const p=vertex(x+c*size,y+.039,z+s*size,5,flex,1.07)
+        vertex(x+c*size*.67-s*.021,y+.006,z+s*size*.67+c*.021,5,flex,.88)
+        vertex(x+c*size*.73+s*.016,y+.011,z+s*size*.73-c*.016,5,flex,.96)
+        idx.push(b,p,p+1,b,p+2,p)
+      }
+    }
+    last=b
+  }
   const geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
   geo.setAttribute('anatomy',new T.Float32BufferAttribute(model,3))
@@ -104,6 +125,11 @@ export function meadowMaterial(u){
             if(anatomy.x>2.5)grass=vec3(.956,.612,.137);
             else grass=flowers>.72?vec3(.774,.483,.689):vec3(.896,.851,.714);
           }else grass=vec3(.347,.38,.157);
+        }
+        if(anatomy.x>=4.){
+          grass=vec3(.224,.331,.116);
+          if(anatomy.x==5.&&flowers>.64&&t>.61)
+            grass=mix(vec3(.727,.134,.389),vec3(1.,.626,.772),t*t);
         }
         C=grass*instanceColor*anatomy.z;
         ao=.314+.686*t;

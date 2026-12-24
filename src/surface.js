@@ -171,6 +171,19 @@ void main(){
     vec2 facet=textureGrad(roadNormal,otherUV,tileX,tileY).rg*2.-1.;
     pebble=mix(pebble,facet*rotStone,patchMix);
   }
+  // A close layer of fractured stone at a different physical scale.
+  // Derive gradients before the branch. One extra sample only under the
+  // camera, faded out before it collapses to a single screen pixel.
+  vec2 flintUV=rotStone*uv*1.324;
+  vec2 chipDx=dFdx(flintUV),chipDy=dFdy(flintUV);
+  float tooth=1.-smoothstep(.019,.093,max(length(chipDx),length(chipDy)));
+  tooth*=1.-smoothstep(6.,19.,dist);
+  float flint=0.;
+  if(tooth>.001){
+    vec3 chipFace=textureGrad(roadStone,flintUV,chipDx,chipDy).rgb;
+    flint=clamp(dot(chipFace-aggregate,vec3(.25,.61,.14))*1.92,-.23,.26)*tooth;
+    aggregate+=flint*vec3(.51,.55,.563);
+  }
   float value=dot(aggregate,vec3(.274,.574,.152));
   float coat=(value-.51)*.91+(minerals.r-.966)*.27;
   fine=fine*.32+coat*1.88;
@@ -189,7 +202,10 @@ void main(){
   // Thin wet films persist between the paths as the tire tracks dry.
   float rut=abs(abs(lane-1.96-.5*verge)-.798+.047*(shape.r-.5)+.025*large);
   float polish=(1.-smoothstep(.117,.51,rut))*(.68+.32*shape.g)*(1.-shoulder)*(1.-snowCover);
-  water-=.082*polish*(1.-.68*rain);
+  // Depressions collect a dark capillary edge long before the polished
+  // paths start reflecting the sky. Keep high points in broken wet patches.
+  water-=.087*polish*(1.-.68*rain)+.091*flint;
+  float rimWet=wet*(1.-smoothstep(.014,.098,abs(water+.029*rain-.684)));
   `:''}
   float puddle=smoothstep(.643,.783,water+.029*rain)*wet;
   float moisture=wet*sat(.28+water*.56+fine*.06+laneWear*.035);
@@ -232,7 +248,9 @@ void main(){
   float tarmac=smoothstep(.27,.77,grit.g+large*.36);
   base*=1.-.125*resurfaced-.48*repair-.31*grooves-.069*polish-.125*seam*tarmac;
   rough-=.074*polish+.043*seam*tarmac;
-  rough=clamp(rough+.37*(minerals.g-.93)-.21*repair,.035,.96);
+  base*=1.-.115*rimWet-.081*polish*(1.-rain);
+  base+=vec3(.18,.168,.155)*flint*(1.-puddle);
+  rough=clamp(rough+.37*(minerals.g-.93)-.21*repair-.098*rimWet+.13*flint,.035,.96);
   `:''}
   if(snowCover>.01){
     float tracks=smoothstep(.171,.522,abs(abs(lane-1.9-.49*verge)-.814)+grain*.28);
@@ -353,7 +371,10 @@ void main(){
   float orientation=sign(dFdx(coord.x)*dFdy(d)-dFdy(coord.x)*dFdx(d));
   vec3 right=safeNorm(dp)*orientation;
   vec3 micro=right*pebble.x+cross(norm,right)*pebble.y;
-  bump=bump*.37+micro.xz*.68*(1.-.61*lines)*(1.-.75*snowCover);
+  bump=bump*.37+micro.xz*(.72+.29*flint)*(1.-.61*lines)*(1.-.75*snowCover);
+  // Water levels the small stones inside a pool, while leaving a
+  // broken meniscus and a sharp reflected edge around exposed chips.
+  bump*=1.+.23*rimWet-.32*puddle;
   // Recover diffuse relief on the sun-facing side of the gravel. Oblique
   // footprint filtering keeps the detail steady toward the vanishing point.
   float microFade=(1.-smoothstep(.015,.16,fwidth(d)))*(1.-.73*lines)*(1.-.9*puddle);
@@ -378,7 +399,7 @@ void main(){
   vec2 texels=uvRefl*vec2(textureSize(mirrorMap,0));
   vec2 du=dFdx(texels),dv=dFdy(texels);
   float footprint=.5*log2(max(1.,max(dot(du,du),dot(dv,dv))));
-  float lod=min(3.,footprint)+.29+rough*2.33;
+  float lod=min(3.,footprint)+.23+rough*2.31-.18*puddle;
   float distortion=mix(.061,.007,puddle)*(.4+.6*(1.-smoothstep(6.,150.,dist)));
   vec2 ripples=(top.rb-.5)*.0035+(grit.rg-.5)*.0011;
   uvRefl+=(bump*distortion+ripples*puddle)*vec2(.694,1.278);

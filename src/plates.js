@@ -1,8 +1,8 @@
 import {canada,world} from './world/world-registry.js'
-// Photo mode captures. Keep two decoded frames, never a pile of
-// full-screen textures. The game starts the instant WebGL is ready.
+// Alternate-world photo gallery. The Canadian title uses the native
+// responsive image selected by the HTML parser and stays on that frame.
 import {asset} from './asset.js'
-export const plates=canada?world.landmarks.filter((_,i)=>[0,2,3,5,6,8,9,10,11].includes(i)).map(([,name],i)=>[i+1,world.name,name,i===0?.43:.5]):[
+export const plates=[
   [2,'Starting grid','Lago di Sera',.47],
   [8,'Raven Kairo S','Passo delle Aquile',.73],
   [5,'Raven Aster GT','Passo delle Aquile',.50],
@@ -15,6 +15,23 @@ export const plates=canada?world.landmarks.filter((_,i)=>[0,2,3,5,6,8,9,10,11].i
 ]
 const key=world.key+'-plates'
 export function showPlates(loader){
+  if(canada){
+    const picture=loader.querySelector('#west'),image=picture?.querySelector('img')
+    if(!image)return ()=>{}
+    const fallback=()=>{
+      if(!picture.isConnected||!picture.querySelector('source'))return
+      // If a high-resolution variant was interrupted, let the parser
+      // retry with the HD original. Loading the game is independent.
+      picture.querySelectorAll('source').forEach(node=>node.remove())
+    }
+    image.addEventListener('error',fallback,{once:true})
+    if(image.complete&&!image.naturalWidth)fallback()
+    return ()=>{
+      setTimeout(()=>{
+        if(loader.hidden&&!loader.classList.contains('error'))picture.remove()
+      },580)
+    }
+  }
   const frames=loader.querySelectorAll('.plate')
   const note=loader.querySelector('.photoNote')
   if(frames.length!==2||!note)return ()=>{}
@@ -34,7 +51,7 @@ export function showPlates(loader){
     const frame=frames[1-front]
     const [id,name,region,crop]=plates[index]
     frame.fetchPriority='low'
-    frame.src=asset('./plates/'+(canada?'ca-':'')+id+'.webp')
+    frame.src=asset('./plates/'+id+'.webp')
     frame.style.objectPosition=(100*crop)+'% 50%'
     try{await frame.decode()}catch{
       // Slow networks can skip a plate without ever delaying the road.

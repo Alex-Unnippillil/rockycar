@@ -293,7 +293,20 @@ vec3 mountain(vec3 d,float u,float angle,vec3 sky){
   float aspectLight=smoothstep(-.08,.19,exposure)*(.21+.79*snow);
   float clearRidge=(1.-rainCloud)*summit*broad.a;
   float cloudShade=smoothstep(.29,.69,.77*billow.g+.23*eddies.r);
-  ridge*=1.-.174*cloudShade*clearRidge;
+  ridge*=1.-.215*cloudShade*clearRidge;
+  // Keep detail in the rock below the cornice on wide-gamut displays.
+  // Wrap the fine breakup in whole periods at the panorama seam. Use
+  // filtered slopes so thin ribbons of snow survive a moving camera.
+  if(passId<.5){
+    vec2 bedding=vec2(ua*34.+angle*.93,angle*2.86);
+    vec2 ribs=texture2D(fields,bedding+.011*eddies.br).rg-.5;
+    float ice=smoothstep(.405,.713,lit+.24*ribs.x);
+    float aspect=clamp(.58+2.1*exposure+.26*ribs.y,0.,1.);
+    vec3 sunIce=mix(vec3(.705,.836,.988),vec3(1.,.982,.926),aspect);
+    float detail=clearRidge*(1.-.81*dusk);
+    ridge+=ridge*(.215*ribs.x+.094*ribs.y-.081)*(1.-ice)*detail;
+    ridge=mix(ridge,sunIce,detail*ice*.28);
+  }
   ridge+=mix(vec3(.099,.093,.082),vec3(.43,.221,.132),dusk)*aspectLight*clearRidge*(1.-.6*cloudShade);
   vec3 coldAir=mix(vec3(.459,.578,.689),fogTint(d),.63);
   ridge=mix(ridge,coldAir,(.265-.239*summit)*(1.-.6*dusk));

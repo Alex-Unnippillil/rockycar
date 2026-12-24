@@ -18,7 +18,7 @@ Run `npm run generate:labels` with FFmpeg and Playwright Chromium available. Set
 
 ## Photographs and comparisons
 
-Field captures come from actual rendered game frames at 1600 × 900. The loading sequence uses nine of them. The matched comparison pairs stay at 960 × 540 so the viewpoints remain comparable. The baseline photographs in this archive came from the untouched import. To create another matched set from the reference build and Canada, use the following shell commands in order. Save existing photographs before replacing them. Run each browser process separately on machines with limited GPU memory.
+Field captures come from actual rendered game frames at 1600 × 900. The previous nine Canadian loader images remain available for cached clients. The matched comparison pairs stay at 960 × 540 so the viewpoints remain comparable. The baseline photographs in this archive came from the untouched import. To create another matched set from the reference build and Canada, use the following shell commands in order. Save existing photographs before replacing them. Run each browser process separately on machines with limited GPU memory.
 
 ```sh
 VITE_STRADA_WORLD=reference npm run build -- --outDir temp/original
@@ -39,9 +39,19 @@ The optional lake-west take is for review. The gallery uses eight reference fram
 
 The interface uses local Space Grotesk and Barlow Condensed fonts. The colour variables in `src/style.css` distinguish red marks, light text and darker button backgrounds. The canvas maps share `src/palette.js`. The branding test checks the route colour against the inline logo, favicon and CSS. Vehicle paint and registration artwork have independent palettes.
 
-The first scene is part of `index.html`. The offline builder embeds its WebP so the poster can appear before the asset archive finishes decoding. The loader then alternates two image elements. Only a decoded frame can advance the visible location and scene number. The progress bar and its accessible value follow asset decoding and renderer preparation independently of the slideshow. Reduced motion disables the fades.
+The Continental Divide title comes from the same WebGL renderer as the drive. Run `npm run build:pages`, then `npm run render:title`. The tool checks the internal render target and output buffer before reading pixels. It uses the stock Raven Kairo S at 15,653 m, a wet road, deep focus and a late-afternoon sky. Leave the simulation at one instant so the car, shadows and wind agree across samples.
 
-When changing a location, keep the capture name in `tools/load-plates.mjs` aligned with its landmark in `src/plates.js`. Rebuild before checking the nine frames in Chromium. For the desktop and mobile menu checks, run `node tools/check-layout.mjs`.
+| Render | Size | Sampling | Use |
+| --- | --- | --- | --- |
+| `west-4k.webp` | 3840 × 2160 | Eight native Ultra samples | Large and high-density displays |
+| `west-hd.webp` | 1920 × 1080 | Downsample of the 4K render | Smaller landscape screens and link previews |
+| `west-portrait.webp` | 1440 × 2880 | Five samples with a dedicated camera | Tall screens |
+
+Use `npm run render:title -- wide` or `npm run render:title -- portrait` for an individual camera. Set `CHROME` to a Chromium executable and `SWIFT=1` when testing with software WebGL. The 4K job can take several minutes. After changing the images, run `npm run build:pages` again. The HTML picture element selects one image before the entry script starts. It falls back to HD if a larger image fails to decode. The title releases its image after the first game frame. The isolated file edition embeds the 4K image.
+
+Run `npm run verify:title` to check all eight layout cases. Use `LIVE=1 npm run verify:title` against the published URL. It pauses selected downloads so the title stays on screen. Run `npm run verify:live` separately for an uninterrupted launch and acceleration. The title graphics are independent of the game frame budget.
+
+The bar profile in `index.html` samples the route elevation every 150 m. The marker, fill, numeric percentage and accessible progress use the same load fraction. Keep the six section divisions aligned when editing the route. The reference world retains its own gallery. Run `node tools/check-layout.mjs` for the full menus.
 
 ## Canadian Rocky Racer distribution
 
@@ -59,11 +69,23 @@ Run `npm run verify:startup` on the finished build. It checks the entry assets f
 
 ### Survey and streaming
 
-The regional profile in `src/route.js` is shared by the bank, distant peaks and route map. `npm run generate:terrain` updates the near survey, two distant slopes, shoreline and map. Version 2 of `public/models/ranges-ca.bin` stores 168,558 heights in signed sixteenths of a meter and one extra byte per point for the horizon slope toward the sun. This gives shaded gullies a different snow and rock response from sunlit ridges. On the default route, `timberline.js` places 37,451 distant firs by interpolating points inside the same terrain triangles. They share the tree atlas and draw buffer. The camera selects a slice along the road, with a height fade at the far edge. The loader can rebuild the mountains procedurally if the file is missing or incompatible. Custom inspector seeds always use the procedural path.
+The regional profile in `src/route.js` is shared by the bank, distant peaks and route map. `npm run generate:terrain` updates the near survey, two distant slopes, shoreline and map. Version 2 of `public/models/ranges-ca.bin` stores 168,558 heights in signed sixteenths of a meter and one extra byte per point for the horizon slope toward the sun. This gives shaded gullies a different snow and rock response from sunlit ridges. On the default route, `timberline.js` places 37,295 distant firs by interpolating points inside the same terrain triangles. They share the tree atlas and draw buffer. The camera selects a slice along the road, with a height fade at the far edge. The loader can rebuild the mountains procedurally if the file is missing or incompatible. Custom inspector seeds always use the procedural path.
 
 Use `node tools/ranges.mjs --check` to validate the shipped samples. `npm run profile:ranges` alternates procedural and stored surveys, warms each path once, then reports the median process CPU time of five full valley builds per path. It excludes network transfers, WebGL uploads and shader compilation.
 
 The worker prepares missing road, soil and grove packets in the direction of travel. Only one extra road group can be staged outside the active window. Fast travel discards unused staged groups. Rails use their coarse contour once the folds are too small to resolve for the current field of view and display height.
+
+### Distant tree visibility
+
+`npm run profile:firs` samples one westbound camera every 80 m. At each of the 300 stops it compares the existing distance window with that same window trimmed to the visible groups of 64 trees. Each group includes the maximum height and width of the rotating crowns. Extra padding covers camera jitter. The draw stays in one batch.
+
+| Profile | Distance only | With view clipping | Reduction |
+| --- | ---: | ---: | ---: |
+| Auto | 587,088 | 476,537 | 18.83% |
+| High | 713,999 | 571,486 | 19.96% |
+| Ultra | 911,431 | 705,936 | 22.55% |
+
+These numbers count submitted tree billboards over the sweep. They are specific to this scene and camera. Use device measurements for actual frame rates.
 
 ### Pass hardware
 

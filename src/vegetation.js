@@ -206,7 +206,11 @@ void main(){
     float through=tissue*(.089+.255*over)*(.557+.537*tf);
     vec3 amb=bounce*(.582+.346*tf+.064*sh);
     vec3 lit=keyLight*(.245+.193*tf+.342*sat(face)+through*vec3(1.13,1.05,.683))*sh;
-    col=leaf.rgb*(amb+lit);
+    // Gaps in the treetop transmit more sunlight than deep clusters.
+    // A directional rim keeps overlapping crowns separate at low sun.
+    float edgeLight=(1.-radial)*(.21+.79*tf)*through*sh;
+    col=leaf.rgb*(amb+lit)*(1.-.142*radial*(1.-free));
+    col+=keyLight*vec3(.44,.472,.192)*edgeLight;
     col+=keyLight*(.041*tf*over*over*sh*tissue);
     // Cooler, shaded needles below amber leaders. Match the crown's
     // exposure on both sides of the handoff from structural branches.
@@ -252,7 +256,13 @@ void main(){
       float through=(.177*back+over*(.299+.397*back))*lamina;
       vec3 amb=bounce*(.906+.198*n.y+.069*sh)*(.413+.608*ao);
       vec3 key=keyLight*(.201+.626*front+.169*back+through*vec3(1.26,1.057,.469))*sh*ao;
+      // A curled leaf has a narrow band of direct transmission. Derive
+      // thickness from the atlas to retain the veins at photo distance.
+      float margin=1.-smoothstep(.46,.92,leaf.a);
+      float thin=sat(.16+.8*tissue+.38*margin-.37*leaf.r);
+      vec3 leafLight=keyLight*sh*thin*(.27*back+.51*over)*ao;
       col=leaf.rgb*(amb+key)*vMode.z;
+      col+=leafLight*vec3(.231,.254,.087);
       col+=keyLight*(sh*over*over*lamina*.064);
     }
     if(passId<.5){
@@ -302,7 +312,15 @@ void main(){
       root=max(base,root);
       c*=1.-base*(.227+.183*foot.y);
     }
-    c*=relief*(1.-root*damp*.16)*vMode.y*vMode.z;
+    // Moist bark darkens in the grooves. High spots retain a narrow
+    // sun-facing rim, particularly around the peeling birch lenticels.
+    float groove=smoothstep(.26,.68,tex.b+.22*(fine.b-.5));
+    float wetBark=damp*(.53+.47*root);
+    c*=relief*(1.-wetBark*(.254-.147*groove))*vMode.y*vMode.z;
+    if(passId<.5&&wetBark>.01){
+      vec3 halfSun=safeNorm(sun+safeNorm(cameraPosition-P));
+      c+=vec3(.145,.157,.167)*wetBark*groove*pow(sat(dot(n,halfSun)),17.)*sh;
+    }
     col=c*(ambientLight(n,P)+keyLight*(sat(dot(n,sun))+.094)*sh);
   }
   col*=Vcolor;

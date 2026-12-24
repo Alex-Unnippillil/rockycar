@@ -364,6 +364,11 @@ void main(){
       float grain=hash21(floor(cell));
       float glint=smoothstep(.78,.998,grain)*mask;
       lit+=keyLight*shade*pow(ndh,12.)*(.11+.19*nacre)*glint*mix(base,vec3(1.),.46);
+      // Saturated midtone reflected by the pigmented backing below the
+      // clearcoat. The shoulder follows the panel normal, including dents.
+      float edgeTint=(1.-nv)*(1.-f);
+      vec3 skyFill=mix(ambient,bouncePaint,.35+.39*sat(N.y));
+      lit+=base*(.26+.085*nacre)*edgeTint*skyFill*(1.-satin*.71)*occ;
       lit+=base*vec3(.086,.098,.109)*sat(N.y)*(.46+.54*nv)*(1.-.46*satin)*ambient;
     #endif
     float flake=pow(ndh,29.)*shade*(.62+.38*nv);
@@ -439,7 +444,12 @@ void main(){
     float beadGlint=pow(sat(dot(microN,normalize(vec3(-.69,.67,.316)))),13.);
     // A low-angle bead picks up the sky, but its centre still carries
     // the pigment of the door beneath the water. Use the same key shadow.
-    vec3 meniscus=wet*(.237+f*.388)+keyLight*(1.576*keySpec+.154*beadGlint);
+    vec3 meniscus=wet*(.248+f*.362)+keyLight*(1.42*keySpec+.147*beadGlint);
+    // The bottom of a resolved droplet returns a distorted strip of the
+    // environment against a dark contact edge. Average subpixel droplets.
+    float contact=smoothstep(.13,.43,d.b)*(1.-smoothstep(.43,.72,d.b));
+    meniscus*=1.-.24*contact;
+    meniscus+=wet*.16*sat(-slope.y*2.7)*contact;
     color=mix(color,color*(.654-.152*f)+meniscus,drip);
   }
   float right=smoothstep(-.4,.4,vLocal.x);
@@ -465,6 +475,15 @@ void main(){
   color*=interiorShade;
   if(m==4||m==5)color+=ambient*.147*occ*(1.-max(vWheel.x,0.)*.83);
   if(m==11||m==12)color+=base*.224*occ;
+#ifndef LITE
+  // Two recessed white plate lamps on the rear carrier. The illumination
+  // falls off down the enamel and out toward the side edges.
+  if(m==12&&vLocal.z>1.5){
+    vec2 toLamp=vec2(abs(vLocal.x)-.109,vLocal.y-plateY.x-.102);
+    float falloff=1./(1.+dot(toLamp,toLamp)*113.);
+    color+=base*vec3(.52,.568,.614)*lamps*falloff*occ;
+  }
+#endif
   if(vHeat>.0001){
     float patina=.943+.057*cos(length(vLocal.yz)*989.);
     float t=vHeat*patina;
@@ -487,7 +506,13 @@ void main(){
     float pitch=wheelFinish.w>1.5?.012:.0075;
     float detail=1.-smoothstep(.17,.63,cellWidth/pitch);
     float cell=cos(vLocal.x*6.2831853/pitch);
-    float lens=detail*(.24*cell+.118*cos(vLocal.y*753.98));
+    // Faceted side reflectors and a shallow lenticular strip. Grazing
+    // views catch one beveled face, braking fills in the other.
+    float prism=cos(vLocal.y*753.98);
+    float lens=detail*(.225*cell+.149*prism+.139*prism*cell);
+    float rim=sq(1.-nv);
+    color+=vec3(.285,.045,.032)*rim*(.68+.32*prism*detail)*(1.+.36*brake);
+    color+=reflection*detail*(.023+.053*rim)*max(0.,cell-prism);
     color*=1.+lens;
     color+=vec3(.177,.023,.009)*(1.+lens)*sat(.29+brake)*occ;
   }

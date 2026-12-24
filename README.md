@@ -2,7 +2,7 @@
 
 <div align="center">
 
-**[Play Canadian Rocky Racer](https://alex-unnippillil.github.io/rockycar/)** &nbsp; · &nbsp; [Speed checks and HD graphics](#speed-checks-and-hd-graphics) &nbsp; · &nbsp; [Mountain pass](#mountain-pass) &nbsp; · &nbsp; [Mountain courier](#mountain-courier) &nbsp; · &nbsp; [Online multiplayer](#online-multiplayer) &nbsp; · &nbsp; [Summit](#summit) &nbsp; · &nbsp; [Alpine sprints](#alpine-sprints) &nbsp; · &nbsp; [Instruments](#instruments) &nbsp; · &nbsp; [Garage](#garage) &nbsp; · &nbsp; [Controls](#controls) &nbsp; · &nbsp; [Route guide](#route-guide) &nbsp; · &nbsp; [Run locally](#run-locally)
+**[Play Canadian Rocky Racer](https://alex-unnippillil.github.io/rockycar/)** &nbsp; · &nbsp; [4K title](#4k-title) &nbsp; · &nbsp; [Speed checks and HD graphics](#speed-checks-and-hd-graphics) &nbsp; · &nbsp; [Mountain pass](#mountain-pass) &nbsp; · &nbsp; [Mountain courier](#mountain-courier) &nbsp; · &nbsp; [Online multiplayer](#online-multiplayer) &nbsp; · &nbsp; [Summit](#summit) &nbsp; · &nbsp; [Alpine sprints](#alpine-sprints) &nbsp; · &nbsp; [Instruments](#instruments) &nbsp; · &nbsp; [Garage](#garage) &nbsp; · &nbsp; [Controls](#controls) &nbsp; · &nbsp; [Route guide](#route-guide) &nbsp; · &nbsp; [Run locally](#run-locally)
 
 </div>
 
@@ -17,6 +17,16 @@ Drive west from the Calgary foothills to Revelstoke on a **24 km mountain road**
 | Lake Louise | Yoho in winter | Kicking Horse Canyon |
 | :---: | :---: | :---: |
 | [![Glacial water from the overlook](docs/screens/lake.webp)](docs/screens/lake.webp) | [![Kairo S in snowfall](docs/screens/snow.webp)](docs/screens/snow.webp) | [![Elevated crossing at sunset](docs/screens/canyon.webp)](docs/screens/canyon.webp) |
+
+## 4K title
+
+[![The Raven Kairo S on a wet curve near the Continental Divide](docs/screens/ui/loading.jpg)](public/plates/west-4k.webp)
+
+The opening scene shows the **Raven Kairo S** at kilometer 15.653, near the Continental Divide. The game rendered it at **3840 × 2160** using the Ultra preset and eight samples from one instant. Open the [full 4K render](public/plates/west-4k.webp) or [portrait composition](public/plates/west-portrait.webp). The phone view moves the camera behind the car to keep both rear wheels in frame.
+
+The red line under the route profile tracks the actual loading progress. Each division represents one of the six stages. When the HUD appears, press **W** to set off from the foothills. Loading the 4K artwork does not change your driving resolution or frame limit.
+
+Look for the cut limestone faces and snow deposits above the lake, the tall magenta fireweed along the shoulder and the sharper edges of puddles after rain. In Photo mode, move closer to a wheel to see the ten recessed retainers on each brake disc.
 
 ## Speed checks and HD graphics
 
@@ -40,7 +50,7 @@ Take the westbound road into the Bow Valley to see stepped rock ledges and river
 
 Use **C** to cycle to the driver's seat. The ten lights on the dash show your nitro reserve. Hold **Shift** while accelerating to use it. The strip changes color when the tank runs low and refills as the system recharges. Each of the 11 bridges has striped reflectors at both ends. Try **L** at night to see the return from the high beams.
 
-**Returning players** can open the [current game](https://alex-unnippillil.github.io/rockycar/?play=ridge) in a fresh tab if an older page is still open. If the game download is interrupted, choose **Reload game**. No storage reset is needed.
+**Returning players** can open the [current game](https://alex-unnippillil.github.io/rockycar/?play=divide) in a fresh tab if an older page is still open. If the game download is interrupted, choose **Reload game**. No storage reset is needed.
 
 ## Mountain courier
 
@@ -135,9 +145,9 @@ In Canadian free drive, a clean passing streak lasts until a collision or repair
 
 ## Instruments
 
-| [![Loading the foothills with the red Kairo S](docs/screens/ui/loading.jpg)](docs/screens/ui/loading.jpg) | [![Pause menu at the start](docs/screens/ui/pause.jpg)](docs/screens/ui/pause.jpg) |
+| [![Raven Kairo S at the speed board](docs/screens/ridge/radar.webp)](docs/screens/ridge/radar.webp) | [![Pause menu at the start](docs/screens/ui/pause.jpg)](docs/screens/ui/pause.jpg) |
 | :--- | :--- |
-| **On the way in** · Nine in-game photographs follow the route west. The bar tracks game loading, so you can drive as soon as the road is ready. | **On the road** · The top left shows your stage, next destination and distance. The red line on the map shows the road ahead. |
+| **Free drive** · Green speed board digits confirm you are within 5 km/h of the target. | **On the road** · The top left shows your stage, next destination and distance. The red line on the map shows the road ahead. |
 
 Watch the white needle on the tachometer. The red arc turns amber near the rev limit. With paddle shifting enabled, the gear indicator also changes color when it’s time to shift up. For a clearer view, choose **Settings → View → Instruments → Minimal** or press **H** to hide the HUD.
 
@@ -235,12 +245,15 @@ Open the local URL printed by Vite. For a single-file offline copy, run `npm run
 | `npm run verify:party` | Join four browsers, reconnect a guest and exercise host controls |
 | `npm run verify:party-ui` | Drive with two WebGL clients after building for Pages |
 | `npm run verify:startup` | Check the Pages shell, cached files and retry behavior on two screen sizes |
+| `npm run render:title` | Regenerate the 4K, HD and portrait artwork from a production build. Rebuild before publishing |
+| `npm run verify:title` | Check source selection, image dimensions, progress and framing at eight desktop and phone sizes |
 | `npm run verify:live` | After publishing, check the public HTML and entry module against the local Pages build, then accelerate and capture the HUD |
 | `npm run verify:ridge` | Render ten scenes, check the speed board and instrument display, and drive through a nitro reward |
 | `npm run verify:pass` | Drive through ten fixed views across six cars, including the three cabin layouts |
 | `npm run profile:ranges` | Compare procedural and precomputed range construction on the CPU |
 | `npm run generate:hardware` | Regenerate Blender hardware and game meshes |
 | `npm run verify:courier` | Check pickup, delivery, travel, headlights and landmark views on a Pages build |
+| `npm run profile:firs` | Count distant trees submitted with and without camera clipping at 300 points along the road |
 | `npm run profile:road` | Count draw calls and reflections on repeatable wet and dry drives |
 | `npm run verify:light` | Check the tire alert and render three fixed views after building for Pages |
 | `npm run verify:drive` | Drive the full course with all six cars |
@@ -278,7 +291,7 @@ node tools/check-rockies.mjs --live
 
 Run the browser checks after a production build. The [11-view rendering comparison](docs/PERFORMANCE.md) covers the cars, lake, mountain pass and night drive. The metrics command prints each station, draw count and triangle count without overwriting the gallery.
 
-The layout check exercises both touch and mouse input at nine viewport sizes. The loading check holds the model requests open so every photograph and caption can be checked. The shader check uses glslangValidator. Set `GLSLANG_VALIDATOR` to its executable if needed. Install Playwright Chromium with `npx playwright install chromium` or set `CHROME` to a Chromium executable. Use `SWIFT=1` for software rendering on a machine without a GPU.
+The layout check exercises both touch and mouse input at nine viewport sizes. The title check holds downloads open to verify the responsive artwork and the progress display. The shader check uses glslangValidator. Set `GLSLANG_VALIDATOR` to its executable if needed. Install Playwright Chromium with `npx playwright install chromium` or set `CHROME` to a Chromium executable. Use `SWIFT=1` for software rendering on a machine without a GPU.
 
 </details>
 

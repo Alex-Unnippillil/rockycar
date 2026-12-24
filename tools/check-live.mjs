@@ -44,6 +44,19 @@ try{
     console.log('HUD active, speed after W',await page.locator('#speed').textContent())
     await page.screenshot({path:output+'/drive.jpg',timeout:90000,quality:94})
   }finally{await page.keyboard.up('w')}
+  // Exercise pause and return to the game without changing saved preferences.
+  await page.keyboard.press('Escape')
+  const setting=page.locator('#overlay nav [data-action="settings"]')
+  await setting.click({timeout:90000})
+  const video=page.locator('#overlay .setList[aria-label="Video"]')
+  await video.waitFor({state:'visible',timeout:90000})
+  assert.match(await video.locator('[data-action="set-frameLimit"]').textContent(),/Monitor/)
+  assert.equal(await video.locator('[data-action="set-minHeight"]').count(),1)
+  await page.keyboard.press('Escape')
+  await setting.waitFor({state:'visible'})
+  await page.keyboard.press('Escape')
+  await page.locator('#overlay').waitFor({state:'hidden',timeout:90000})
+  await page.locator('#hud').waitFor({state:'visible'})
   assert.deepEqual(errors,[])
-  console.log('Passed live launch, layout, acceleration and resource checks')
+  console.log('Passed live launch, layout, acceleration, pause, video defaults, resume and resource checks')
 }finally{await browser.close()}
