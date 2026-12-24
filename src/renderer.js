@@ -357,9 +357,12 @@ export class Renderer {
   }
   updateCar(s,shutter=false){
     const {d,l,vel}=s
-    const a=heading(d)+(s.yaw||0)
+    const h=heading(d),a=h+(s.yaw||0),slope=grade(d),tilt=bank(d)
     this.car.position.copy(roadPoint(d,l,-.00117*l*l+.009))
-    this.car.rotation.set(Math.atan(grade(d)),-a,Math.atan(bank(d)),'YXZ')
+    this.car.rotation.set(Math.atan(slope),-a,Math.atan(tilt),'YXZ')
+    // A slide rotates the body, not the camber under the contact patch.
+    const cross=tilt-.00234*l,x=Math.sin(h),z=Math.cos(h)
+    this.car.params.roadNormal.value.set(-slope*x-cross*z,1,slope*z-cross*x).normalize()
     const brake=s.brakeLight??s.brake??0,light=Math.max(this.u.nightMix.value,this.u.under.value,s.lamps||0,this.u.dusk.value*.62,this.u.rainCloud.value*.895)
     this.car.pose(s.rearWheel??s.wheel??0,s.steer||0,s.pitch||0,s.roll||0,s.heave||0,brake,light,s.reverseLight,s.frontWheel,s.ride,shutter?s:null)
     this.car.params.directionLamp.value=s.signalPhase||0

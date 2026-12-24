@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {attachExhaust} from './exhaust.js'
 import {frontMount} from './front-mount.js'
 import {plateTexture,registrationHeight} from './registration.js'
 import {attachAero} from './aero.js'
@@ -85,7 +86,7 @@ uniform vec4 mirrorLamps;
 #ifndef LITE
 uniform vec4 coatState;
 uniform float surfaceTag;
-uniform vec3 sillState;
+uniform vec3 sillState,roadNormal;
 #endif
 varying vec3 vLocal,vWorld,vNormal,vFace;
 varying vec2 vFinish;
@@ -117,6 +118,11 @@ vec3 finishColor(int m){
   if(m==18)return vec3(.092,.091,.088);
   if(m==19)return vec3(.018,.021,.023);
   if(m==20)return vec3(.39,.357,.293);
+  if(m==21){
+    // Heat colours on stainless steel, cooler blue on the V10 titanium.
+    vec3 oxide=wheelFinish.w==1.?vec3(.219,.303,.457):vec3(.373,.259,.187);
+    return mix(oxide,vec3(.496,.502,.517),smoothstep(.55,.96,vFinish.y));
+  }
   return vec3(.11);
 }
 void main(){
@@ -136,7 +142,7 @@ void main(){
   float satin=float(m==0&&coachFinish.y==1.);
   float nacre=float(m==0&&coachFinish.y==2.);
   float clear=float(m==0||m==1||m==2||m==7||m==14);
-  float metal=float(m==4||m==5||m==15||m==17);
+  float metal=float(m==4||m==5||m==15||m==17||m==21);
 #ifndef LITE
   if(vWheel.x>=0.){
     // Keep an anodised finish on the Boreal spokes and Surge centre lock.
@@ -150,7 +156,7 @@ void main(){
     }
   }
 #endif
-  float matte=float(m==3||m==6||m==11||m==12||m>=18);
+  float matte=float(m==3||m==6||m==11||m==12||(m>=18&&m<=20));
   float shade=surfaceLight(P,N);
   vec3 H=normalize(V+sun);
   float sparkle=0.,drip=0.,film=0.,streak=0.;
@@ -220,7 +226,7 @@ void main(){
   float nv=sat(dot(N,V)),nl=max(0.,dot(N,sun));
   float f=pow5(1.-nv);
   vec3 R=reflect(-V,N);
-  float blur=m==6||m==3||m>=18?3.5:m==15?1.64:m==0?.07+3.26*satin:0.;
+  float blur=m==6||m==3||(m>=18&&m<=20)?3.5:m==21?1.27:m==15?1.64:m==0?.07+3.26*satin:0.;
 #ifndef LITE
   if(vWheel.x>=0.&&metal>.5){
     float grain=m==17&&vLocal.x<.051?3.73:.92;
@@ -232,15 +238,28 @@ void main(){
     base+=mix(vec3(.016,.004,-.011),vec3(.049,.109,.19),pow(1.-nv,1.56))*(.673+nl*.327);
     sparkle*=2.373;
   }
-  // The hero paint sees a parallax-corrected reflection at body height.
-  // High angles intersect the canopy, shallow angles meet the verge.
+  // Resolve the probe in the road frame. Grazing rays hit the verge or
+  // canopy. Downward rays intersect the actual banked asphalt, keeping
+  // lane markings attached to the sills through crests and bends.
 #ifndef LITE
-  vec3 pole=playerPos+vec3(0.,1.224,0.);
-  vec3 relief=P-pole;
-  vec3 shell=vec3(9.2,12.7,14.);
-  vec3 reach=(shell-sign(R)*relief)/max(vec3(.003),abs(R));
+  vec3 side=cross(playerDir,roadNormal);
+  side*=inversesqrt(max(1.e-6,dot(side,side)));
+  vec3 ahead=cross(roadNormal,side);
+  vec3 origin=P-playerPos;
+  vec3 relief=origin-vec3(0.,1.224,0.);
+  vec3 ray=vec3(dot(R,side),dot(R,roadNormal),dot(R,ahead));
+  vec3 local=vec3(dot(relief,side),dot(relief,roadNormal),dot(relief,ahead));
+  vec3 reach=(vec3(8.6,12.7,18.)-sign(ray)*local)/max(vec3(.003),abs(ray));
   float hit=min(min(reach.x,reach.y),reach.z);
-  vec3 ref=normalize(relief*.72+R*max(3.,hit));
+  float road=max(.04,dot(origin,roadNormal))/max(.001,-ray.y);
+  float ground=smoothstep(.014,.18,-ray.y)*(1.-smoothstep(hit*.53,hit,road));
+  float range=mix(hit,road,ground);
+  vec3 ref=normalize(mix(.71,1.,ground)*relief+R*range);
+  // Filter both the reflected image and the solar peak by the projected
+  // normal footprint. Keep sharp creases without flashing on distant rims.
+  vec3 width=fwidth(N);
+  float scatter=min(.023,.047*dot(width,width));
+  blur+=min(1.54,scatter*127.)+.14*varnish+.46*film*varnish;
 #else
   vec3 ref=R;
 #endif
@@ -248,7 +267,7 @@ void main(){
   float envY=dot(env,vec3(.317,.569,.114));
   // Clearcoat reflects light independently from the coloured layer below it.
   float spec=.041+.20*clear+.508*metal;
-  if(m==0)spec=.264+.056*damp-.134*satin+.031*nacre;
+  if(m==0)spec=.231+.064*damp-.128*satin+.027*nacre;
   if(m==1)spec=.591;
 #ifdef LITE
   // Road traffic uses a single opaque pane at distance. Keep the
@@ -266,8 +285,8 @@ void main(){
     // changes specular normals while its tint stays with the pane.
     float door=step(cabinRail.x-.102,abs(vLocal.x)+cabinRail.y*(vLocal.y-1.));
     float rear=(1.-door)*step(.30,vLocal.z);
-    transmission=.794-.102*door-.082*rear;
-    spec=.127+.026*damp+.052*door+.015*rear;
+    transmission=(.861-.117*door-.091*rear)*(.86+.14*nv);
+    spec=.118+.026*damp+.054*door+.015*rear;
   }
 #endif
   if(m==5)spec=.836;
@@ -277,9 +296,21 @@ void main(){
   vec3 ambient=ambientLight(N,P)*(1.-.081*forest);
   float ndh=sat(dot(N,H));
   vec3 lit=base*(ambient+keyLight*nl*shade);
-  if(m==0)lit*=.673+.246*nv+.148*nl;
+  if(m==0){
+    // Pigment lives beneath the dielectric film. Preserve saturation
+    // under the highlight and pick up the cool sky along the shoulder.
+    lit*=.654+.237*nv+.104*nl;
+    float flake=pow(ndh,29.)*shade*(.62+.38*nv);
+    lit+=base*keyLight*(.172+.098*nacre)*flake*(1.-.64*satin);
+  }
   vec3 reflection=max(vec3(.0),(env-.227)*1.266+.217)*(1.09+.227*f);
   vec3 color=lit*(1.-.59*coat)+reflection*coat;
+  if(m==0){
+    // Soft shoulder for bright paint under directional sun. A hard
+    // per-channel clamp used to bleach the red front fenders.
+    vec3 high=max(vec3(0.),color-.74);
+    color=min(color,vec3(.74))+.26*high/(.26+high);
+  }
 #ifndef LITE
   if(windowPane)color=mix(cabinView(vLocal,V,reflection,shade)*transmission,
                           reflection*vec3(.923,.968,1.),coat);
@@ -303,11 +334,8 @@ void main(){
     vec3 span=fwidth(N);
     focus=1./(1.+vec2(523.,2450.)*min(.022,.066*dot(span,span)));
   #else
-    if(vWheel.x>=0.){
-      vec3 span=fwidth(N);
-      float spread=.061*dot(span,span)+.0041*vWheel.x;
-      focus=1./(1.+vec2(523.,2450.)*min(.029,spread));
-    }
+    float spread=scatter+.0041*max(0.,vWheel.x);
+    focus=1./(1.+vec2(523.,2450.)*min(.029,spread));
   #endif
   float gloss=pow(ndh,523.*focus.x)*1.17*focus.x+pow(ndh,2450.*focus.y)*4.6*focus.y;
   color+=keyLight*shade*spec*(pow(ndh,38.)*(.23+.872*satin)+gloss*(1.-satin*.957));
@@ -327,13 +355,15 @@ void main(){
     color+=shine*soft*coat*smoothstep(.11,.384,R.y)*1.61;
   }
 #ifndef LITE
-  vec3 wet=textureLod(probe,reflect(-V,microN),.87).rgb;
-  float keySpec=pow(sat(dot(microN,H)),88.)*shade;
-  float beadGlint=pow(sat(dot(microN,normalize(vec3(-.69,.67,.316)))),13.);
-  // A low-angle bead picks up the sky, but its centre still carries
-  // the pigment of the door beneath the water. Use the same key shadow.
-  vec3 meniscus=wet*(.237+f*.388)+keyLight*(1.576*keySpec+.154*beadGlint);
-  color=mix(color,color*(.654-.152*f)+meniscus,drip);
+  if(drip>.0001){
+    vec3 wet=textureLod(probe,reflect(-V,microN),.87).rgb;
+    float keySpec=pow(sat(dot(microN,H)),88.)*shade;
+    float beadGlint=pow(sat(dot(microN,normalize(vec3(-.69,.67,.316)))),13.);
+    // A low-angle bead picks up the sky, but its centre still carries
+    // the pigment of the door beneath the water. Use the same key shadow.
+    vec3 meniscus=wet*(.237+f*.388)+keyLight*(1.576*keySpec+.154*beadGlint);
+    color=mix(color,color*(.654-.152*f)+meniscus,drip);
+  }
   float right=smoothstep(-.4,.4,vLocal.x);
   float dirt=mix(coatState.y,coatState.z,right);
   float caked=mix(sillState.x,sillState.y,right);
@@ -362,7 +392,20 @@ void main(){
     float t=vHeat*patina;
     color+=vec3(1.48*t,.686*t*t,.113*t*t*t);
   }
-  if(m==9)color+=vec3(1.,.139,.074)*(.89+brake*1.28);
+#ifndef LITE
+  // Injection-moulded optical cells behind the rear lens. Integrate the
+  // fine repeat back to a continuous light guide beyond the garage.
+  float cellWidth=fwidth(vLocal.x);
+  if(vLocal.z>1.56&&(m==7||m==8||m==9)){
+    float pitch=wheelFinish.w>1.5?.012:.0075;
+    float detail=1.-smoothstep(.17,.63,cellWidth/pitch);
+    float cell=cos(vLocal.x*6.2831853/pitch);
+    float lens=detail*(.24*cell+.118*cos(vLocal.y*753.98));
+    color*=1.+lens;
+    color+=vec3(.177,.023,.009)*(1.+lens)*sat(.29+brake)*occ;
+  }
+#endif
+  if(m==9)color+=vec3(1.,.114,.054)*(.83+brake*1.28);
   if(m==8)color+=vec3(1.,.073,.04)*(.14+brake*2.04);
   // The headlamp has a dark convex lens over a reflective cup. Only
   // the small focal image and light pipes are tagged as emitters.
@@ -425,6 +468,7 @@ export class Motor extends T.Group{
     if(data.lite)uniforms.mirrorLamps={value:new T.Vector4(1,1,1,1)}
     if(!data.lite){
       uniforms.surfaceTag={value:.04}
+      uniforms.roadNormal={value:new T.Vector3(0,1,0)}
       uniforms.coatState={value:new T.Vector4(.85,.044,.044,.174)}
       uniforms.sillState={value:new T.Vector3(.018,.018,0)}
       this.updateCabin=attachCabin(uniforms,data.id)
@@ -452,6 +496,7 @@ export class Motor extends T.Group{
     this.updateCalipers=attachCalipers(this)
     this.updateAero=attachAero(this,sharedLayout)
     this.updateFlex=attachFlex(this)
+    this.updateExhaust=attachExhaust(this)
   }
   setPlate(code,front){
     this.params.registrationMap.value=plateTexture(code)
@@ -501,6 +546,7 @@ export class Motor extends T.Group{
     }
     this.updateCalipers?.()
     this.updateFlex?.(ride)
+    this.updateExhaust?.()
     if(this.frontPlate?.visible)this.frontPlate.userData.follow()
     this.updateCabin?.(steer,pitch,roll)
     this.shell.rotation.set(pitch,0,roll)
