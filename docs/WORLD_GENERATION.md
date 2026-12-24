@@ -4,6 +4,16 @@ The player moves along the supplied alignment. World identity is static for a bu
 
 Each glacial reach uses the lowest road station in its interval as a reference. The level is lowered by 8 or 13 m and capped above the original water datum. The width tapers near the head and tail. Shared queries supply the chart, road mesh, shoreline planting and sound attenuation. Ripples sample the supplied wave atlas. The previously modelled forest creek still has its own rapids. Active names and starts are fictional and compressed.
 
+## Relief and water
+
+In `src/world/canada/relief.js`, the two sides share the road survey but have independent noise fields. Each vertex stores two bytes for local shelter and exposure. Shading uses those values with slope and elevation to put snow in gullies and leave exposed ribs visible. The west slope follows the lake bed where it would otherwise cut through the water.
+
+Each of the 17 reaches has its own run of indices. At each station the generator records the two shore distances and heights, the tangent of the crossing and the deck clearance. The water shader projects wave reflections against this cross section and samples the same skyline as the sky shader. This approximation captures the treeline and deck. It omits individual piers and moving vehicles.
+
+`src/strip-view.js` stores bounds for short strips of indices. Only the main camera draws layer 7, so its frustum can trim both ends of the terrain and water draws after camera placement. The bounds include the buried edge of the overlap mesh and a margin for photo samples. The renderer keeps the intervening triangles so a bend can bring a slope back into view.
+
+Across the valley, `src/scatter.js` places up to 89 conifers per 80 m chunk. A separate seed keeps the original road survey stable. The new trees use the existing canopy batch, avoid deep water and keep the lift corridor clear.
+
 ## Editing the landscape
 
 | Concern | Authoring point | What to check |

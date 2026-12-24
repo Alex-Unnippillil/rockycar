@@ -53,3 +53,9 @@ Added tests/branding.test.js and a linked GitHub banner. The main suite passed 4
 Updated the mountain mark, menus, gauges and loading sequence together. The HUD shows the current stage, a red route ahead and an amber rev warning. On narrow touchscreens, the camera and pause controls occupy two rows to keep the destination clear. Route names can wrap while their distances stay aligned.
 
 The production loader now exposes progress during offline decoding and WebGL preparation. The field photographs show the current Veylan roster and its Canadian plates. See the [loading screen](screens/ui/loading.jpg), [pause menu](screens/ui/pause.jpg) and [verification results](PERFORMANCE.md).
+
+## Driving and terrain · 24 December 2026
+
+Each tyre now follows its own path through a corner and builds force over distance. The driven wheels carry engine braking. All three playable cars gained fitted exhaust liners, revised rear optics and reflections that follow the camber under the car.
+
+The far slopes now carry stands of firs. Snow settles in sheltered rock folds, and lakes reflect the surveyed shores and bridge decks. The camera clips distant terrain and water without changing the quality presets. See [verification and frame comparisons](PERFORMANCE.md).

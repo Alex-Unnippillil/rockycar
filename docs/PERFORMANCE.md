@@ -1,5 +1,37 @@
 # Canadian Rocky Racer verification
 
+## Driving and mountain update · 24 December 2026
+
+The same 11 views submitted **6.57% fewer triangles** in total, from 10,069,042 on `1f275c5` to 9,407,290 with the new trees and exhausts. The largest reduction was 18.35% at Lake Louise. The exhaust liners cost one extra player draw and 512 or 640 triangles, depending on the model. The new trees share the existing canopy batch. Vite reports 663.91 kB of compressed JavaScript, up from 659.33 kB.
+
+| Camera | Metres | Baseline triangles | Release triangles | Reduction | Draw calls |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Surge R, front | 69 | 625,338 | 587,180 | 6.1% | 82 → 83 |
+| Larch 6S, rear | 4,065 | 1,164,179 | 1,063,473 | 8.7% | 99 → 100 |
+| Calgary foothills | 69 | 841,944 | 789,760 | 6.2% | 113 → 114 |
+| Kananaskis Falls | 4,040 | 991,282 | 936,178 | 5.6% | 141 → 142 |
+| Wildlife crossing | 9,420 | 1,033,264 | 979,932 | 5.2% | 127 → 128 |
+| Lake Louise | 14,302 | 506,289 | 413,403 | 18.3% | 56 → 57 |
+| Continental Divide | 15,926 | 1,037,424 | 986,544 | 4.9% | 120 → 121 |
+| Yoho snowfall | 17,168 | 1,065,579 | 1,019,107 | 4.4% | 165 → 166 |
+| Kicking Horse Canyon | 17,904 | 565,628 | 515,856 | 8.8% | 86 → 87 |
+| Revelstoke | 23,835 | 1,184,114 | 1,107,328 | 6.5% | 154 → 155 |
+| Night | 16,248 | 1,054,001 | 1,008,529 | 4.3% | 146 → 147 |
+
+Run `npm run build` and `node tools/capture-rockies.mjs --metrics` from the project root. Set `DIST` to compare a different build directory. The tool visits 11 fixed camera, weather and vehicle combinations at 1024 × 576 and reports Three.js counters for the second draw after each jump. The counters include secondary passes. They measure submitted geometry. They cannot establish frame time, GPU memory pressure or input latency on a physical graphics card.
+
+Before changing the visual materials, the culling pass alone produced identical images in all six comparison views, covering afternoon, sunset, night and snow. The sweep through all six quality profiles reached 7,922 of 9,670 available far-tree instances and dropped none. Terrain seams measured zero degrees of discontinuity. The water shader approximates a reflected shoreline and bridge deck using the surveyed cross section.
+
+### Release checks
+
+- `npm test` passed 431 Canadian tests and `npm run test:reference` passed 419 tests. The suites share cases.
+- `npm run verify:drive` completed the 24 km drive for all three cars. `npm run verify:route` checked the route, streaming budgets and seams. `npm run verify:shaders` validated 65 shader pairs.
+- `node tools/inspect.mjs front rear side quarter` rendered all six models in Chromium 158 with ANGLE SwiftShader. The exhaust tests check normal lengths, positioning, damage and restoration on each playable model.
+- `npm run portable` and `npm run verify:portable` verified all 83 embedded files. `npm run build:pages` matched the decoded bytes of 28 geometry files in seven packs.
+- `node tools/check-plates.mjs` verified all nine 1600 × 900 loading photos and captions. `node tools/comparison.mjs --check` verified both gallery editions at 1280 and 393 pixels wide.
+- `node tools/check-garage.mjs` verified the retired-car fallback, all ten provinces, three car changes and saved choices after reload. `node tools/check-layout.mjs` checked mouse and touch layouts at nine viewport sizes.
+- `node tools/check-rockies.mjs --live` drove the standalone edition, jumped to the wildlife overpass, changed cameras and opened settings without external requests or page errors.
+
 ## Red interface · 23 December 2026
 
 Baseline `745e432` passed 421 tests. The new build passed 422 Canadian tests and 412 reference tests. The two suites share cases. All 65 shader pairs compiled, the road survey finished and each of the three cars completed the 24 km cruise test.

@@ -10,7 +10,7 @@
 
 Drive west from the Calgary foothills to Revelstoke on a **24 km mountain road**. Start in the **Veylan Surge R** and follow six stages through the Canadian Rockies. Race five rivals, chase your best time or choose one of twelve scenic starts and cruise at your own pace.
 
-[![The Canadian Rocky Racer driving view approaching the wildlife crossing in the Bow Valley](docs/screens/ui/drive.jpg)](https://alex-unnippillil.github.io/rockycar/)
+[![The Surge R on wet asphalt beneath the Calgary foothills, with the Canadian Rockies on the horizon](docs/screens/ui/drive.jpg)](https://alex-unnippillil.github.io/rockycar/)
 
 **First drive** &nbsp; Open the [game](https://alex-unnippillil.github.io/rockycar/) in a desktop browser with WebGL 2 and graphics acceleration enabled. Give the scenery a moment to load. Press **W** to set off and start the audio. Press **Esc** or tap the red pause button to open the garage, start a race or explore the map.
 
@@ -38,7 +38,9 @@ Press **Esc → Garage**. Use **← / →** to swap cars, then drag the preview 
 | Larch 6S | Twin-turbo flat six | 518 hp | 1,510 kg | 305 km/h |
 | Boreal 82 | Turbocharged V6 | 362 hp | 1,150 kg | 278 km/h |
 
-Paint and trim are saved for each car. Your plate follows you across the garage. Look for the Elora Touring, Torva Q4 and Niska Cargo in local traffic.
+**Try the same bend in each car.** The Surge R builds cornering force fastest. The Larch 6S shares engine braking across both axles, while the rear-drive Boreal 82 takes a little longer to settle into a turn. Lift off before the bend, make one smooth steering input and feed the throttle back in as you unwind the wheel.
+
+The [customisation screen](docs/screens/ui/customise.jpg) saves paint and trim for each car. Your plate follows you across the garage. Look for the Elora Touring, Torva Q4 and Niska Cargo in local traffic.
 
 ## Controls
 
@@ -112,6 +114,7 @@ The seed affects distant ridges. The surveyed road stays 8.5 m wide to match bri
 npm run verify:route
 npm run verify:shaders
 node tools/inspect.mjs
+node tools/capture-rockies.mjs --metrics
 node tools/check-layout.mjs
 node tools/check-plates.mjs
 node tools/check-garage.mjs
@@ -125,7 +128,9 @@ npm run verify:rockies
 node tools/check-rockies.mjs --live
 ```
 
-Run the browser checks after a production build. The layout check exercises both touch and mouse input at nine viewport sizes. The loading check holds the model requests open so every photograph and caption can be checked. The shader check uses glslangValidator. Set `GLSLANG_VALIDATOR` to its executable if needed. Install Playwright Chromium with `npx playwright install chromium` or set `CHROME` to a Chromium executable. Use `SWIFT=1` for software rendering on a machine without a GPU.
+Run the browser checks after a production build. The [11-view rendering comparison](docs/PERFORMANCE.md) covers the cars, lake, mountain pass and night drive. The metrics command prints each station, draw count and triangle count without overwriting the gallery.
+
+The layout check exercises both touch and mouse input at nine viewport sizes. The loading check holds the model requests open so every photograph and caption can be checked. The shader check uses glslangValidator. Set `GLSLANG_VALIDATOR` to its executable if needed. Install Playwright Chromium with `npx playwright install chromium` or set `CHROME` to a Chromium executable. Use `SWIFT=1` for software rendering on a machine without a GPU.
 
 </details>
 
