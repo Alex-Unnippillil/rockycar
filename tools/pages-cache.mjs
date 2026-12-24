@@ -38,10 +38,40 @@ export function recoverEntry(){
     url.searchParams.set('revive',String(Date.now()))
     location.replace(url.href)
   }
+  // Run independently of the module. It may never start if a proxy
+  // stalls the JS request or a cached entry can't be parsed.
+  let previous='',last=performance.now()
+  const watch=setInterval(()=>{
+    const root=document.getElementById('load')
+    if(!root)return
+    if(root.hidden||root.matches('.done,.error')){
+      clearInterval(watch)
+      return
+    }
+    const progress=document.getElementById('bar').getAttribute('aria-valuenow')
+    const now=performance.now()
+    if(previous!==progress||document.hidden){
+      previous=progress
+      last=now
+    }
+    // Offer recovery without discarding an expensive shader compile.
+    const waiting=now-last>=18000||!navigator.onLine
+    if(root.classList.contains('stalled')!==waiting){
+      root.classList.toggle('stalled',waiting)
+      document.getElementById('retryLoad').hidden=!waiting
+    }
+    if(waiting){
+      const status=document.getElementById('loadAdvice')
+      const text=navigator.onLine?'Still loading. You can wait or retry.':'Offline. Reconnect, then retry.'
+      if(status.textContent!==text)status.textContent=text
+    }
+  },1000)
   addEventListener('error',event=>{
-    if(event.target?.id!=='race-entry')return
-    if(!url.searchParams.has('revive'))return fresh()
+    const entry=document.getElementById('race-entry')
+    if(!entry||(event.target!==entry&&event.filename!==entry.src))return
     const loader=document.getElementById('load')
+    if(!loader||loader.hidden||loader.matches('.done,.error'))return
+    if(navigator.onLine&&!url.searchParams.has('revive'))return fresh()
     loader.className='error'
     document.getElementById('loadMessage').textContent='The game download was interrupted.'
     document.getElementById('retryLoad').hidden=false
@@ -54,5 +84,5 @@ export function pageShell(source,css){
   if(!source.includes('<script type="module"')||!source.includes('<link rel="stylesheet"'))throw Error('Missing entry assets')
   return source.replace(/<link rel="stylesheet"[^>]*>/,()=>'<style>'+css+'</style>')
     .replace('<script type="module"',()=>'<script>('+recoverEntry.toString()+')()</script>\n  <script id="race-entry" type="module"')
-    .replace('<span class="loadNumber"','<button type="button" hidden id="retryLoad">Reload game</button><span class="loadNumber"')
+    .replace('<span class="loadNumber"','<span id="loadAdvice" role="status"></span><button type="button" hidden id="retryLoad">Reload game</button><span class="loadNumber"')
 }

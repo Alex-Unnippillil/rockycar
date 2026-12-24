@@ -100,7 +100,10 @@ function powertrain(s,cfg,dt){
   const nitro=s.nitro?.active?s.nitro.power:0
   const demand=back?-s.driveLoad*5.31*smooth(11.9,10.43,speed):
     s.driveLoad*power*(1+.63*nitro)*torque/coupledSpeed*(1-.83*shiftCut)*smooth(s.car.speed+2,s.car.speed-5,s.kmh)
-  const drag=power/(s.car.speed/3.6)**3*speed*speed*.89+s.ride.wingDragN/s.car.weight
+  // A clean tow reduces body drag only. The movable wing and damaged
+  // panels retain their own resistance.
+  const tow=1-.16*(s.draft?.strength||0)
+  const drag=power/(s.car.speed/3.6)**3*speed*speed*.89*tow+s.ride.wingDragN/s.car.weight
   const rolling=.129+.005*speed+s.ride.drag
   // A loaded steel rail or rubbed sidewall consumes power while contact
   // lasts. Distorted panels continue to add drag until the car is repaired.

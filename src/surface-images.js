@@ -2,6 +2,7 @@ import {highlineMaps} from './world/canada/materials.js'
 import {canada} from './world/world-registry.js'
 import * as T from 'three'
 import {asset} from './asset.js'
+import {download} from './download.js'
 
 // Half-size base mip on handhelds. These are distant panoramas and the
 // architecture atlases, all addressed in continuous UV coordinates.
@@ -22,7 +23,7 @@ const normal=new T.TextureLoader()
 const regional=new Set(['bridges.webp','tunnels.webp','villages.webp'])
 const path=file=>asset('./surface/'+(canada&&regional.has(file)?file.replace('.webp','-ca.webp'):file))
 export function materialImage(file,bank){
-  if(!bank||!compact.has(file))return normal.loadAsync(path(file))
+  if(!bank)return download(path(file),url=>normal.loadAsync(url))
   return bank.load(file)
 }
 const tick=()=>new Promise(resolve=>setTimeout(resolve,16))
@@ -38,9 +39,13 @@ export class SurfaceImages {
     this.redraw=redraw
     this.source=source
     this.items=[]
+    // Limit simultaneous full-size decodes, especially while converting
+    // panoramas for a phone. Queue time never consumes a transfer timeout.
+    this.available=touch?3:7
+    this.waiting=[]
   }
   async sample(file,small){
-    const original=await this.source.loadAsync(path(file))
+    const original=await download(path(file),url=>this.source.loadAsync(url))
     const {width:w,height:h}=original
     const [x,y]=mipSize(file,w,h,small,this.maxSide)
     if((x!==w||y!==h)&&typeof createImageBitmap==='function'){
@@ -56,13 +61,21 @@ export class SurfaceImages {
     return {image:original,flipY:true}
   }
   async load(file){
-    const small=this.small
-    const data=await this.sample(file,small)
-    const texture=new T.Texture(data.image)
-    texture.flipY=data.flipY
-    texture.needsUpdate=true
-    this.items.push({file,texture,small})
-    return texture
+    if(this.available)this.available--
+    else await new Promise(resolve=>this.waiting.push(resolve))
+    try{
+      if(!compact.has(file))return await download(path(file),url=>normal.loadAsync(url))
+      const small=this.small
+      const data=await this.sample(file,small)
+      const texture=new T.Texture(data.image)
+      texture.flipY=data.flipY
+      texture.needsUpdate=true
+      this.items.push({file,texture,small})
+      return texture
+    }finally{
+      if(this.waiting.length)this.waiting.shift()()
+      else this.available++
+    }
   }
   select(index){
     const small=this.touch&&index<=1

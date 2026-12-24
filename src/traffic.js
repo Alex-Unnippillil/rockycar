@@ -315,6 +315,7 @@ export function updateTraffic(s,dt){
         s.bestPasses=max(s.bestPasses,s.cleanPasses)
         s.lastPass=s.time
         s.nitro?.add(.22)
+        s.draft?.crossed(t)
         if(s.goalsEnabled)s.goals.pass()
         s.event('overtake',s.cleanPasses)
       }

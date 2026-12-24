@@ -784,11 +784,11 @@ test('The rolled horn pad, enamel badge and key caps remain legible on a close s
       assert(hit.point.distanceTo(world)<.00033,msg+' masked by another part of the assembly')
     }
     const [cy,depth,r]=[[.001,.04792,.0141],[.0014,.04441,.0134],[0,.031,.0137]][id]
-    for(const side of [-1,1]){
-      inspect(wheel,new T.Vector3(side*r*.654,cy+r*.456,depth+.00091),side<0?74:77,'side enamel')
-      inspect(wheel,new T.Vector3(side*r*.297,cy+r*.35,depth+.00118),63,'V monogram')
+    for(const [u,v,finish] of [[-30,-5,61],[-6,9,61],[-17,-14,64],[12,-5,77],[29,-5,77]]){
+      const die=new T.Vector3(u*r*.015,cy+r*(.09+v*.015),depth+.00132)
+      inspect(wheel,die,finish,'ALTA crest '+u)
     }
-    inspect(wheel,new T.Vector3(0,cy+r*.461,depth+.00073),id===1?64:76,'brushed inset')
+    inspect(wheel,new T.Vector3(0,cy+r*.515,depth+.00057),63,'black enamel surround')
     for(const tile of id===0?[17,15,20,21,23,24,28,29]:id===1?[21,19,18,13,24,15,28,29]:[]){
       const key=panelPoint(m.wheel,22,(tile%8+.5)/8,(7.5-Math.floor(tile/8))/8)
       inspect(wheel,key,22,'spoke key '+tile)

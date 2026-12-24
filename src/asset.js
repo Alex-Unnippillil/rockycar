@@ -1,3 +1,5 @@
+import {download} from './download.js'
+
 // The portable build injects Blob URLs before the game module runs.
 // The regular website resolves the same paths relative to its index.
 function key(path){return path.replace(/^\.\//,'')}
@@ -7,10 +9,11 @@ export function asset(path){
 
 // Only the hosted build uses this index. Its byte ranges refer to the
 // uncompressed bundle, so the model parsers can use their normal offsets.
-export function packedModels(index,request){
+// Request injection also lets local tools read the files without a browser.
+export function packedModels(index,request,transfer=(url,read)=>read(url)){
   const inflight=new Map()
-  async function unpack(url,size){
-    const response=await request(url)
+  async function unpack(url,size,signal){
+    const response=await request(url,{signal})
     if(!response.ok)throw Error('Could not load '+url+' ('+response.status+')')
     const body=response.body.pipeThrough(new DecompressionStream('gzip'))
     const decoded=await new Response(body).blob()
@@ -19,12 +22,19 @@ export function packedModels(index,request){
   }
   return async path=>{
     const name=key(path),entry=index.files[name]
-    if(!entry)return request(asset(path))
+    if(!entry)return transfer(index.loose?.[name]??asset(path),async(url,signal)=>{
+      const response=await request(url,{signal})
+      if(!response.ok)throw Error('Could not load '+path+' ('+response.status+')')
+      // Keep the deadline through the last byte of loose cockpit and effect files.
+      const bytes=await response.blob()
+      if(!bytes.size||bytes.type.includes('text/html'))throw Error('Missing '+path)
+      return new Response(bytes)
+    })
     const [pack,start,length]=entry
     const [url,size,parts]=index.groups[pack]
     let pending=inflight.get(pack)
     if(!pending){
-      pending={data:unpack(url,size),seen:new Set()}
+      pending={data:transfer(url,(source,signal)=>unpack(source,size,signal)),seen:new Set()}
       inflight.set(pack,pending)
     }
     try{
@@ -46,7 +56,7 @@ let pooled
 export function binary(path){
   if(pooled===undefined){
     const content=globalThis.document?.getElementById?.('strada-packs')?.textContent
-    pooled=content?packedModels(JSON.parse(content),url=>fetch(url)):null
+    pooled=content?packedModels(JSON.parse(content),(url,options)=>fetch(url,options),download):null
   }
   return pooled?pooled(path):fetch(asset(path))
 }

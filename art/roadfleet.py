@@ -1,9 +1,9 @@
-"""RavenRoad / Canadian highway traffic. Geometry only, distances in metres.
+"""AltaRoad / Canadian highway traffic. Geometry only, distances in metres.
 
 From the project directory:
     blender -b --factory-startup --threads 1 --python-exit-code 1 --python art/roadfleet.py
 
-The default build creates RavenRoad.blend with poseable linked wheels and
+The default build creates AltaRoad.blend with poseable linked wheels and
 the three game-ready STR1 packets. Add "-- dry" to verify topology, counts
 and packaging without writing any files. "-- 4 dry" isolates the crossover.
 "-- dry survey" checks trim seating and lamp exposure. "-- validate" reopens
@@ -33,10 +33,10 @@ DRY='dry' in ARGS
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.preferences.filepaths.save_version=0
 SCENE=bpy.context.scene
-SCENE.name='RavenRoad · Carrozzeria'
+SCENE.name='AltaRoad · Carrozzeria'
 SCENE.unit_settings.system='METRIC'
 
-# Same nineteen STR1 surface tags as the Raven workshop and motor.js.
+# Same nineteen STR1 surface tags as the Alta workshop and motor.js.
 BODY,GLASS,BLACK,DARK,SILVER,CHROME,RUBBER,RED,STOP,TAIL,LAMP,ENAMEL,PRINT,AMBER,WEAVE,ALLOY,BRAKE,STEEL,TRIM=range(19)
 FINISH=[
     ('Coach enamel',(.13,.25,.32),.75,.22),
@@ -555,10 +555,14 @@ def registration(body,face):
             flange(part,plate,oval(x,z+v,.004,.004,6),SILVER,.039,STEEL,.002)
     part.build(False)
 
+ALTA=json.loads((ROOT/'src'/'alta.json').read_text())
 def shield(part,plane,x,z,r,d):
     contour=[(x+r*a,z+r*b) for a,b in [(0,1),(-.882,.61),(-.762,-.244),(0,-1),(.762,-.244),(.882,.61)]]
     badge(part,plane,contour,BLACK,CHROME,d,.008)
-    strip(part,plane,[(x-r*.507,z+.378*r),(x,z-.526*r),(x+r*.493,z+.378*r)],.012,SILVER,d+.006)
+    for i,die in enumerate(ALTA):
+        # A shallow insert at both ends of the estate, crossover and van.
+        shape=[(x+a*r*.013,z+(.065+b*.013)*r) for a,b in die]
+        flange(part,plane,shape,(CHROME,SILVER,RED)[i],d+.006)
 
 def mirrors(body,s,side):
     truck=body.i==2
@@ -1414,7 +1418,7 @@ def assembly(body,root,pressings,wheels):
 
 def build(index):
     global palette,batch
-    root=collection(SCENE.collection,'Raven '+NAMES[index])
+    root=collection(SCENE.collection,'Alta '+NAMES[index])
     root.color_tag=('COLOR_05','COLOR_02','COLOR_03')[index]
     palette=finishes(index)
     batch=pressings=collection(root,NAMES[index]+'  /  Body')
@@ -1447,8 +1451,8 @@ def build(index):
     return data
 
 def workshop():
-    guide=bpy.data.texts.new('RavenRoad · Scene guide')
-    guide.write("""RAVEN   /   ROAD FLEET
+    guide=bpy.data.texts.new('AltaRoad · Scene guide')
+    guide.write("""ALTA   /   ROAD FLEET
 
 Taiga Estate   /   A long-roof sports estate with a glazed roof.
 Atlas 4X        /   A high-clearance alpine crossover with a cargo rack.
@@ -1478,7 +1482,7 @@ art/roadfleet.py and run the Blender command given at the top of the script.
     SCENE.render.threads_mode='FIXED'
     SCENE.render.threads=1
     bpy.context.view_layer.update()
-    bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/'art'/'RavenRoad.blend'),compress=True)
+    bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/'art'/'AltaRoad.blend'),compress=True)
 
 def main():
     variants=sorted({int(a)-3 for a in ARGS if a.isdigit()}) or [0,1,2]
@@ -1512,12 +1516,12 @@ def steering_clearance(name,skin,hub,axle,scale,wheel,triangles):
 def validate():
     """Reopen the authored workshop, then compare its vertices to the STR1 files."""
     from mathutils.kdtree import KDTree
-    bpy.ops.wm.open_mainfile(filepath=str(ROOT/'art'/'RavenRoad.blend'),load_ui=False,use_scripts=False)
+    bpy.ops.wm.open_mainfile(filepath=str(ROOT/'art'/'AltaRoad.blend'),load_ui=False,use_scripts=False)
     bpy.context.view_layer.update()
     assert not bpy.data.libraries
     assert len(bpy.context.scene.collection.children)==3
     assert not bpy.data.cameras
-    assert 'RavenRoad · Scene guide' in bpy.data.texts
+    assert 'AltaRoad · Scene guide' in bpy.data.texts
     def reference(buf,start):
         n,k=struct.unpack_from('<II',buf,start)
         v=np.frombuffer(buf,dtype='<i2',offset=start+8,count=n*8).reshape(n,8)
@@ -1535,7 +1539,7 @@ def validate():
         assert error<.00008,error
         return round(error*1000,4)
     for i,name in enumerate(NAMES):
-        group=bpy.data.collections['RavenRoad '+name]
+        group=bpy.data.collections['Alta '+name]
         base=bpy.data.objects[group.name]
         assert len(group.children)==5
         raw=(ROOT/'public'/'models'/base['Game model']).read_bytes()

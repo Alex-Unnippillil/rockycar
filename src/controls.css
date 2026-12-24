@@ -188,6 +188,10 @@
 .reservoir{height:.42em;margin-top:.45em;background:#ddebff36;transform:skewX(-19deg);mask:repeating-linear-gradient(90deg,#000 0 calc(10% - 2px),transparent 0 10%)}
 .reservoir i{display:block;height:100%;width:var(--charge);background:currentColor}
 .boosting #nitroMeter{background:#093644e0;border-color:#6af7f6bd;box-shadow:0 0 1.4em #20ddf632}
+#draft{font-weight:700;letter-spacing:.025em;font-size:.74em;color:#91ceff;margin-top:.48em}
+#draft.ready{color:#ffda81}
+#draft i{display:block;background:#fff2;transform:skewX(-23deg);height:.3em;margin:.42em .12em .29em}
+#draft i:before{content:"";display:block;height:100%;background:currentColor;transform:scaleX(var(--tow));transform-origin:left}
 #roadGoal.onTarget{color:#78f6cd}
 #roadGoal{padding-top:.56em;margin-top:.59em;border-top:1px solid var(--line);font-size:.76em;font-weight:600;color:var(--ice);letter-spacing:.02em;white-space:normal}
 @media(pointer:coarse){

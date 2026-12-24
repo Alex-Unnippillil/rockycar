@@ -391,6 +391,19 @@ void main(){
     color=mix(mix(inner,reflection,coat),color,smoothstep(225.,576.,dist2));
   }
 #endif
+  // Fired enamel in the ALTA inserts sits over brushed nickel. Confine
+  // the specular lift to the casting, clear of plates, lamps and calipers.
+  if((m==11||m==16)&&wheelFinish.w<2.5){
+    bool boss=vWheel.x>=0.&&vLocal.x>.136&&dot(vLocal.yz,vLocal.yz)<.00052;
+    bool tail=vLocal.z>1.69&&abs(vLocal.x)<.223&&abs(vLocal.y-.684)<.034;
+    bool nose=vLocal.z< -1.91&&abs(vLocal.x)<.041&&vLocal.y>.39;
+    if(boss||tail||nose){
+      vec3 plate=m==16?vec3(1.0,.035,.021):vec3(.81,.927,1.);
+      vec3 glint=keyLight*shade*pow(ndh,68.)*(.45+.55*nv);
+      color=mix(color*plate,reflection*plate,.23+.35*f);
+      color+=plate*(.204*ambient+.097*keyLight*shade)+glint;
+    }
+  }
   if(studioLight>.0){
     // A broad, camera-side softbox only in the garage, so night lighting
     // and tunnels never hide the paint, wheel finish or plate preview.

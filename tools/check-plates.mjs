@@ -29,7 +29,7 @@ try{
     page.on('console',m=>{if(m.type()==='error')errors.push(m.text().slice(0,280))})
     page.on('response',r=>{
       if(r.status()>=400)errors.push(r.url())
-      if(r.url().includes('/plates/'))posters.push(r.url().split('/').pop())
+      if(r.url().includes('/plates/'))posters.push(new URL(r.url()).pathname.split('/').pop())
     })
     await page.route('**/*',r=>{
       const req=r.request()
@@ -53,7 +53,7 @@ try{
       const mark=Math.round(100*((pin.left+pin.right)*.5-line.left)/line.width)
       return {out,overlap,mark,size:[img.naturalWidth,img.naturalHeight],box:[frame.width,frame.height],
         filter:getComputedStyle(img).filter,transform:getComputedStyle(img).transform,
-        width:document.getElementById('load').scrollWidth,selected:img.currentSrc.split('/').pop(),
+        width:document.getElementById('load').scrollWidth,selected:new URL(img.currentSrc).pathname.split('/').pop(),
         progress:+document.getElementById('bar').getAttribute('aria-valuenow'),
         fraction:Math.round(100*Number(getComputedStyle(document.querySelector('#load')).getPropertyValue('--loaded')||.03))}
     })

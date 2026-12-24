@@ -1,3 +1,4 @@
+import {Slipstream} from './world/canada/slipstream.js'
 import {SpeedChecks} from './world/canada/radar.js'
 import {canada} from './world/world-registry.js'
 import {Courier} from './courier.js'
@@ -67,7 +68,7 @@ export class Drive {
     }
     this.vehicleId=i
     if(this.competing&&this.race)this.race.player.carId=i
-    if(changed){resetRide(this);this.nitro.release()}
+    if(changed){resetRide(this);this.nitro.release();this.draft?.clear()}
     this.gear=1
     this.shift=0
     this.rpm=clamp(this.setRatio(true),955,this.maxRPM)
@@ -79,6 +80,7 @@ export class Drive {
     const d=mode==='race'?0:this.courier?.route.start??this.sprint?.route.start??clamp(distance,0,LENGTH)
     this.cleanPasses=0
     this.nitro=new Nitro()
+    this.draft=canada&&mode==='drive'?new Slipstream():null
     this.goals=new RoadGoals()
     this.speedChecks=canada&&mode==='drive'?new SpeedChecks(d):null
     this.bestPasses=0
@@ -123,6 +125,7 @@ export class Drive {
     if(this.sprint)this.sprint.combo=0
     this.cleanPasses=0
     this.goals.breakChain()
+    this.draft?.clear()
     if(this.speedChecks)this.speedChecks.streak=0
     this.nitro.release()
     this.penalty+=penalty
@@ -157,6 +160,7 @@ export class Drive {
   toggleCruise(){
     if(this.pair?.racing||this.racing||this.competing||this.courier||this.sprint||this.finished||this.wrecked)return false
     this.autopilot=!this.autopilot
+    this.draft?.clear()
     this.passing=null
     this.nextPlan=0
     this.cruiseLane=this.l
@@ -220,6 +224,7 @@ export class Drive {
     if(this.sprint)this.sprint.combo=0
     this.cleanPasses=0
     this.goals.breakChain()
+    this.draft?.clear()
     if(this.speedChecks)this.speedChecks.streak=0
     this.nitro.release()
     const penalize=!wasWrecked&&(this.racing||this.courier||this.sprint)&&this.started&&data.deltaV>=1
@@ -273,6 +278,7 @@ export class Drive {
     this.grinding=clamp(this.grinding+(this.scrape>.33?1.31:-2.42)*dt,0,1)
     if(this.wrecked)this.wreckTime+=dt
     const startD=this.d
+    this.draft?.advance(this,control,dt)
     this.nitro.step(this,control,dt)
     const count=subdivisions(this,dt)
     const h=dt/count

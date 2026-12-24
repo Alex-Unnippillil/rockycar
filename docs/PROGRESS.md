@@ -60,9 +60,9 @@ Each tire now follows its own path through a corner and builds force over distan
 
 The far slopes now carry stands of firs. Snow settles in sheltered rock folds, and lakes reflect the surveyed shores and bridge decks. The camera clips distant terrain and water without changing the quality presets. See [verification and frame comparisons](PERFORMANCE.md).
 
-## Raven fleet and Alpine sprints · 24 December 2026
+## Alta fleet and Alpine sprints · 24 December 2026
 
-Rebuilt the three player bodies and the estate, SUV and van. Garage saves map older keys to the corresponding Raven models. The new exterior glazing uses measurements from the updated windscreen, door glass and rear hatch. The two previous Blender fleet scenes are available in the parent commit.
+Rebuilt the three player bodies and the estate, SUV and van. Garage saves map older keys to the corresponding Alta models. The new exterior glazing uses measurements from the updated windscreen, door glass and rear hatch. The two previous Blender fleet scenes are available in the parent commit.
 
 Each sector has a sprint with gates and an individual medal target. The clock starts on throttle, so a player can preview the first gate before launching. Best times are local to the car and route. On the open road, consecutive clean passes earn a streak. Added grain bins, lookout towers, floating docks, sailboats and moving freight trains.
 

@@ -14,8 +14,11 @@ const exterior=[
   {azimuth:2.566,pitch:.175,height:.618,radius:6.293,fov:29}
 ]
 if(canada)exterior.push({azimuth:-1.08,pitch:.69,height:.91,radius:23,fov:63,overlook:true})
+// Inspect the cast badge between the lamps. Keep room for the designation
+// beneath it and preserve the usual traffic and guardrail clearance.
+exterior.push({azimuth:0,pitch:.026,height:.622,radius:3.87,fov:18,badge:true})
 export const interiorFirst=exterior.length
-export const photoLabels=['Chase','Three-quarter','Nose',...(canada?['Valley overlook']:[]),'Driver','Passenger','Steering wheel','Centre console']
+export const photoLabels=['Chase','Three-quarter','Nose',...(canada?['Valley overlook']:[]),'ALTA emblem','Driver','Passenger','Steering wheel','Center console']
 export const photoCount=photoLabels.length
 
 // Keep optical settings between positions but rebuild the pose so the

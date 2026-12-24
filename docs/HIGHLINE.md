@@ -6,7 +6,7 @@ The Canadian route compresses the journey from Calgary to Revelstoke into 24 km.
 
 ## Try it
 
-Start a free drive in a Raven and keep traffic enabled. A broken yellow stripe on your side of the centerline marks ten open stretches. Watch the approaching lane before pulling out. The marking describes the road, and opposing traffic can still be present. For a quick look, press **F8**, set the distance to **4770 m** and close the inspector. The Kananaskis section has rock cuts, windfall and a long view along the road. Try **9782 m** for the timber lodge, **14302 m** for the Lake Louise bridge and **17168 m** for the snowy pass.
+Start a free drive in a Alta and keep traffic enabled. A broken yellow stripe on your side of the centerline marks ten open stretches. Watch the approaching lane before pulling out. The marking describes the road, and opposing traffic can still be present. For a quick look, press **F8**, set the distance to **4770 m** and close the inspector. The Kananaskis section has rock cuts, windfall and a long view along the road. Try **9782 m** for the timber lodge, **14302 m** for the Lake Louise bridge and **17168 m** for the snowy pass.
 
 Make three clean passes in one drive. The counter has no time limit, so you can wait for a clear gap. A collision or recovery breaks the streak. The longest streak stays on the free drive results screen. The existing Alpine sprints, five-rival race and time trial remain separate from this challenge.
 
@@ -52,7 +52,7 @@ The following source models and textures are available under [Poly Haven's CC0 l
 
 ## Applying the source update
 
-The cumulative bundle contains the Raven revision and Highline. Use a checkout of the rockycar repository with commit `caeba2b` in its history. Put the bundle next to the repository folder. Run these commands from the repository root with a clean working tree. This creates a separate local branch.
+The cumulative bundle contains the Alta revision and Highline. Use a checkout of the rockycar repository with commit `caeba2b` in its history. Put the bundle next to the repository folder. Run these commands from the repository root with a clean working tree. This creates a separate local branch.
 
 ```sh
 git bundle verify ../Highline-Update.bundle

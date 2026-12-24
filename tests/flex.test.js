@@ -116,7 +116,7 @@ test('Tire flex uses the shared full material and cannot select the shell, calip
     for(const angle of [-1.4,0,.81]){
       pose(car,[.10,.32,.44,.14],1.928,angle)
       assert.equal(corner(car,car.shell),null)
-      assert.equal(corner(car,car.getObjectByName('Raven · fixed calipers')),null)
+      assert.equal(corner(car,car.getObjectByName('Alta · fixed calipers')),null)
       for(const [i,w] of car.rims.entries()){
         assert.equal(corner(car,w).i,(i+2)%4)
         assert.equal(w.geometry,data.wheel)

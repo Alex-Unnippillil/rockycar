@@ -22,7 +22,7 @@ export const groups=[
     ['assist','Handling','Tour helps you hold a line. Sport gives the rear wheels more freedom to slide.'],
     ['gearbox','Transmission','Shift manually with paddles or let the gearbox choose.'],
     ['nitroMode','Nitro','Use Shift, controller B or the N₂O button with the accelerator. Tap mode stops on a second press, braking or an empty tank.'],
-    ['goals','Road goals','Earn nitro for free drive goals and matching the radar target within 5 km/h.'],
+    ['goals','Road goals','Earn nitro for goals, speed checks and passing a car after riding its slipstream.'],
     ['traffic','Road traffic','Add passing cars and oncoming traffic in free drive.'],
     ['rival','Time trial rival','Follow your best run or the reference car.'],
     ['cinematic','Crash camera','Briefly slow down the view after a major collision.'],

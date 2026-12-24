@@ -1,4 +1,4 @@
-"""Clear replaceable lamp covers for the three Raven sports cars.
+"""Clear replaceable lamp covers for the three Alta sports cars.
 
     blender -b --factory-startup --threads 1 --python-exit-code 1 --python art/lampglass.py
 
@@ -35,7 +35,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.preferences.filepaths.save_version=0
 scene=bpy.context.scene
 scene.unit_settings.system='METRIC'
-scene.name='Raven · Clear optics'
+scene.name='Alta · Clear optics'
 scene.render.threads_mode='FIXED'
 scene.render.threads=1
 

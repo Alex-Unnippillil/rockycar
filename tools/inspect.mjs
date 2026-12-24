@@ -6,7 +6,7 @@ import vehicles from '../src/vehicles.json' with {type:'json'}
 
 const dir=process.env.OUTPUT??'temp/inspection'
 await mkdir(dir,{recursive:true})
-const vite=await createServer({server:{host:'127.0.0.1',port:5183}})
+const vite=await createServer({server:{host:'127.0.0.1',port:5183,watch:null,hmr:false}})
 await vite.listen()
 const errors=[]
 let browser
@@ -21,6 +21,8 @@ try{
   const need=process.argv.slice(2)
   for(const [i,{id}] of vehicles.entries()){
     for(const [name,...args] of [
+      ['badge',0,.731,3.46,i%3===2?14:17,i%3===2?.648:.54],
+      ['hood',0,i%3===2?2.24:1.26,-2.93,11,i%3===2?-3.07:-.91],
       ['front',0,1.28,-6.25,26,.69],['rear',0,1.18,6.3,26,.69],
       ['side',6.6,1.22,0,26,.72],['quarter',4,1.78,5.32,27,.68],
       ['top',0,7,.6,46,.5],

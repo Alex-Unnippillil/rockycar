@@ -45,11 +45,16 @@ export class PhotoLens{
       return
     }
     // Start near the midline, then bias toward the visible badge or door.
-    // Approximate the support of the Raven's ellipsoid along the view axis.
+    // Approximate the support of the Alta's ellipsoid along the view axis.
     const facing=axis.dot(toward)
     const extent=Math.sqrt(.78+3.46*facing*facing)
     const range=cam.position.distanceTo(car.position)
-    this.focus=orbit.focus?88:orbit.target?cam.position.distanceTo(orbit.target):Math.max(1.34,range-extent*.78)
+    if(orbit.badge&&car.data&&facing>.95&&!orbit.focus){
+      // The cast face sits just forward of the bumper. Project the emblem
+      // onto the actual optical axis so a banked road won't shift focus.
+      const point=axis.set(0,.68,car.data.tail-.05).applyQuaternion(car.quaternion).add(car.position)
+      this.focus=Math.max(.5,point.sub(cam.position).dot(toward)*-1)
+    }else this.focus=orbit.focus?88:orbit.target?cam.position.distanceTo(orbit.target):Math.max(1.34,range-extent*.78)
     this.radius=clamp(focal/(2*stops[orbit.aperture]),.0015,.032)
   }
   sample(cam,index){

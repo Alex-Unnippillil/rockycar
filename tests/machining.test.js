@@ -106,8 +106,16 @@ for(const data of masters){
     assert.deepEqual(heads,Array(12).fill(36))
   })
   test(label+' keeps the lug sockets, centre lock and deep-dish fasteners on the correct casting',()=>{
-    let lug=0,outer=0,lock=0,spoke=0
+    let lug=0,outer=0,lock=0,spoke=0,red=0,silver=0
     for(const {m,r,x,angle} of parts.slice(0,castingEnd)){
+      // The red peak shares the center lock finish. Its full footprint
+      // must sit above the black hub and inside the machined ring.
+      if((m===16||m===11)&&r<.023){
+        assert.ok(x>.1378&&x<.1396)
+        if(m===16)red++
+        else silver++
+        continue
+      }
       if(m===16){
         assert.ok(r>.0319&&r<.0521&&x>.126)
         lock++
@@ -120,6 +128,7 @@ for(const data of masters){
       assert.ok(d<(dish?.0052:.0095))
       if(d<.00015){if(dish)outer++;else lug++}
     }
+    assert.ok(red>=7&&silver>=11)
     assert.ok(spoke>140)
     assert.equal(lug,id===1?0:5)
     assert.equal(outer,id===2?25:0)

@@ -258,7 +258,7 @@ try{
           }
         }finally{app.saving=true}
         await freezeShot(n)
-        const hands=g.cockpit.root.getObjectByName('Raven | racing gloves')
+        const hands=g.cockpit.root.getObjectByName('Alta | racing gloves')
         return [m.page?m.orbit?.seat??0:-1,g.cockpit.root.visible,g.car.visible,g.camera.near,hands.visible,m.orbit?.aperture,m.orbit?.focus]
       },{keys,n})
       assert.equal(camera[0],seat)

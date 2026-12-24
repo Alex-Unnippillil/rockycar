@@ -4,14 +4,14 @@ import {canada,world} from './world/world-registry.js'
 import {asset} from './asset.js'
 export const plates=[
   [2,'Starting grid','Lago di Sera',.47],
-  [8,'Raven Kairo S','Passo delle Aquile',.73],
-  [5,'Raven Aster GT','Passo delle Aquile',.50],
-  [1,'Raven Kairo S','Passo delle Aquile',.42],
-  [3,'Raven Aster GT','Passo delle Aquile',.56],
-  [6,'Raven Strix RS','Passo delle Aquile',.50],
-  [7,'Raven Kairo S','Passo delle Aquile',.54],
-  [4,'Raven Aster GT','Passo delle Aquile',.57],
-  [9,'Raven Kairo S','Passo delle Aquile',.51]
+  [8,'Alta Kairo S','Passo delle Aquile',.73],
+  [5,'Alta Aster GT','Passo delle Aquile',.50],
+  [1,'Alta Kairo S','Passo delle Aquile',.42],
+  [3,'Alta Aster GT','Passo delle Aquile',.56],
+  [6,'Alta Strix RS','Passo delle Aquile',.50],
+  [7,'Alta Kairo S','Passo delle Aquile',.54],
+  [4,'Alta Aster GT','Passo delle Aquile',.57],
+  [9,'Alta Kairo S','Passo delle Aquile',.51]
 ]
 const key=world.key+'-plates'
 export function showPlates(loader){

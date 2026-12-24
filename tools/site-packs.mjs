@@ -18,6 +18,9 @@ const sets=[
   ['shores',['riva'+world.suffix+'.bin']],
   ...garage.flatMap((v,i)=>i===starter?[]:[[v.id,i<3?[carFile(i)]:[carFile(i),carFile(proxyFor(i),true)]]])
 ]
+export async function fingerprint(file){
+  return createHash('sha256').update(await readFile(file)).digest('hex').slice(0,16)
+}
 export async function buildPacks(root){
   const files={},groups=[],content=new Map(),hints=[]
   let total=0,transfers=0
@@ -41,11 +44,13 @@ export async function buildPacks(root){
     transfers+=z.length
     if(!garage.some(v=>v.id===id))hints.push(file)
   }
-  const manifest={files,groups}
+  const cockpit='models/cockpit.bin'
+  const loose={[cockpit]:'./'+cockpit+'?v='+await fingerprint(path.join(root,cockpit))}
+  const manifest={files,groups,loose}
   const markup=[
     '<script type="application/json" id="strada-packs">'+JSON.stringify(manifest)+'</script>',
     ...[...hints,'models/cockpit.bin','models/tunnels.bin','models/bridges.bin','models/lago.bin'].map(name=>
-      '<link rel="preload" href="./'+name+'" as="fetch" crossorigin="anonymous" fetchpriority="low">')
+      '<link rel="preload" href="'+(loose[name]||'./'+name)+'" as="fetch" crossorigin="anonymous" fetchpriority="low">')
   ]
   console.log('Geometry',Object.keys(files).length,'files in',groups.length,'bundles.',total,'to',transfers,'bytes')
   return {manifest,content,markup}

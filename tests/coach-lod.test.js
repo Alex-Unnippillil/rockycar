@@ -11,7 +11,7 @@ import {analyse,fullCar} from '../tools/coach-lod.mjs'
 const cars=[]
 for(let i=0;i<6;i++)cars.push(await fullCar(i))
 const vehicle=data=>new Motor(data,{},'',0)
-const expected=[36773,31266,39456,36709,31266,39488]
+const expected=[36911,31410,39640,36847,31410,39672]
 // Avoid formatting several megabytes of geometry in identity failures.
 const same=(a,b)=>assert.ok(a===b,'Expected the same object')
 const distinct=(a,b)=>assert.ok(a!==b,'Expected different objects')
@@ -56,7 +56,8 @@ for(const data of cars)test(data.label+' omits only triangles screened for the e
       const gate=gates[witness-1]
       for(let i=j;i<j+3;i++){
         const k=raw[i]
-        if(data.id===0&&k>=64148&&k<71609)assert.fail('Omitted movable aero')
+        const first=data.slot===0?64712:64544
+        if(data.id===0&&k>=first&&k<first+7461)assert.fail('Omitted movable aero')
         if(!checkCorner(p,k,gate))assert.fail('Unscreened triangle '+j/3)
       }
       skipped++
@@ -79,7 +80,7 @@ test('Compact indices are scoped to one main draw and preserve wheel, brake and 
   for(const data of cars){
     const car=vehicle(data),other=vehicle(data)
     const body=car.shell.geometry,mat=car.material,full=body.index
-    const brake=car.getObjectByName('Raven · fixed calipers').geometry
+    const brake=car.getObjectByName('Alta · fixed calipers').geometry
     const compact=prepareCoachView(data)
     const ride={wheels:[.11,.39,.33,.17].map(load=>({travel:.005,load}))}
     car.position.set(-313,170,-22479)
@@ -98,7 +99,7 @@ test('Compact indices are scoped to one main draw and preserve wheel, brake and 
         same(body.index,full)
         same(car.shell.geometry,compact)
         same(car.shell.material,mat)
-        same(car.getObjectByName('Raven · fixed calipers').geometry,brake)
+        same(car.getObjectByName('Alta · fixed calipers').geometry,brake)
         assert.ok(car.rims.every(w=>w.geometry===data.wheel&&w.material===mat))
         assert.equal(beginCoachView(car,camera(car),true),undefined)
       }finally{restore()}

@@ -1,9 +1,9 @@
-"""Build the three Raven sports cars and their traffic variants in Blender.
+"""Build the three Alta sports cars and their traffic variants in Blender.
 
 Model space uses metres, X across, +Y forward and Z up. Blender 5.2 example
     blender -b --factory-startup --threads 2 --python-exit-code 1 --python art/coachwork.py
 
-A full build writes art/Raven.blend and public/models/<vehicle-id>{,-lite}.car.
+A full build writes art/Alta.blend and public/models/<vehicle-id>{,-lite}.car.
 Use a trailing "-- 1" to export only the Kairo, "body" or "low" to limit the
 detail level, and "preview" to target temp/v*.car instead of the game.
 "quick" skips the occlusion bake and always implies preview.
@@ -39,7 +39,7 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 bpy.context.preferences.filepaths.save_version = 0
 scene.unit_settings.system='METRIC'
-scene.name='Raven · Coachworks'
+scene.name='Alta · Coachworks'
 
 MODELS = tuple(v['name'] for v in series)
 LACQUER = ('Glacier blue','Maple red','Black spruce')
@@ -966,6 +966,32 @@ def legend(name,text,fn,x,z,h,w,pitch,gauge,mat,slant=0,raised=False,stamped=Fal
     return mesh(name,verts,faces,mat,False)
 
 
+# Shared precision die for body, engine, hub and cabin. Coordinates are
+# counterclockwise in a 104 × 48 mm face, in the viewer's reading direction.
+ALTA=json.loads((ROOT/'src'/'alta.json').read_text())
+
+def summit_mark(name,fn,width,enamel=RED,flat=False):
+    scale=width/104.
+    for i,outline in enumerate(ALTA):
+        face=[(x*scale,y*scale) for x,y in outline]
+        finish=(IVORY,IVORY,enamel)[i]
+        if lod or flat:
+            mesh(name,[fn(x,y,0.) for x,y in face],[tuple(range(len(face)))],finish,False)
+        else:
+            # A single machined chamfer keeps small facets stable through
+            # coordinate packing, especially at the wheel center.
+            part=plate(name,face,fn,finish,width*.041,width*.009)
+            part.modifiers[0].segments=1
+
+def alta_casting(name,fn,z,span=1.):
+    # Split the factory name around the twin peaks. The separate model
+    # designation below the light bar remains specific to each car.
+    summit_mark(name+' / peaks',lambda x,y,d:fn(x,z+y,d),.112*span)
+    for text,side in (('AL',-1),('TA',1)):
+        legend(name+' / '+text,text,fn,side*.139*span,z,.031*span,.049*span,
+               .086*span,.0071*span,IVORY,raised=not lod)
+
+
 def registration():
     z=(.389,.407,.344)[car]
     offset=(.013,.028,.046)[car]
@@ -1095,11 +1121,11 @@ def larchLights():
             grid('21 · Reversing lamp  /  divider',[-.0009,.0009],[-.623,.623],
                  lambda q,v:reverse(x+q,v,.0117),PIANO,rev=s<0)
     if lod:
-        legend('22 · Casting','RAVEN',lambda x,z,d:lens(x,z,.029+d),0,.678,.0255,.046,.099,.0068,IVORY)
+        alta_casting('22 · ALTA',lambda x,z,d:lens(x,z,.029+d),.678)
         legend('22 · Designation','ASTER',lambda x,z,d:onEnd(-1,x,z,.016),-.054,.563,.027,.034,.047,.0062,ALLOY,.35)
         legend('22 · Displacement','GT',lambda x,z,d:onEnd(-1,x,z,.016),.118,.563,.033,.038,.046,.0074,IVORY,.39)
     else:
-        legend('22 · Rear casting  /  Raven','RAVEN',lambda x,z,d:lens(x,z,.009+d),0,.679,.0255,.046,.099,.0058,IVORY,raised=True)
+        alta_casting('22 · ALTA',lambda x,z,d:lens(x,z,.009+d),.679)
         legend('22 · Type designation  /  Aster','ASTER',lambda x,z,d:onEnd(-1,x,z,.005+d),-.054,.563,.027,.034,.047,.0052,ALLOY,.35,True)
         legend('22 · Type designation  /  GT','GT',lambda x,z,d:onEnd(-1,x,z,.005+d),.118,.563,.033,.038,.046,.0064,IVORY,.39,True)
 
@@ -1627,7 +1653,7 @@ def bonnet():
     outline=[againstSkin(onTop(s*x,y),.0012) for s in (-1,1) for x,y in curvepoints(keys,6)[::(-s)]]
     tube('43 · Bonnet  /  shut line',outline[:len(outline)//2]+outline[len(outline)//2+1:],.003,DARK,5)
     # A rigid enamel insert sits on its own tangent plane, preserving the
-    # outline of the V even across the crown of the aluminium bonnet.
+    # outline of the peaks even across the crown of the aluminium bonnet.
     def centre(t):
         return Vector(againstSkin(onTop(0.,2.037-t)))
     origin=centre(0)
@@ -1646,11 +1672,7 @@ def bonnet():
          frame,SILVER,closedU=True,rev=True)
     turned('43 · Crest  /  enamel',contour,[(.908,.0042),(.796,.0055),(0.,.0067)],
            frame,PIANO,rev=True)
-    legend('43 · Crest  /  monogram','R',lambda x,y,d:crest(x,y,.0091+d),
-           0,.001,.04,.046,.048,.009,IVORY,raised=True)
-    for i,finish in enumerate((STEEL,IVORY,RED)):
-        grid('43 · Crest  /  band',[-.0093,.0093],[-.002,.002],
-             lambda x,y:crest(x+.0193*(i-1),.033+y,.0069),finish)
+    summit_mark('43 · Crest / ALTA',lambda x,y,d:crest(x,.009+y,.0091+d),.061)
 
 
 def lampCartridge(label,s,centre,r,n,classic=False):
@@ -1905,7 +1927,7 @@ def surgeTail():
         for x,z in reverse[2:-2:2]:
             grid('51 · Kairo  /  prism break',[-.001,.001],[-.004,.003],
                  lambda u,v:lamp(x+u-.34*v,z+v,.0374),STEEL,rev=s<0)
-    legend('52 · Kairo  /  rear casting','RAVEN',lambda x,z,d:ribbon(x,z,.034+d),0,.687,.025,.041,.087,.0056,IVORY,raised=not lod)
+    alta_casting('52 · Kairo / ALTA',lambda x,z,d:ribbon(x,z,.034+d),.687,.93)
     if lod:
         legend('52 · Kairo  /  type','KAIRO',lambda x,z,d:onEnd(-1,x,z,.015),-.045,.549,.03,.042,.054,.006,IVORY,.39)
         legend('52 · Kairo  /  S','S',lambda x,z,d:onEnd(-1,x,z,.015),.139,.551,.039,.055,.06,.008,RED,.44)
@@ -2128,8 +2150,7 @@ def surgeAero():
         def number(x,z,d):
             return crest(x/.093,.061+.647*z,.0065+d)
         legend('57 · Kairo  /  engine plaque','V10',number,0,0,.038,.031,.036,.0065,IVORY,raised=True)
-        legend('57 · Kairo  /  trade mark','RAVEN',lambda x,y,d:crest(y/.082,.504-x,.005+d),
-               0,0,.046,.041,.067,.007,SILVER,raised=True)
+        alta_casting('57 · Kairo / ALTA',lambda x,y,d:crest(y/.082,.504-x,.006+d),0.,.78)
         for i in range(3):
             grid('57 · Kairo  /  cover chevron',[-.532,0.,.532],[0.,.016],
                  lambda x,t:crest(x,.138+i*.043+.031*abs(x/.548)+t,.0033),RED if i==0 else ALLOY)
@@ -2295,7 +2316,7 @@ def surgeOptics():
              lambda p,q:badge(p[0]*q[0],p[1]*q[0],q[1]),SILVER,closedU=True,rev=True)
         grid('59 · Kairo  /  shield',path,[(.908,.005),(.689,.007),(.013,.007)],
              lambda p,q:badge(p[0]*q[0],p[1]*q[0],q[1]),PIANO,closedU=True,rev=True)
-        legend('59 · Kairo  /  crest','R',lambda x,y,d:badge(x,y,.012+d),0,.008,.047,.044,.045,.009,IVORY,raised=True)
+        summit_mark('59 · Kairo / crest',lambda x,y,d:badge(x,.012+y,.011+d),.061)
 
 
 def classicTrim():
@@ -2402,7 +2423,7 @@ def borealTail():
                  lambda u,p:grille(.982*u,z+p[0],p[1]),ACCENT)
         grid('61 · Strix  /  badge recess',seq(-.338,.338,18),[.606,.713],
              lambda x,z:rear(x,z,.023),PIANO)
-    legend('61 · Strix  /  rear casting','RAVEN',lambda x,z,d:rear(x,z,.031+d),0,.68,.028,.047,.096,.0062,IVORY,raised=not lod)
+    alta_casting('61 · Strix / ALTA',lambda x,z,d:rear(x,z,.031+d),.68,1.03)
     if lod:
         for x in (-.714,-.286,.286,.714):
             block('61 · Strix  /  bumper guard',rear(x,.521,.027),(.061,.049,.12),DARK)
@@ -2789,7 +2810,7 @@ def borealNose():
     crest=rect(0,0,.079,.095,.011,4)
     for k,d,mat in ((1.,.004,SILVER),(.91,.007,PIANO)):
         grid('73 · Strix  /  crest',crest,[1.,.5,.04],lambda p,w:onTop(p[0]*k*w,1.996+p[1]*k*w,d),mat,closedU=True)
-    legend('73 · Strix  /  monogram','R',lambda x,y,d:onTop(-x,1.996-y,.01),0.,0.,.042,.045,.045,.008,GOLD)
+    summit_mark('73 · Strix / ALTA',lambda x,y,d:onTop(-x,1.996-y,.011+d),.062)
 
 
 def extractor(name,x0,y0,dx,dy,skew,count):
@@ -3067,8 +3088,8 @@ def brakeCalipers():
                 pt=casting(.126,dz,.006)
                 lathe('32 · Caliper  /  retaining screw',pt,'x',
                       [(0.,.006),(side*.0025,.005),(side*.0025,.0001)],STEEL,8,rev=side<0)
-            legend('32 · Caliper  /  monogram','R',lambda x,z,d:casting(.139+x*handed*side,z,.0068+d),
-                   0.,0.,.031,.037,.04,.006,IVORY)
+            summit_mark('32 · Caliper / ALTA',lambda x,z,d:casting(.139+x*handed*side,z,.007+d),
+                        .058,enamel=IVORY,flat=True)
 
 
 def tire(w,r):
@@ -3237,8 +3258,7 @@ def wheel():
     valve=(w*.892,radius*cos(valveAngle),radius*sin(valveAngle))
     lathe('34 · Rim valve',valve,'x',[(-.012,.0045),(.011,.0045),(.015,.003),(.016,.0002)],DARK,8)
     lathe('34 · Valve cap',valve,'x',[(.009,.0048),(.014,.0048),(.016,.003),(.016,.0002)],ALLOY,8)
-    emblem=[(-.017,.012),(-.009,.012),(0,-.005),(.009,.012),(.017,.012),(.002,-.014),(-.002,-.014)]
-    plate('34 · V monogram',emblem,lambda y,z,d:(.139+d,y,z),IVORY,.002,0,rev=True)
+    summit_mark('34 · Hub / ALTA',lambda y,z,d:(.1395+d,y,z),.039)
 
 
 def collection(name,parent):
@@ -3411,8 +3431,8 @@ def workshop(root,body,wheels):
 
 
 def store_project():
-    info=bpy.data.texts.new('Raven · Scene guide')
-    info.write("""RAVEN   /   COACHWORKS
+    info=bpy.data.texts.new('Alta · Scene guide')
+    info.write("""ALTA   /   COACHWORKS
 
 Aster GT     ·   Flat-six shooting brake
 Kairo S      ·   Mid-engine V10 berlinetta
@@ -3451,7 +3471,7 @@ Saving this scene alone does not publish changes to the game.
     scene.display.shading.cavity_type='SCREEN'
     scene.render.threads_mode='FIXED'
     scene.render.threads=2
-    path=ROOT/'temp'/'vworkshop.blend' if preview else ROOT/'art'/'Raven.blend'
+    path=ROOT/'temp'/'vworkshop.blend' if preview else ROOT/'art'/'Alta.blend'
     bpy.context.view_layer.update()
     bpy.ops.wm.save_as_mainfile(filepath=str(path),compress=True)
 
@@ -3461,7 +3481,7 @@ def build(i,low):
     lod=low
     chassis(i)
     mats=make_materials(i)
-    title='Raven '+MODELS[i]
+    title='Alta '+MODELS[i]
     root=collection(title+(' LOD' if low else ''),scene.collection)
     col=body=collection('Body',root)
     shell()

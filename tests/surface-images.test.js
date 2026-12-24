@@ -53,3 +53,22 @@ test('Upgrading an existing handheld source keeps the texture reference and free
   assert.equal(closed,1)
   assert.equal(disposed,2)
 })
+
+test('Full-size atlas requests stay bounded and leave the entire queue usable',async()=>{
+  for(const [touch,limit] of [[true,3],[false,7]]){
+    let active=0,peak=0
+    const bank=new SurfaceImages(touch,0,8192,null,{async loadAsync(){
+      active++
+      peak=Math.max(active,peak)
+      await new Promise(resolve=>setTimeout(resolve,2))
+      active--
+      return {width:1,height:1}
+    }})
+    const result=await Promise.all(Array.from({length:18},()=>bank.load('luce.webp')))
+    assert.equal(result.length,18)
+    assert.equal(peak,limit)
+    assert.equal(bank.waiting.length,0)
+    assert.equal(bank.available,limit)
+    for(const t of result)t.dispose()
+  }
+})

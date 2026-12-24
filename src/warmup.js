@@ -147,7 +147,8 @@ export function loaderProgress(root,label,offline){
   let value=start
   return (amount,stage)=>{
     const pct=start+(1-start)*Math.min(1,Math.max(0,amount))
-    if(pct<value)return
+    // A sibling request can complete after a failed Promise.all.
+    if(pct<value||root.classList?.contains('error'))return
     value=pct
     root.style.setProperty('--loaded',String(value))
     bar.setAttribute('aria-valuenow',String(Math.round(value*100)))

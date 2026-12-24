@@ -180,7 +180,7 @@ function engravings(){
   const c=sheet(768*density,768*density)
   c.scale(density,density)
   const codes=[
-    'RAVEN','GT','KAIRO  S','STRIX  RS','AIRBAG','↔','◒','PIT',
+    'ALTA','GT','KAIRO  S','STRIX  RS','AIRBAG','↔','◒','PIT',
     'RS','TC','ABS','M','SPORT','+','–','◉',
     '≡','LIM','‹','›','SET','RES','◈','TEL',
     'SRC','OK','‹','›','−','+','◁','−',

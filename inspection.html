@@ -34,6 +34,11 @@ const float forest=0.,under=0.;
 const float passId=0.;
 float sat(float v){return clamp(v,0.,1.);}
 float sq(float v){return v*v;}
+float hash21(vec2 p){
+  vec3 q=fract(vec3(p.xyx)*.1031);
+  q+=dot(q,q.yzx+33.33);
+  return fract((q.x+q.y)*q.z);
+}
 const vec3 bounce=vec3(.38,.393,.42);
 uniform sampler2D fields;
 const vec3 keyLight=vec3(.68,.637,.59);

@@ -102,18 +102,22 @@
  transform:translate(-50%,-50%) rotate(45deg);background:#fff;
  box-shadow:0 0 .12em #fff,0 0 .8em .12em #ff3142
 }
-#load.error .loadMeter{
+#loadAdvice{display:none}
+#load.stalled #loadAdvice{display:block;flex:1 1 12em;line-height:1.33}
+#load.stalled :is(.boarding,#loadMessage,.divideLabel,.photoNote){display:none}
+#load.stalled .loadNumber{font-size:1.72em}
+#load:is(.error,.stalled) .loadMeter{
  grid-column:1/-1;justify-self:start;max-width:min(100%,44em);background:var(--glass);
  border-left:4px solid var(--red);padding:1em 1.2em;font-size:clamp(14px,1.13vw,34px);
  overflow-wrap:anywhere;flex-wrap:wrap
 }
 #load.error #loadMessage{line-height:1.5;flex:1 1 15em}
 #load.error :is(.boarding,#bar,.loadNumber,.photoNote){display:none}
-#load.error #retryLoad{
+#load:is(.error,.stalled) #retryLoad{
  pointer-events:auto;background:var(--crimson);color:white;
  padding:.8em 1.25em;border-radius:5px;font-weight:700;white-space:nowrap
 }
-#load.error #retryLoad:focus-visible{outline:2px solid white;outline-offset:3px}
+#load:is(.error,.stalled) #retryLoad:focus-visible{outline:2px solid white;outline-offset:3px}
 @media(pointer:coarse),(max-width:940px){
  .boarding{display:none}
  .loadMeter{grid-column:1/-1;justify-content:space-between;flex-direction:row-reverse}

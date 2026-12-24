@@ -118,16 +118,21 @@ export class Strada {
     this.journey.begin(this.state)
     report(.55,'Preparing the light')
     await Promise.all([sample,warmDevice(game,(v,stage)=>report(.55+.4*v,stage),this.prefs.camera===4)])
+    if(game.r.getContext().isContextLost())throw Error('Graphics context interrupted during startup')
     report(.97,'Ready at '+sections[0].name)
     game.draw(this.state,0,null,true)
     this.samples=1;this.dirty=false
     this.hud.update(this.state,performance.now(),0)
+    if(game.r.getContext().isContextLost())throw Error('Graphics context interrupted on first frame')
     report(1,'Ready at '+sections[0].name)
     this.hud.root.hidden=staging&&!params.has('hud')
     if(staging)loader.hidden=true
     else{
+      loader.classList.remove('stalled')
+      const retry=document.getElementById('retryLoad')
+      if(retry)retry.hidden=true
       loader.classList.add('done')
-      setTimeout(()=>loader.hidden=true,470)
+      setTimeout(()=>{if(loader.classList.contains('done'))loader.hidden=true},470)
     }
     this.ready=true
     if(canada)this.inspector=installInspector(this)
@@ -157,6 +162,8 @@ export class Strada {
       this.audio.sleep(true)
       if(!this.menu.page)this.menu.show('pause')
       loader.hidden=false;loader.className='error'
+      const retry=document.getElementById('retryLoad')
+      if(retry)retry.hidden=false
       document.getElementById('loadMessage').textContent='Graphics paused. Waiting for the browser to restore WebGL.'
     })
     canvas.addEventListener('webglcontextrestored',()=>{
@@ -412,6 +419,10 @@ export class Strada {
       const label=data.miss?'Gate missed':data.slow?'Below target':data.perfect?'Perfect':'Clean gate'
       const value=data.penalty?'+'+data.penalty+' s':(data.combo>1?'×'+data.combo+'   ':'')+(data.reward?'−'+data.reward.toFixed(2)+' s':'')
       hud.toast(label+'   '+value+(data.fill>.009?'   +'+Math.round(data.fill*100)+'% N₂O':''),1.38)
+    }
+    if(type==='draftPass'){
+      const gain=Math.round(data.gain*100)
+      hud.toast('Slingshot pass'+(gain?'   +'+gain+'% nitro':'   Nitro full'),2.15)
     }
     if(type==='overtake'){
       const streak=data>1?'Clean passes   ×'+data:'Clean pass'

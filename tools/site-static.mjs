@@ -33,7 +33,7 @@ const lines=[
   '<meta property="og:image" content="'+url.origin+'/rocky-racer.webp">',
   '<meta property="og:image:width" content="1600">',
   '<meta property="og:image:height" content="900">',
-  '<meta property="og:image:alt" content="Raven Kairo S on a bend in the Calgary foothills">',
+  '<meta property="og:image:alt" content="Alta Kairo S near the Continental Divide">',
   '<meta name="twitter:card" content="summary_large_image">',
   '<!-- Canadian Rocky Racer\n'+license+'\n-->'
 ]
@@ -64,7 +64,7 @@ for(const name of await readdir(path.join(dist,'models'))){
   if(!packs.files['models/'+name]&&!/^set-[a-z0-9-]+-[a-f0-9]{16}\.bin$/.test(name))continue
   await unlink(path.join(dist,key))
 }
-await copyFile(path.join(root,'public','plates','ca-1.webp'),path.join(dist,'rocky-racer.webp'))
+await copyFile(path.join(root,'public','plates','west-hd.webp'),path.join(dist,'rocky-racer.webp'))
 await writeFile(path.join(dist,'index.html'),page)
 for(const name of await readdir(path.join(dist,'assets'))){
   const key=path.join('assets',name)

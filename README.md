@@ -2,15 +2,15 @@
 
 <div align="center">
 
-**[Play Canadian Rocky Racer](https://alex-unnippillil.github.io/rockycar/)** &nbsp; · &nbsp; [4K title](#4k-title) &nbsp; · &nbsp; [Speed checks and HD graphics](#speed-checks-and-hd-graphics) &nbsp; · &nbsp; [Mountain pass](#mountain-pass) &nbsp; · &nbsp; [Mountain courier](#mountain-courier) &nbsp; · &nbsp; [Online multiplayer](#online-multiplayer) &nbsp; · &nbsp; [Summit](#summit) &nbsp; · &nbsp; [Alpine sprints](#alpine-sprints) &nbsp; · &nbsp; [Instruments](#instruments) &nbsp; · &nbsp; [Garage](#garage) &nbsp; · &nbsp; [Controls](#controls) &nbsp; · &nbsp; [Route guide](#route-guide) &nbsp; · &nbsp; [Run locally](#run-locally)
+**[Play Canadian Rocky Racer](https://alex-unnippillil.github.io/rockycar/)** &nbsp; · &nbsp; [ALTA](#alta) &nbsp; · &nbsp; [4K title](#4k-title) &nbsp; · &nbsp; [Speed checks and HD graphics](#speed-checks-and-hd-graphics) &nbsp; · &nbsp; [Mountain pass](#mountain-pass) &nbsp; · &nbsp; [Mountain courier](#mountain-courier) &nbsp; · &nbsp; [Online multiplayer](#online-multiplayer) &nbsp; · &nbsp; [Summit](#summit) &nbsp; · &nbsp; [Alpine sprints](#alpine-sprints) &nbsp; · &nbsp; [Instruments](#instruments) &nbsp; · &nbsp; [Garage](#garage) &nbsp; · &nbsp; [Controls](#controls) &nbsp; · &nbsp; [Route guide](#route-guide) &nbsp; · &nbsp; [Run locally](#run-locally)
 
 </div>
 
 # Canadian Rocky Racer
 
-Drive west from the Calgary foothills to Revelstoke on a **24 km mountain road**. Host an online party for **two to four drivers** or take the wheel in solo mode. Start in the **Raven Kairo S** and follow six stages through the Canadian Rockies. Press **T** to jump into a short Alpine sprint. You can also race five rivals, chase a full-route time or cruise from any of 21 scenic starts.
+Drive west from the Calgary foothills to Revelstoke on a **24 km mountain road**. Host an online party for **two to four drivers** or take the wheel in solo mode. Start in the **Alta Kairo S** and follow six stages through the Canadian Rockies. Press **T** to jump into a short Alpine sprint. You can also race five rivals, chase a full-route time or cruise from any of 21 scenic starts.
 
-[![The Vesta R approaching the truss at sunset after rain](docs/screens/online/dusk.webp)](https://alex-unnippillil.github.io/rockycar/)
+[![The Alta Kairo S on a wet curve near the Continental Divide](docs/screens/ui/loading.jpg)](https://alex-unnippillil.github.io/rockycar/?play=alta)
 
 **First drive** &nbsp; Open the [game](https://alex-unnippillil.github.io/rockycar/) in a desktop browser with WebGL 2 and graphics acceleration enabled. Give the scenery a moment to load. Press **W** to set off and start the audio. Press **Esc** or tap the pause button to open the garage, start a race or explore the map.
 
@@ -18,13 +18,21 @@ Drive west from the Calgary foothills to Revelstoke on a **24 km mountain road**
 | :---: | :---: | :---: |
 | [![Glacial water from the overlook](docs/screens/lake.webp)](docs/screens/lake.webp) | [![Kairo S in snowfall](docs/screens/snow.webp)](docs/screens/snow.webp) | [![Elevated crossing at sunset](docs/screens/canyon.webp)](docs/screens/canyon.webp) |
 
+## ALTA
+
+| Talon XR rear lettering | Aster GT hood shield |
+| :---: | :---: |
+| [![Talon XR with the ALTA twin peaks in nickel and red enamel](docs/screens/alta/talon-xr.png)](docs/screens/alta/talon-xr.png) | [![Shield set into the Aster GT hood](docs/screens/alta/hood.png)](docs/screens/alta/hood.png) |
+
+Open **Esc → Photo mode** and tap **C** until you see [**ALTA emblem**](docs/screens/alta/emblem.webp). Drag to see how the light catches the raised edges. The twin peaks also appear on the steering wheels, wheel centers, brake calipers and local traffic.
+
+**Try a slingshot pass** in solo Free Drive with traffic and road goals enabled. Line up 20 to 33 meters behind a moving car going your way. As the blue meter fills, the wake reduces drag. When it turns amber, you have six seconds to pass that car and pull 7.5 meters clear. A clean finish earns up to **12 extra percentage points of nitro**. Braking or making contact cancels the attempt.
+
 ## 4K title
 
-[![The Raven Kairo S on a wet curve near the Continental Divide](docs/screens/ui/loading.jpg)](public/plates/west-4k.webp)
+The opening scene shows the **Alta Kairo S** at kilometer 15.653, near the Continental Divide. The game rendered it at **3840 × 2160** using the Ultra preset and eight samples from one instant. Open the [full 4K render](public/plates/west-4k.webp) or [portrait composition](public/plates/west-portrait.webp). The phone view moves the camera behind the car to keep both rear wheels in frame.
 
-The opening scene shows the **Raven Kairo S** at kilometer 15.653, near the Continental Divide. The game rendered it at **3840 × 2160** using the Ultra preset and eight samples from one instant. Open the [full 4K render](public/plates/west-4k.webp) or [portrait composition](public/plates/west-portrait.webp). The phone view moves the camera behind the car to keep both rear wheels in frame.
-
-The red line under the route profile tracks the actual loading progress. Each division represents one of the six stages. When the HUD appears, press **W** to set off from the foothills. Loading the 4K artwork does not change your driving resolution or frame limit.
+The red line under the route profile tracks the actual loading progress. Each division represents one of the six stages. When the HUD appears, press **W** to set off from the foothills. The driving resolution and frame limit follow your video settings.
 
 Look for the cut limestone faces and snow deposits above the lake, the tall magenta fireweed along the shoulder and the sharper edges of puddles after rain. In Photo mode, move closer to a wheel to see the ten recessed retainers on each brake disc.
 
@@ -50,7 +58,7 @@ Take the westbound road into the Bow Valley to see stepped rock ledges and river
 
 Use **C** to cycle to the driver's seat. The ten lights on the dash show your nitro reserve. Hold **Shift** while accelerating to use it. The strip changes color when the tank runs low and refills as the system recharges. Each of the 11 bridges has striped reflectors at both ends. Try **L** at night to see the return from the high beams.
 
-**Returning players** can open the [current game](https://alex-unnippillil.github.io/rockycar/?play=divide) in a fresh tab if an older page is still open. If the game download is interrupted, choose **Reload game**. No storage reset is needed.
+**Returning players** can open the [current game](https://alex-unnippillil.github.io/rockycar/?play=alta) in a fresh tab if an older page is still open. A damaged model pack or texture gets one fresh download automatically. If progress stalls for 18 seconds or the browser goes offline, you can wait or choose **Reload game**. The prompt clears when progress resumes. Your party invite stays in the URL.
 
 ## Mountain courier
 
@@ -145,7 +153,7 @@ In Canadian free drive, a clean passing streak lasts until a collision or repair
 
 ## Instruments
 
-| [![Raven Kairo S at the speed board](docs/screens/ridge/radar.webp)](docs/screens/ridge/radar.webp) | [![Pause menu at the start](docs/screens/ui/pause.jpg)](docs/screens/ui/pause.jpg) |
+| [![Alta Kairo S at the speed board](docs/screens/ridge/radar.webp)](docs/screens/ridge/radar.webp) | [![Pause menu at the start](docs/screens/ui/pause.jpg)](docs/screens/ui/pause.jpg) |
 | :--- | :--- |
 | **Free drive** · Green speed board digits confirm you are within 5 km/h of the target. | **On the road** · The top left shows your stage, next destination and distance. The red line on the map shows the road ahead. |
 
@@ -159,7 +167,7 @@ Watch the white needle on the tachometer. The red arc turns amber near the rev l
 
 Press **G** in free drive or choose **Esc → Garage**. Use **← / →** to swap cars, then drag the preview or press **C** to see the other side. Pick a paint swatch or open **Customize** for liveries, finishes, wheels and [provincial plates](docs/PLATES.md). [Preview the trim options](docs/screens/ui/customize.jpg).
 
-| Raven | Engine | Power | Weight | Top speed |
+| Alta | Engine | Power | Weight | Top speed |
 | --- | --- | ---: | ---: | ---: |
 | **Kairo S** · starter | Naturally aspirated V10 | 702 hp | 1,430 kg | 335 km/h |
 | Aster GT | Twin-turbo flat six | 518 hp | 1,510 kg | 305 km/h |
@@ -244,7 +252,8 @@ Open the local URL printed by Vite. For a single-file offline copy, run `npm run
 | `npm test` | Run the project regression suite |
 | `npm run verify:party` | Join four browsers, reconnect a guest and exercise host controls |
 | `npm run verify:party-ui` | Drive with two WebGL clients after building for Pages |
-| `npm run verify:startup` | Check the Pages shell, cached files and retry behavior on two screen sizes |
+| `npm run verify:alta` | Simulate a corrupt model and texture on a Pages build, then check the slipstream HUD, garage and emblem camera |
+| `npm run verify:startup` | Check cached pages, retry behavior, offline recovery and loss of access to WebGL |
 | `npm run render:title` | Regenerate the 4K, HD and portrait artwork from a production build. Rebuild before publishing |
 | `npm run verify:title` | Check source selection, image dimensions, progress and framing at eight desktop and phone sizes |
 | `npm run verify:live` | After publishing, check the public HTML and entry module against the local Pages build, then accelerate and capture the HUD |

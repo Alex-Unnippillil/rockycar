@@ -10,7 +10,7 @@ node tools/ranges.mjs --check
 node tools/riva.mjs --check
 ```
 
-The four terrain outputs have the suffix `-ca`. Relief needs FFmpeg with WebP encoding. Keep `VITE_STRADA_WORLD` unset during generation. Run the terrain generator after any changes to the landscape. Tree placement and sign clearances also affect Riva. The Raven model generators use the existing chassis survey. Regenerate the studio instrument layouts when changing their artwork. No cockpit regeneration is needed for new route names.
+The four terrain outputs have the suffix `-ca`. Relief needs FFmpeg with WebP encoding. Keep `VITE_STRADA_WORLD` unset during generation. Run the terrain generator after any changes to the landscape. Tree placement and sign clearances also affect Riva. The Alta model generators use the existing chassis survey. Regenerate the studio instrument layouts when changing their artwork. No cockpit regeneration is needed for new route names.
 
 ## English lettering
 
@@ -39,7 +39,7 @@ The optional lake-west take is for review. The gallery uses eight reference fram
 
 The interface uses local Space Grotesk and Barlow Condensed fonts. The colour variables in `src/style.css` distinguish red marks, light text and darker button backgrounds. The canvas maps share `src/palette.js`. The branding test checks the route colour against the inline logo, favicon and CSS. Vehicle paint and registration artwork have independent palettes.
 
-The Continental Divide title comes from the same WebGL renderer as the drive. Run `npm run build:pages`, then `npm run render:title`. The tool checks the internal render target and output buffer before reading pixels. It uses the stock Raven Kairo S at 15,653 m, a wet road, deep focus and a late-afternoon sky. Leave the simulation at one instant so the car, shadows and wind agree across samples.
+The Continental Divide title comes from the same WebGL renderer as the drive. Run `npm run build:pages`, then `npm run render:title`. The tool checks the internal render target and output buffer before reading pixels. It uses the stock Alta Kairo S at 15,653 m, a wet road, deep focus and a late-afternoon sky. Leave the simulation at one instant so the car, shadows and wind agree across samples.
 
 | Render | Size | Sampling | Use |
 | --- | --- | --- | --- |
@@ -95,11 +95,15 @@ After a Pages build, run `npm run verify:ridge` for the ten driving scenes, incl
 
 Use `npm run verify:pass` to capture all ten views, or pass specific names such as `npm run verify:pass -- approach boost divide`. Set `QUICK=1` for smaller single-frame readbacks on software WebGL. The cockpit checks display a 60% charge to show which lamps are active.
 
-## Raven workshop
+## Alta workshop
+
+The twin peaks use three outlines in `src/alta.json` with the positive axis pointing up. The exterior, traffic, cockpit and garage use the same outline. The first two pieces are light metal and the third carries the enamel color. Keep the point order and the paired crown vertices so the steering wheel builder can cut each chevron into convex sections.
+
+Run `node tools/inspect.mjs 0hood 1hood 8hood 0badge 1badge 2badge 6badge 7badge 8badge` for close-ups. After re-exporting the models, regenerate the title from a clean build, then run `npm run build:pages` and `npm run verify:alta`. The website fingerprints the current title images and cockpit in addition to the compressed model groups. Run `LIVE=1 npm run verify:alta` after deployment to check the public garage and Photo mode without simulating corruption.
 
 The stable names and specifications live in `src/vehicles.json`. The first and last three records are playable. The middle three are local traffic. Numeric slots preserve the ordering of chassis data, cockpit instruments, traffic collision envelopes and ghosts. Keep the order when changing a display name. Saves use the stable ID and accept older numeric selections and legacy vehicle keys.
 
-From the repository root, run these steps in order to regenerate the fleet. The Raven bodies, fleet, lamp covers and cockpit scene were regenerated with Blender 4.3.2. The two Python builders read the same vehicle keys as the JavaScript loader.
+From the repository root, run these steps in order to regenerate the fleet. The Alta bodies, fleet, lamp covers and cockpit scene were regenerated with Blender 4.3.2. The two Python builders read the same vehicle keys as the JavaScript loader.
 
 ```sh
 blender -b --factory-startup --threads 1 --python-exit-code 1 --python art/coachwork.py
@@ -113,7 +117,7 @@ blender -b --factory-startup --disable-autoexec --threads 1 --python-exit-code 1
 node tools/inspect.mjs
 ```
 
-The first two steps regenerate `art/Raven.blend`, `art/RavenRoad.blend` and nine STR1 packets. The summit pass adds six STR1 packets for the Avion GT, Vesta R and Talon XR and leaves the two original scenes alone. Rebuild the chase camera index after a topology change. Refit the rail and pane slopes in `src/glazing.js` when moving glass or changing the roof. Check all four window ray tests in `tests/glazing.test.js`. The tests check wing pin placement, brake and tire geometry, normal winding and [plate mounts](PLATES.md). The inspector writes to the ignored `temp/inspection/` directory.
+The first two steps regenerate `art/Alta.blend`, `art/AltaRoad.blend` and nine STR1 packets. The summit pass adds six STR1 packets for the Avion GT, Vesta R and Talon XR and leaves the two original scenes alone. Rebuild the chase camera index after a topology change. Refit the rail and pane slopes in `src/glazing.js` when moving glass or changing the roof. Check all four window ray tests in `tests/glazing.test.js`. The tests check wing pin placement, brake and tire geometry, normal winding and [plate mounts](PLATES.md). The inspector writes to the ignored `temp/inspection/` directory.
 
 The Pages build reuses the model loader. It compresses the starter, traffic, scenery, settlements and shore assets in groups. Five optional cars load on demand. Each Summit bundle contains both the detailed car and a small proxy for reflections and trial replays. Every decoded file is checked against the production bytes before the build removes the loose copy from `dist/`.
 

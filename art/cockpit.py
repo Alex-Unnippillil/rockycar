@@ -1,4 +1,4 @@
-"""Three Raven driver compartments for Lago.
+"""Three Alta driver compartments for Lago.
 
 Batch generation in Blender.  Run from project root
   node tools/cockpit-layout.mjs
@@ -12,6 +12,7 @@ Coordinates are metres, X right, Y forward, Z up.
 """
 import bpy
 import gzip
+import json
 import io
 import math
 import os
@@ -40,7 +41,7 @@ if PREVIEW and not (AUDIT or STAGE):
     raise RuntimeError('Preview meshes have no AO. Add --audit or --stage to isolate the export.')
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
-sc.name = 'Raven • Driver compartments'
+sc.name = 'Alta • Driver compartments'
 sc.unit_settings.system = 'METRIC'
 sc.unit_settings.scale_length = 1
 sc.render.resolution_x = 1920
@@ -74,7 +75,7 @@ swatches = [
     ('Instruments',0x27282b),('Auxiliary display',0x1e2529),('Engraving',0x959698),('Shift guide',0xd19227),
     ('Mirror',0x618f93),('Wing glass',0x648590),('Windscreen',0x618088),('Door glass',0x69808d),
     ('Caution',0xf1511c),('Knurl',0x4e5053),('Boss',0x1e1f21),('Chamfer',0x767579),
-    ('Piping',0x28272a),('Raven crest',0xb97e30),('Ceramic',0xe8e8ec),('Dashboard',0x29292c),
+    ('Piping',0x28272a),('Alta crest',0xb97e30),('Ceramic',0xe8e8ec),('Dashboard',0x29292c),
     ('Speaker cloth',0x212324),('Horn pad',0x202327),('Vents',0x131416),('Dome lamp',0xb5af9c),
     ('Driver wiper',0x22252a),('Passenger wiper',0x22252a),('Driver blade',0x11151a),
     ('Passenger blade',0x11151a),('Lamp reveal',0x101214),
@@ -364,21 +365,25 @@ def stamp(x,y,z,w,h,idx):
     uvface(x,y,z,w,h,STAMP,.0001,1,(i/8,1-(j+1)/8,1/8,1/8))
 
 
+ALTA=json.loads((ROOT/'src'/'alta.json').read_text())
 def crest(x,y,z,rad):
-    """Three-colour fired enamel held by a rolled bright rim."""
+    """Two enamel peaks in a brushed alloy bezel."""
     def badge(d,r,m):
-        pts=[(x+u*r,z+v*r) for u,v in ((-.99,.73),(-.83,.41),(0.,-1.),(.83,.41),(.99,.73))]
+        pts=[(x+u*r,z+v*r) for u,v in ((-.99,.49),(-.72,.76),(.72,.76),(.99,.49),(.9,-.36),(0.,-.89),(-.9,-.36))]
         extrude(radiused(pts,.135*r,3),y+d,.00064,.00015,m)
     badge(.00017,rad*1.14,BLACK)
     badge(-.00017,rad*1.077,BRUSHED)
     badge(-.00039,rad*1.023,BRASS if not track else TITANIUM)
     badge(-.00057,rad*.96,BLACK_ICE)
-    badge(-.00073,rad*.87,BRUSHED if track else ALLOY)
-    for s,k in ((-1,VERDE),(1,OXBLOOD)):
-        inlay=[(.815,.604),(.677,.604),(.0,-.624),(.0,-.837)]
-        extrude([(x+u*rad*s,z+v*rad) for u,v in inlay],y-.00091,.00048,.00011,k)
-        arm=[(.0,-.429),(.463,.435),(.253,.435),(.0,-.017)]
-        extrude([(x+u*rad*s,z+v*rad) for u,v in arm],y-.00118,.00053,.00016,BLACK_ICE)
+    for i,outline in enumerate(ALTA):
+        # Cut each bent chevron at the crown into two convex dies.
+        face=[(x+u*rad*.015,z+(.09+v*.015)*rad) for u,v in outline]
+        if len(face)==7:
+            mid=((face[4][0]+face[5][0])*.5,face[4][1])
+            pieces=([face[0],face[1],mid,face[5],face[6]],[face[1],face[2],face[3],face[4],mid])
+        else:pieces=(face,)
+        for section in pieces:
+            extrude(section,y-.00132,.00082,.00010,(PORCELAIN,BRUSHED,OXBLOOD)[i])
 
 def rim_center(a):
     s,c=sin(a),cos(a)

@@ -1,3 +1,4 @@
+import {passSeconds} from './world/canada/slipstream.js'
 import {eligible,matches,tolerance} from './world/canada/radar.js'
 import {canada} from './world/world-registry.js'
 import {icon} from './icons.js'
@@ -49,6 +50,7 @@ export class HUD{
           <button id="quickCourier" data-do="couriers" hidden>`+icon('parcel',16)+`Courier<kbd>K</kbd></button>
           <button id="quickOnline" data-do="party" hidden>`+icon('duo',16)+`Online<kbd>O</kbd></button></div>
           <div id="roadGoal" hidden></div>
+          <div id="draft" hidden><span id="draftHint"></span><i></i></div>
           <div id="partner"  hidden></div>
           <div class="now" id="now" role="status"></div>
         </div>
@@ -167,6 +169,16 @@ export class HUD{
     if(now>=this.nextMap){
       const goal=s.goals,show=!!goal&&s.mode==='drive'&&s.goalsEnabled&&s.started&&!s.wrecked&&!s.autopilot&&!this.compact
       $('roadGoal').hidden=!show
+      const wake=s.draft,meter=$('draft')
+      meter.hidden=!(show&&wake&&wake.progress>.025)
+      if(!meter.hidden){
+        const ready=wake.remaining>0
+        meter.classList.toggle('ready',ready)
+        meter.style.setProperty('--tow',String(ready?wake.remaining/passSeconds:wake.progress))
+        text($('draftHint'),ready?
+          (wake.alongside?'Clear the car':'Pass for extra nitro')+' · '+wake.remaining.toFixed(1)+' s':
+          'Slipstream · '+Math.round(wake.progress*100)+'%')
+      }
       const check=s.speedChecks?.site
       const target=show&&check&&eligible(s)&&check.d-s.d<=220&&check.d>=s.d
       const line=$('roadGoal')

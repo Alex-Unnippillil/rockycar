@@ -3,7 +3,7 @@ import {readFile, writeFile, copyFile, unlink} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import {gunzipSync} from 'node:zlib'
 import {pageShell,retainPagesBuilds} from './pages-cache.mjs'
-import {buildPacks} from './site-packs.mjs'
+import {buildPacks,fingerprint} from './site-packs.mjs'
 
 const path = 'dist/index.html'
 const source = await readFile(path, 'utf8')
@@ -26,7 +26,14 @@ for(const file of Object.keys(manifest.files))await unlink('dist/'+file)
 // Keep the interface and its local fonts in the same response as the page.
 const sheet=source.match(/<link rel="stylesheet"[^>]*href="\.\/(assets\/[\w-]+\.css)"/)?.[1]
 assert.ok(sheet,'Missing bundled stylesheet')
-const html=pageShell(source,await readFile('dist/'+sheet,'utf8'))
+// Keep permanent photo links while changing the browser cache key every
+// time a card is recaptured. The game selects just one of the three.
+let html=pageShell(source,await readFile('dist/'+sheet,'utf8'))
+for(const size of ['4k','hd','portrait']){
+  const file='plates/west-'+size+'.webp'
+  const stamp=await fingerprint('dist/'+file)
+  html=html.replaceAll(file+'"',file+'?v='+stamp+'"')
+}
 await unlink('dist/'+sheet)
 await retainPagesBuilds('dist')
 await writeFile(path, html.replace('</head>', `  <meta name="party-build" content="true">

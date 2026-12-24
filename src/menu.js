@@ -1,3 +1,4 @@
+import alta from './alta.json' with {type:'json'}
 import {deliveries} from './world/canada/depots.js'
 import {courses,medal} from './sprints.js'
 import {routeRed,routeHighlight} from './palette.js'
@@ -18,6 +19,10 @@ import {garage,colors} from './motor.js'
 import {designOptions,designFor,raceNumbers} from './livery.js'
 import {weatherNames} from './climate.js'
 import {tracks} from './audio.js'
+// Use the actual contours from the Blender die, flipped for SVG's Y axis.
+const crest='<svg aria-hidden="true" class="alta" viewBox="-52 -24 104 48">'+
+  alta.map((face,i)=>'<polygon fill="'+(i===2?routeRed:'currentColor')+'" points="'+
+    face.map(([x,y])=>x+','+(-y)).join(' ')+'"/>').join('')+'</svg>'
 const $=id=>document.getElementById(id)
 const row=(id,label,pic,right='')=>'<button class="row" data-action="'+id+'">'+(pic?.startsWith('#')?'<span class="ordinal">'+pic.slice(1)+'</span>':pic?icon(pic):'')+'<span>'+label+'</span>'+(right?'<span class="end">'+right+'</span>':'')+'</button>'
 const adjust=(id,label,right,pic)=>row(id,label,pic,icon('left',14)+right+icon('arrow',14))
@@ -270,7 +275,7 @@ export class Menu {
       const picker=garage.map((v,i)=>
         '<button class="row" data-action="car-'+i+'" aria-pressed="'+(i===(s.vehicleId??s.carId))+'">'+v.name+'</button>').join('')
       body='<div class="stack"><div class="vehiclePicker" role="group" aria-label="Vehicle">'+picker+'</div>'+
-        '<div class="specTitle"><strong>Raven '+car.name+'</strong><span>'+car.year+'</span></div>'+
+        '<div class="specTitle"><strong>'+crest+'Alta '+car.name+'</strong><span>'+car.year+'</span></div>'+
         '<div class="detail">'+car.type+'</div>'+
         stats([['Power',car.power+' hp'],['Weight',car.weight.toLocaleString('en-US')+' kg'],['Top speed',Math.round(car.speed*(p.imperial?.621371:1))+(p.imperial?' mph':' km/h')]])+
         '<div class="paintName"><span>Paint</span>'+colors[paint][0]+'</div>'+finishes(paint)+
@@ -279,7 +284,7 @@ export class Menu {
     }
     if(this.page==='workshop'){
       const paint=p.paints[(s.vehicleId??s.carId)],order=p.designs[(s.vehicleId??s.carId)]
-      body='<div class="stack"><div class="specTitle"><strong>Raven '+car.name+'</strong><span>'+
+      body='<div class="stack"><div class="specTitle"><strong>'+crest+'Alta '+car.name+'</strong><span>'+
         (order[0]===2?'Nº '+raceNumbers[s.carId]:car.year)+'</span></div>'+
         finishes(paint)+adjust('repaint','Color',colors[paint][0])+
         designOptions.map((choices,i)=>adjust('order-'+i,['Livery','Finish','Wheels'][i],choices[order[i]])).join('')+

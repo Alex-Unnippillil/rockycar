@@ -24,6 +24,7 @@
     "verify:title": "node tools/check-plates.mjs",
     "render:title": "node tools/render-title.mjs",
     "verify:live": "node tools/check-live.mjs",
+    "verify:alta": "node tools/check-alta.mjs",
     "verify:startup": "node tools/check-startup.mjs",
     "verify:ridge": "node tools/check-ridge.mjs",
     "verify:pass": "node tools/check-pass.mjs",
