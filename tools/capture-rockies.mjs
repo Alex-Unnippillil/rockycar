@@ -4,12 +4,14 @@ import {resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {writeFile,mkdir} from 'node:fs/promises'
 const reference=process.argv.includes('--reference'),portable=process.argv.includes('--portable')
+const metrics=process.argv.includes('--metrics')
 const target=process.env.OUTPUT||'docs/screens'
-await mkdir(target,{recursive:true})
+if(!metrics)await mkdir(target,{recursive:true})
 const server=portable?null:await preview({build:{outDir:process.env.DIST||'dist'},preview:{host:'127.0.0.1',port:0}})
 const browser=await chromium.launch({executablePath:process.env.CHROME,headless:true,args:['--no-sandbox',...(process.env.SWIFT?['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']:[])]})
 const field=process.argv.includes('--field')
-const page=await browser.newPage({viewport:field?{width:1600,height:900}:{width:960,height:540}})
+const viewport=metrics?{width:1024,height:576}:field?{width:1600,height:900}:{width:960,height:540}
+const page=await browser.newPage({viewport})
 const errors=[]
 page.on('console',m=>{if(m.type()==='error'){console.log(m.text().slice(0,900));errors.push(m.text())}})
 page.on('pageerror',e=>{console.error(e);errors.push(e)})
@@ -20,7 +22,7 @@ try{
  await page.goto(url+'?test=1')
  await page.waitForFunction(()=>window.ready,{},{timeout:90000})
  console.log('Ready',Date.now()-t0,'ms',browser.version())
- if(field){
+ if(field||metrics){
    // name, station, weather, season, camera, sky, car, photo pose
    const takes=[
      ['ranch',69,3,0,0,'afternoon',1,{azimuth:-.64,pitch:.18,height:.88,radius:7.4,fov:35}],
@@ -41,15 +43,31 @@ try{
      ['autumn',11900,3,1,0,'afternoon',0],
      ['night',16248,1,0,0,'night',0]
    ]
-   for(const take of takes){
+   // Count the second draw of each fixed view. Include narrow car views
+   // and broad overlooks. This measures submissions, not GPU time.
+   const views=metrics?[
+     ['front',69,3,0,0,'afternoon',1,{azimuth:2.566,pitch:.175,height:.618,radius:6.293,fov:29}],
+     ['rear',4065,3,0,0,'afternoon',0,{azimuth:.61,pitch:.114,height:.641,radius:6.74,fov:33}],
+     ...takes.filter(([name])=>['ranch','falls','wildlife','lake','divide','snow','canyon','finish','night'].includes(name))
+   ]:takes
+   for(const take of views){
      if(process.env.ONLY&&!process.env.ONLY.split(',').includes(take[0]))continue
-     const data=await page.evaluate(async ([name,d,w,season,v,style,id,orbit])=>{
+     const data=await page.evaluate(async ({metrics,take:[name,d,w,season,v,style,id,orbit]})=>{
        await app.select(id)
        state.season=game.rig.season=season
        game.rig.weather=w
        show(d,style,v,orbit)
+       if(metrics){
+         const {calls,triangles}=game.r.info.render
+         if(!calls||!triangles||game.r.getContext().getError())throw Error('Invalid render at '+name)
+         return {calls,triangles}
+       }
        return game.r.domElement.toDataURL('image/webp',.79)
-     },take)
+     },{metrics,take})
+     if(metrics){
+       console.log(take[0],take[1],data.calls,data.triangles)
+       continue
+     }
      await writeFile(target+'/'+take[0]+'.webp',Buffer.from(data.split(',')[1],'base64'))
      console.log(take[0],take[1],data.length)
    }
