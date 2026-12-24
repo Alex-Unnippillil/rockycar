@@ -92,6 +92,14 @@ varying vec3 vLocal,vWorld,vNormal,vFace;
 varying vec2 vFinish;
 ${rollingFragment}
 ${glazing}
+// GGX distribution and correlated Smith visibility in the game's display
+// space. A finite sun disc and the normal footprint limit the peak energy.
+float coatResponse(float nv,float nl,float nh,float alpha2){
+  float d=1.-nh*nh*(1.-alpha2);
+  float gv=nl*sqrt(nv*nv*(1.-alpha2)+alpha2);
+  float gl=nv*sqrt(nl*nl*(1.-alpha2)+alpha2);
+  return nl*alpha2/(max(.00001,d*d)*max(.04,gv+gl));
+}
 float pow5(float t){float q=t*t;return q*q*t;}
 vec3 finishColor(int m){
   if(m==0)return paintRGB;
@@ -139,13 +147,14 @@ void main(){
       base=mix(base,forgedRim(coachFinish.z),.59);
   #endif
   if(m==0&&coachFinish.x>.5)base=racingPaint(base,vLocal);
+  // The rally roof, touring rails and carbon deck keep their own materials.
   float satin=float(m==0&&coachFinish.y==1.);
   float nacre=float(m==0&&coachFinish.y==2.);
   float clear=float(m==0||m==1||m==2||m==7||m==14);
   float metal=float(m==4||m==5||m==15||m==17||m==21);
 #ifndef LITE
   if(vWheel.x>=0.){
-    // Keep an anodised finish on the Boreal spokes and Surge centre lock.
+    // Keep an anodised finish on the Strix spokes and Kairo centre lock.
     // A selected wheel colour also tints the machined flats between the
     // boss and the turned lip, leaving the hardware in its native finish.
     if(m==13||m==16)metal=.59;
@@ -216,10 +225,15 @@ void main(){
   streak=smoothstep(.348,.76,textureGrain.r*.57+splatter.g*.78)*dirtMask;
   base*=1.+noise*(.068+.12*float(m==6))-.041*drip;
   if(m==14){
-    vec2 weave=tex*172.;
+    // 2/2 twill. Integrate the two tow directions as soon as either
+    // fibre bundle is smaller than a fragment.
+    vec2 weave=mat2(.707,-.707,.707,.707)*tex*144.;
     vec2 a=fract(weave),k=floor(weave);
-    float strand=mod(k.x+k.y,2.)<.5?a.x:a.y;
-    base*=.98+.263*strand-.308*strand*strand*strand;
+    float strand=mod(k.x+k.y,4.)<2.?a.x:a.y;
+    float tow=sin(3.14159*strand);
+    float resolved=1.-smoothstep(.24,1.16,max(fwidth(weave.x),fwidth(weave.y)));
+    base*=1.08+resolved*(tow-.637)*.72;
+    N=normalize(N+.048*resolved*(tow-.64)*(mod(k.x+k.y,4.)<2.?Tn:B));
   }
   sparkle=(.43*pow(nlBase,112.)+.026)*noise*clear;
 #endif
@@ -278,12 +292,12 @@ void main(){
 #ifndef LITE
   // Only the four bonded window groups. The headlight lenses and
   // reversing camera use the same material tag beyond these limits.
-  bool windowPane=m==1&&vLocal.y>.73&&vLocal.z> -1.32&&vLocal.z<1.69;
+  bool windowPane=m==1&&vLocal.y>.73&&vLocal.z> -1.32&&vLocal.z<1.74;
   float transmission=1.;
   if(windowPane){
     // Measure against the side rail in rest space. Denting the glass
     // changes specular normals while its tint stays with the pane.
-    float door=step(cabinRail.x-.102,abs(vLocal.x)+cabinRail.y*(vLocal.y-1.));
+    float door=step(cabinPane.x,abs(vLocal.x)+cabinPane.y*(vLocal.y-1.));
     float rear=(1.-door)*step(.30,vLocal.z);
     transmission=(.861-.117*door-.091*rear)*(.86+.14*nv);
     spec=.118+.026*damp+.054*door+.015*rear;
@@ -299,7 +313,13 @@ void main(){
   if(m==0){
     // Pigment lives beneath the dielectric film. Preserve saturation
     // under the highlight and pick up the cool sky along the shoulder.
-    lit*=.654+.237*nv+.104*nl;
+    lit*=.589+.297*nv+.094*nl;
+    // The metallic base coat scatters a wider, pigment-tinted reflection.
+    // Use the prefiltered radiance already built for the polished top coat.
+    #ifndef LITE
+      vec3 bouncePaint=textureCube(probe,ref,3.35).rgb;
+      lit+=base*(bouncePaint-.24)*(.209+.093*nacre)*(1.-.44*satin);
+    #endif
     float flake=pow(ndh,29.)*shade*(.62+.38*nv);
     lit+=base*keyLight*(.172+.098*nacre)*flake*(1.-.64*satin);
   }
@@ -324,6 +344,10 @@ void main(){
     // A broad, camera-side softbox only in the garage, so night lighting
     // and tunnels never hide the paint, wheel finish or plate preview.
     float fill=(.18+.33*nv+.16*max(0.,N.y))*(1.-.7*nl*shade);
+    vec3 localRay=mat3(viewMatrix)*R;
+    float strip=(1.-smoothstep(.013,.067,abs(localRay.y-.52-.125*localRay.x)))*
+      smoothstep(-.84,-.26,localRay.x)*(1.-smoothstep(.77,1.,localRay.x));
+    color+=studioLight*strip*vec3(.145,.155,.17)*clear*(.4+.6*nv)*(1.-.71*satin);
     color+=studioLight*fill*(base*.79+vec3(.061,.078,.106))*(1.-.72*envY);
   }
   color+=sparkle;
@@ -338,6 +362,14 @@ void main(){
     focus=1./(1.+vec2(523.,2450.)*min(.029,spread));
   #endif
   float gloss=pow(ndh,523.*focus.x)*1.17*focus.x+pow(ndh,2450.*focus.y)*4.6*focus.y;
+  #ifndef LITE
+  if(m==0||m==1||m==14){
+    float alpha2=.00118+.019*satin+spread*.72+film*varnish*.00091;
+    float peak=coatResponse(nv,nl,ndh,alpha2);
+    float fresnel=.043+.957*pow5(1.-sat(dot(V,H)));
+    gloss=.17*gloss+min(6.4,.229*fresnel*peak);
+  }
+  #endif
   color+=keyLight*shade*spec*(pow(ndh,38.)*(.23+.872*satin)+gloss*(1.-satin*.957));
   if(under>.01){
     // Pairs of ceiling lights above the lane at eight-metre intervals.

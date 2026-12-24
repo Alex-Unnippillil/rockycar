@@ -180,7 +180,7 @@ function engravings(){
   const c=sheet(768*density,768*density)
   c.scale(density,density)
   const codes=[
-    'VEYLAN','6 S','SURGE  R','BOREAL  82','AIRBAG','↔','◒','PIT',
+    'RAVEN','GT','KAIRO  S','STRIX  RS','AIRBAG','↔','◒','PIT',
     'RS','TC','ABS','M','SPORT','+','–','◉',
     '≡','LIM','‹','›','SET','RES','◈','TEL',
     'SRC','OK','‹','›','−','+','◁','−',
@@ -294,7 +294,7 @@ function lamps(c,s,id,headlights){
   if(beam)headlamp(race?718:751,y)
   if(service)warning(race?779:804,y,code,red,54)
 }
-function larchPlate(c,imperial,limit){
+function asterPlate(c,imperial,limit){
   c.fillStyle='#070809';c.fillRect(0,0,960,360)
   graduations(c,480,180,158,8,8,5,limit/8000,white)
   graduations(c,180,180,108,imperial?180:300,6,imperial?3:5,0,white)
@@ -311,7 +311,7 @@ function larchPlate(c,imperial,limit){
   label(c,imperial?'Front °F':'Front °C',780,149,16,steel,480)
   label(c,imperial?'mi left':'km left',780,249,17,steel,470)
 }
-function larch(c,s,v,g,leftDist,headlights){
+function aster(c,s,v,g,leftDist,headlights){
   const load=clamp(s.driveLoad??s.throttle??0,0,1)
   const hot=s.rpm>s.maxRPM*.92
   label(c,round(load*100)+'%',180,221,28,white,524,'center','',71)
@@ -386,7 +386,7 @@ function sectorRibbon(c,s){
   arc(c,x,y,6.6,0,TAU,red,0,true)
   arc(c,x,y,2.4,0,TAU,'#f9d1ac',0,true)
 }
-function surge(c,s,v,g,leftDist,imperial,headlights){
+function kairo(c,s,v,g,leftDist,imperial,headlights){
   const p=clamp(s.rpm/9000,0,1),hot=s.rpm/s.maxRPM>.927
   const stop=revStart+revSpan*p
   const tone=hot?red:white
@@ -405,7 +405,7 @@ function surge(c,s,v,g,leftDist,imperial,headlights){
   lamps(c,s,1,headlights)
 }
 const amber='#ead8b2'
-function borealPlate(c,imperial,limit){
+function strixPlate(c,imperial,limit){
   c.fillStyle='#0c0c0b';c.fillRect(0,0,960,360)
   graduations(c,329,180,137,imperial?180:300,imperial?9:10,5,0,amber,true)
   graduations(c,631,180,137,8,8,5,limit/8000,amber,true)
@@ -424,7 +424,7 @@ function borealPlate(c,imperial,limit){
     box(c,x-width*.5,237,width,45,drum,1.3)
   }
 }
-function boreal(c,s,v,g,headlights){
+function strix(c,s,v,g,headlights){
   label(c,v,329,260,45,'#f8eaca',589,'center','classic',76)
   label(c,g,631,260,45,'#f8eaca',589,'center','classic',36)
   lamps(c,s,2,headlights)
@@ -617,7 +617,7 @@ export function makeInstruments(atlas=null){
     const reset=previous!==id||units!==imperial||t<lastTime||Math.abs(lastD-s.d)>20
     if(reset){
       previous=id;units=imperial
-      ;[larchPlate,trackPlate,borealPlate][id](base,imperial,s.maxRPM)
+      ;[asterPlate,trackPlate,strixPlate][id](base,imperial,s.maxRPM)
     }
     const beam=headlights>.12
     if(reset||t-lastTime>=.032||s.gear!==lastGear||beam!==lastBeam){
@@ -625,9 +625,9 @@ export function makeInstruments(atlas=null){
       const g=s.gear<0?'R':s.gear||'N'
       const remaining=max(0,LENGTH-s.d)*.001*distanceUnit(imperial)
       live.drawImage(base.canvas,0,0)
-      if(id===0)larch(live,s,v,g,remaining,headlights)
-      else if(id===1)surge(live,s,v,g,remaining,imperial,headlights)
-      else boreal(live,s,v,g,headlights)
+      if(id===0)aster(live,s,v,g,remaining,headlights)
+      else if(id===1)kairo(live,s,v,g,remaining,imperial,headlights)
+      else strix(live,s,v,g,headlights)
       dials.needsUpdate=true
       lastTime=t
       lastD=s.d

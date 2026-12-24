@@ -3,7 +3,7 @@ import {TouchDeck} from './touch.js'
 import {Feedback} from './feedback.js'
 
 const commands={
-  Escape:'pause',KeyP:'photo',KeyH:'hud',KeyC:'camera',KeyV:'pilot',
+  Escape:'pause',KeyP:'photo',KeyH:'hud',KeyC:'camera',KeyV:'pilot',KeyT:'sprints',
   BracketLeft:'leftSignal',BracketRight:'rightSignal',KeyM:'sound',KeyN:'next',KeyF:'full',KeyR:'recover',KeyX:'upshift',KeyZ:'downshift'
 }
 const directions={

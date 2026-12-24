@@ -1,3 +1,5 @@
+import {Freight} from '../src/world/canada/freight.js'
+import {railStations,fireTowers,granaries,marinas,landmarkClearing} from '../src/world/canada/route.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {LENGTH,STAGE,CHUNK,PAVE,RAIL,sections,finishName,roadPoint,altitude,curve,grade,bank,terrainHeight,channel} from '../src/route.js'
@@ -160,5 +162,36 @@ test('Firs across the Bow, Lake Louise and Kicking Horse stay out of the water a
       count++
     }
     assert.ok(count>30&&count<=89)
+  }
+})
+
+test('Freight stays on the rails across both spans, rewinds and leaves the view',()=>{
+  const train=new Freight({})
+  assert(train.geometry.attributes.position.array.every(Number.isFinite))
+  assert(train.geometry.index.count/3<13000)
+  for(const d of railStations){
+    const {level,left,right}=railway(d)
+    train.update(d,0)
+    assert(train.visible)
+    const p=train.position.clone(),edges=train.material.uniforms.mouths.value
+    assert(Math.abs(edges.y-edges.x-(right-left))<.001)
+    train.update(d,1)
+    assert(Math.abs(train.position.distanceTo(p)-12.8)<.001)
+    assert.equal(train.position.y,level+1.023)
+    train.update(d,0)
+    assert(train.position.equals(p))
+  }
+  train.update(0,4)
+  assert(!train.visible)
+})
+
+test('Landmarks have cleared approaches and the docks sit in open water',()=>{
+  for(const [d,l] of [...granaries,...fireTowers])assert(landmarkClearing(d,l))
+  for(const d of marinas){
+    const water=channel(d)
+    assert.equal(water.fade,1)
+    assert(landmarkClearing(d-35,-12))
+    assert(terrainHeight(d,water.right-17)<water.level)
+    assert(Array.from({length:19},(_,i)=>terrainHeight(d,water.right+i)).some(h=>h>=water.level+.32))
   }
 })

@@ -2,45 +2,61 @@
 
 <div align="center">
 
-**[Play Canadian Rocky Racer](https://alex-unnippillil.github.io/rockycar/)** &nbsp; · &nbsp; [Instruments](#instruments) &nbsp; · &nbsp; [Garage](#garage) &nbsp; · &nbsp; [Controls](#controls) &nbsp; · &nbsp; [Route guide](#route-guide) &nbsp; · &nbsp; [Run locally](#run-locally)
+**[Play Canadian Rocky Racer](https://alex-unnippillil.github.io/rockycar/)** &nbsp; · &nbsp; [Alpine sprints](#alpine-sprints) &nbsp; · &nbsp; [Instruments](#instruments) &nbsp; · &nbsp; [Garage](#garage) &nbsp; · &nbsp; [Controls](#controls) &nbsp; · &nbsp; [Route guide](#route-guide) &nbsp; · &nbsp; [Run locally](#run-locally)
 
 </div>
 
 # Canadian Rocky Racer
 
-Drive west from the Calgary foothills to Revelstoke on a **24 km mountain road**. Start in the **Veylan Surge R** and follow six stages through the Canadian Rockies. Race five rivals, chase your best time or choose one of twelve scenic starts and cruise at your own pace.
+Drive west from the Calgary foothills to Revelstoke on a **24 km mountain road**. Start in the **Raven Kairo S** and follow six stages through the Canadian Rockies. Press **T** to jump into a short Alpine sprint. You can also race five rivals, chase a full-route time or cruise from any of twelve scenic starts.
 
-[![The Surge R on wet asphalt beneath the Calgary foothills, with the Canadian Rockies on the horizon](docs/screens/ui/drive.jpg)](https://alex-unnippillil.github.io/rockycar/)
+[![The Kairo S on wet asphalt beneath the Calgary foothills, with the Canadian Rockies on the horizon](docs/screens/ui/drive.jpg)](https://alex-unnippillil.github.io/rockycar/)
 
 **First drive** &nbsp; Open the [game](https://alex-unnippillil.github.io/rockycar/) in a desktop browser with WebGL 2 and graphics acceleration enabled. Give the scenery a moment to load. Press **W** to set off and start the audio. Press **Esc** or tap the red pause button to open the garage, start a race or explore the map.
 
 | Lake Louise | Yoho in winter | Kicking Horse Canyon |
 | :---: | :---: | :---: |
-| [![Glacial water from the overlook](docs/screens/lake.webp)](docs/screens/lake.webp) | [![Surge R in snowfall](docs/screens/snow.webp)](docs/screens/snow.webp) | [![Elevated crossing at sunset](docs/screens/canyon.webp)](docs/screens/canyon.webp) |
+| [![Glacial water from the overlook](docs/screens/lake.webp)](docs/screens/lake.webp) | [![Kairo S in snowfall](docs/screens/snow.webp)](docs/screens/snow.webp) | [![Elevated crossing at sunset](docs/screens/canyon.webp)](docs/screens/canyon.webp) |
+
+## Alpine sprints
+
+Choose **T** during free drive, tap **Alpine sprints** on the starting HUD or open **Esc → Alpine sprints**. All six courses are available immediately. Select **Foothill weave** for a first run. Your clock starts on the throttle.
+
+| [![Through the first gate at the grain elevators](docs/screens/ui/sprint.jpg)](docs/screens/ui/sprint.jpg) | [![Medal, gate totals, clock and bonuses](docs/screens/ui/medal.jpg)](docs/screens/ui/medal.jpg) |
+| :--- | :--- |
+| Aim the centre of the car between the flags. Amber gates also require the speed shown above the map. | Continue to the next sprint, try again with **Esc** or return to free drive at your current location. |
+
+A centre hit removes half a second. Consecutive hits add another 0.15 s per gate up to 0.60 s per hit. Missing adds 3 s and falling short of an amber speed target adds 2 s. Both break the streak. The results include penalties and bonuses. Each car has separate personal bests.
+
+Sprints keep traffic and cruise control off. In free drive, pass cleanly within 35 seconds of your last overtake to build a streak. A collision or repair resets it.
 
 ## Instruments
 
-| [![Loading the foothills with the red Surge R](docs/screens/ui/loading.jpg)](docs/screens/ui/loading.jpg) | [![Pause menu at the wildlife crossing](docs/screens/ui/pause.jpg)](docs/screens/ui/pause.jpg) |
+| [![Loading the foothills with the red Kairo S](docs/screens/ui/loading.jpg)](docs/screens/ui/loading.jpg) | [![Pause menu at the start](docs/screens/ui/pause.jpg)](docs/screens/ui/pause.jpg) |
 | :--- | :--- |
 | **On the way in** · Nine in-game photographs follow the route west. The bar tracks game loading, so you can drive as soon as the road is ready. | **On the road** · The top left shows your stage, next destination and distance. The red line on the map shows the road ahead. |
 
 Watch the white needle on the tachometer. The red arc turns amber near the rev limit. With paddle shifting enabled, the gear indicator also changes colour when it’s time to shift up. For a clearer view, choose **Settings → View → Instruments → Minimal** or press **H** to hide the HUD.
 
+**Display refresh** defaults to **Monitor** in **Esc → Settings → Video → Frame limit**. The game presents each available browser frame during active driving and interpolates motion between 120 Hz simulation steps. Try **Show FPS** on your display. Use the optional 60 or 30 FPS caps to reduce load. Older saves set to 60 FPS switch to Monitor once. Re-selecting 60 FPS saves that choice.
+
 ## Garage
 
 [![The live garage in Canadian Rocky Racer](docs/screens/ui/garage.jpg)](https://alex-unnippillil.github.io/rockycar/)
 
-Press **Esc → Garage**. Use **← / →** to swap cars, then drag the preview or press **C** to see the other side. Pick a paint swatch or open **Customise** for liveries, finishes, wheels and [provincial plates](docs/PLATES.md). [Preview the night garage](docs/screens/ui/customise.jpg).
+Press **Esc → Garage**. Use **← / →** to swap cars, then drag the preview or press **C** to see the other side. Pick a paint swatch or open **Customise** for liveries, finishes, wheels and [provincial plates](docs/PLATES.md). [Preview the trim options](docs/screens/ui/customise.jpg).
 
-| Veylan | Engine | Power | Weight | Top speed |
+| Raven | Engine | Power | Weight | Top speed |
 | --- | --- | ---: | ---: | ---: |
-| **Surge R** · starter | Naturally aspirated V10 | 702 hp | 1,430 kg | 335 km/h |
-| Larch 6S | Twin-turbo flat six | 518 hp | 1,510 kg | 305 km/h |
-| Boreal 82 | Turbocharged V6 | 362 hp | 1,150 kg | 278 km/h |
+| **Kairo S** · starter | Naturally aspirated V10 | 702 hp | 1,430 kg | 335 km/h |
+| Aster GT | Twin-turbo flat six | 518 hp | 1,510 kg | 305 km/h |
+| Strix RS | Turbocharged V6 | 362 hp | 1,150 kg | 278 km/h |
 
-**Try the same bend in each car.** The Surge R builds cornering force fastest. The Larch 6S shares engine braking across both axles, while the rear-drive Boreal 82 takes a little longer to settle into a turn. Lift off before the bend, make one smooth steering input and feed the throttle back in as you unwind the wheel.
+The [Aster GT](docs/screens/ui/aster.jpg) has a long glass roof, raised rear quarters and a moving wing. The Kairo S uses a lower canopy, exposed V10 cover, a low rear lip and three-blade lights. The [Strix RS](docs/screens/ui/strix.jpg) has a roof intake, wide arches, mud flaps and a high rear wing.
 
-The [customisation screen](docs/screens/ui/customise.jpg) saves paint and trim for each car. Your plate follows you across the garage. Look for the Elora Touring, Torva Q4 and Niska Cargo in local traffic.
+**Try the same bend in each car.** The Kairo S builds cornering force fastest. The Aster GT shares engine braking across both axles, while the rear-drive Strix RS takes a little longer to settle into a turn. Lift off before the bend, make one smooth steering input and feed the throttle back in as you unwind the wheel.
+
+The [customisation screen](docs/screens/ui/customise.jpg) saves paint and trim for each car. Your plate follows you across the garage. Look for the Taiga Estate, Atlas 4X and Orion Van in local traffic.
 
 ## Controls
 
@@ -51,6 +67,7 @@ The [customisation screen](docs/screens/ui/customise.jpg) saves paint and trim f
 | `[` / `]` | Signal left or right for three flashes. Press again to cancel. |
 | Space | Handbrake |
 | V | Toggle cruise control in free drive |
+| T | Choose an Alpine sprint during free drive |
 | Z / X | Shift down / up in paddle mode |
 | Q / E / B | Look left / right / behind |
 | H | Toggle the HUD |
@@ -70,10 +87,10 @@ Under **Settings → View**, choose lighting, season and weather. Choose **Chang
 
 | Start | Stage | Suggested stop |
 | ---: | --- | --- |
-| 0 km | Calgary Foothills | Ranch fences and Jumpingpound Creek |
+| 0 km | Calgary Foothills | Paired grain bins and Jumpingpound Creek |
 | 4 km | Kananaskis and Canmore | Falls and Bow River truss |
-| 8 km | Banff and Bow Valley | Planted crossing near 9.46 km |
-| 12 km | Lake Louise and Continental Divide | Lake overlook near 14.23 km |
+| 8 km | Banff and Bow Valley | [Bow Valley docks](docs/screens/boats.webp) near 8.78 km, then a [freight crossing](docs/screens/river.webp) at 9.12 km |
+| 12 km | Lake Louise and Continental Divide | [Fire lookout](docs/screens/lookout.webp) at 12.03 km and lake overlook near 14.23 km |
 | 16 km | Yoho and Golden | Gondola and Kicking Horse Canyon |
 | 20 km | Rogers Pass and Revelstoke | Snow sheds and the Columbia valley |
 
@@ -125,6 +142,7 @@ node tools/check-bridges.mjs
 node tools/check-tunnels.mjs
 npm run portable
 npm run verify:rockies
+node tools/check-sprints.mjs
 node tools/check-rockies.mjs --live
 ```
 

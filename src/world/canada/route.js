@@ -27,6 +27,17 @@ export const sheds=[20312,22162]
 export const ranches=[112,329,1182,1840,2654,3608]
 export const cabins=[8410,9790,12346,15548,21815,23380,23883,23941,24015]
 export const pads=[...ranches,...cabins]
+export const granaries=[[81,-22],[354,26],[1210,19],[1876,-23],[2694,26],[3571,-22]]
+export const fireTowers=[[5632,19],[9539,24],[12031,19],[16862,21],[20277,16],[23202,21]]
+export const marinas=[8779,12635,13945,14590,15662,17251,23454]
+export const railStations=[9124,17988]
+
+// Keep the foundations and the approach from the road free of tree trunks.
+export function landmarkClearing(d,l){
+  if(l<0&&l> -47&&marinas.some(at=>d>at-52&&d<at+25))return true
+  if(l>0&&l<33&&fireTowers.some(([at])=>d>at-36&&d<at+12))return true
+  return granaries.some(([at,x])=>Math.abs(at-d)<13&&Math.abs(l-x)<10)
+}
 // Banks expressed as positive distances to the left of the centreline.
 // Bridge decks and abutments retain their original survey.
 export const reaches=[

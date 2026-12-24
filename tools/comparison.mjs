@@ -17,19 +17,21 @@ const field=[
  ['ranch',69,'Foothills','A ranch at the start','Power lines follow the westbound road above timber fences.'],
  ['falls',4040,'Falls','Kananaskis Falls','Water tumbles into the creek beside the right shoulder.'],
  ['bow',5946,'Bow River','Steel over turquoise water','An elevated view of the original truss and the new riverbed.'],
- ['river',9110,'Railway','Bow Valley crossing','The rail line runs beneath the stone arches.'],
+ ['river',9110,'Railway','Bow Valley crossing','A freight train passes beneath the stone arches.'],
  ['wildlife',9420,'Overpass','The wildlife crossing','A planted deck carries the tree line over both lanes.'],
  ['autumn',11900,'Autumn','Larch season','Warm foliage catches the afternoon sun.'],
  ['lake',14302,'Lake Louise','High above Lake Louise','The raised photo camera looks over the car toward the glacial lake.'],
  ['divide',15926,'Divide','Across the Divide','Westbound traffic passes the British Columbia marker.'],
  ['night',16248,'Night','Yoho after dark','Headlamps pick out the tunnel approach and the double yellow lines.'],
- ['snow',17168,'Snow','Winter in the high pass','Heavy snowfall with the Surge R under the moving gondola.'],
- ['cockpit',17404,'Cockpit','From the driver’s seat','The Boreal 82 on a clear afternoon, with its rotating instruments and working mirrors.'],
+ ['snow',17168,'Snow','Winter in the high pass','Heavy snowfall with the Kairo S under the moving gondola.'],
+ ['cockpit',17404,'Cockpit','From the driver’s seat','The Strix RS on a clear afternoon, with its rotating instruments and working mirrors.'],
  ['canyon',17904,'Canyon','Kicking Horse Canyon','Low sunlight reaches the elevated bridge as the valley narrows.'],
  ['shed',20259,'Snow shed','Avalanche gallery','The first covered section is just ahead in the trees.'],
  ['fog',20762,'Fog','Mountain fog','Low cloud reduces visibility over the cable-stayed crossing.'],
  ['rain',4102,'Rain','Rain along the creek','Heavy rain in the hood camera as the road passes the cascade.'],
- ['finish',23835,'Revelstoke','Sunset in Revelstoke','The Boreal 82 rounds the final bend in sunset light.']
+ ['boats',8775,'Docks','Bow Valley moorings','Two small sailing boats share a timber float below the bend.'],
+ ['lookout',12025,'Lookout','Timber lookout','A red-roofed fire tower overlooks the approach to Lake Louise.'],
+ ['finish',23835,'Revelstoke','Sunset in Revelstoke','The Strix RS rounds the final bend in sunset light.']
 ].map(([id,d,tag,title,note])=>[d,title,note,id+'.webp',null,tag])
 const template=await readFile('docs/viewer.template.html','utf8')
 const logo=(await readFile('index.html','utf8')).match(/<div class="brand">(<svg.*?<\/svg>)/)[1]
@@ -66,7 +68,7 @@ if(process.argv.includes('--check')){
     }
     return frames
    })
-   assert.equal(count,32)
+   assert.equal(count,34)
    await page.click('[data-part="0"]')
    assert.equal(await page.locator('#swipe').inputValue(),'0')
    await page.click('[data-part="50"]')

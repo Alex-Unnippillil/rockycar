@@ -6,14 +6,17 @@ import {makeGrip} from './cockpit-hands.js'
 // The steering wheel uses the same pivot, inclination and reduction as the
 // moving column in the first-person model.
 export const cabins=[
-  {rail:[.785,.416,1.233,.876],rake:[.719,1.515,1.541,3.095],helm:[.813,-.306,.272,9.52],rest:.132},
-  {rail:[.734,.487,1.159,.835],rake:[.754,1.198,1.931,3.126],helm:[.805,-.296,.233,7.37],rest:.112},
-  {rail:[.741,.345,1.199,.825],rake:[.667,1.057,1.826,2.046],helm:[.803,-.318,.321,10.8],rest:.093}
+  // pane contains the edge of the tint mask, its slope, and the rear
+  // glass curvature. The Kairo wraparound pillars slope less than the doors.
+  {rail:[.786,.346,1.294,.876],pane:[.684,.346,0],rake:[.725,1.706,1.468,1.002],helm:[.813,-.306,.272,9.52],rest:.132},
+  {rail:[.726,.704,1.159,.835],pane:[.641,.516,5.23],rake:[.760,1.322,1.815,2.09],helm:[.805,-.296,.233,7.37],rest:.112},
+  {rail:[.748,.245,1.252,.825],pane:[.646,.245,0],rake:[.679,1.165,1.712,1.478],helm:[.803,-.318,.321,10.8],rest:.093}
 ]
 
 export function attachCabin(params,id){
-  const {rail,rake,helm,rest}=cabins[id]
+  const {rail,rake,pane,helm,rest}=cabins[id]
   const [y,z,angle,ratio]=helm
+  params.cabinPane={value:new Vector3(...pane)}
   params.cabinRail={value:new Vector4(...rail)}
   params.cabinRake={value:new Vector4(...rake)}
   params.cabinColumn={value:new Vector4(y,z,Math.tan(angle),rest)}
@@ -55,6 +58,7 @@ export function attachCabin(params,id){
 export const glazing=/*glsl*/`
 uniform mat4 modelMatrix;
 #ifndef LITE
+uniform vec3 cabinPane;
 uniform vec4 cabinRail, cabinRake, cabinColumn, cabinMotion;
 uniform vec4 cabinLeft, cabinRight, cabinReach;
 #endif
@@ -134,6 +138,14 @@ vec3 farWindow(vec3 p,vec3 ray,vec3 view){
              /max(.001,abs(ray.x)+cabinRail.y*ray.y);
   float end=(edge-sign(ray.z)*p.z-slope*(p.y-1.))
             /max(.001,abs(ray.z)+slope*ray.y);
+  if(back&&cabinPane.z>0.){
+    // Solve z + slope*y + curvature*y^2 = edge along the transmitted ray.
+    float y=p.y-1.,a=cabinPane.z*ray.y*ray.y;
+    float b=ray.z+(slope+2.*cabinPane.z*y)*ray.y;
+    float c=edge-p.z-y*(slope+cabinPane.z*y);
+    float root=sqrt(max(0.,b*b+4.*a*c));
+    end=b<0.?(root-b)/max(.00001,2.*a):2.*c/max(.00001,root+b);
+  }
   vec3 q=p+clamp(min(side,end),.055,3.)*ray;
   float h=cabinRail.z;
   float margin;
@@ -177,7 +189,7 @@ void glove(vec3 p,vec3 d,vec4 frame,float depth,float side,inout vec2 hit,inout 
 }
 
 // Signed distance to the hoop centreline in its rotating frame.
-// The Larch bottom flattens over the last 18 mm. Fit the Surge's
+// The Aster bottom flattens over the last 18 mm. Fit the Kairo's
 // asymmetric superellipse with a fourth power and a corner correction.
 float hoop(vec2 at,bool vintage,bool track){
   if(track){
@@ -257,11 +269,11 @@ void cabinParts(vec3 p,vec3 d,bool vintage,bool track,inout vec2 hit,inout vec3 
       }
     }
   }
-  // Passenger-side instrument on the Larch, twin gauges in the classic.
+  // Passenger-side instrument on the Aster, twin gauges in the classic.
   if(!track)cushion(p-vec3(.014,.773,-.694),d,vec3(vintage?.112:.051,.078,.096),12.,hit,uvw);
 
   // Suspended mirror and stem. The exterior roof pressing constrains
-  // its mounting height, especially under the Surge's lower header.
+  // its mounting height, especially under the Kairo's lower header.
   float z=d.z-.228*d.x;
   if(abs(z)>.04){
     float t=(-.236-p.z+.228*(p.x+.047))/z;

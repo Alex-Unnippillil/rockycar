@@ -24,7 +24,8 @@ try{
         function overlap(a,b){
           return a?.width&&b?.width&&a.bottom>b.top+1&&a.right>b.left+1&&b.bottom>a.top+1&&b.right>a.left+1
         }
-        for(const name of ['pause','settings','route','lookouts','workshop','garage','controls','race','trial','photo','restart']){
+        app.menu.sprintIndex=5
+        for(const name of ['pause','settings','route','lookouts','workshop','garage','controls','sprints','sprintInfo','race','trial','photo','restart']){
           app.menu.show(name)
           for(const el of document.querySelectorAll('.row,.panel,.hints,h1,.specTitle,.vehiclePicker,.settingTabs,.panel .brand')){
             const r=el.getBoundingClientRect()

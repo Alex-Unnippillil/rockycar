@@ -1,9 +1,9 @@
-"""VeylanRoad / Canadian highway traffic. Geometry only, distances in metres.
+"""RavenRoad / Canadian highway traffic. Geometry only, distances in metres.
 
 From the project directory:
     blender -b --factory-startup --threads 1 --python-exit-code 1 --python art/roadfleet.py
 
-The default build creates VeylanRoad.blend with poseable linked wheels and
+The default build creates RavenRoad.blend with poseable linked wheels and
 the three game-ready STR1 packets. Add "-- dry" to verify topology, counts
 and packaging without writing any files. "-- 4 dry" isolates the crossover.
 "-- dry survey" checks trim seating and lamp exposure. "-- validate" reopens
@@ -33,10 +33,10 @@ DRY='dry' in ARGS
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.preferences.filepaths.save_version=0
 SCENE=bpy.context.scene
-SCENE.name='VeylanRoad · Carrozzeria'
+SCENE.name='RavenRoad · Carrozzeria'
 SCENE.unit_settings.system='METRIC'
 
-# Same nineteen STR1 surface tags as the Veylan workshop and motor.js.
+# Same nineteen STR1 surface tags as the Raven workshop and motor.js.
 BODY,GLASS,BLACK,DARK,SILVER,CHROME,RUBBER,RED,STOP,TAIL,LAMP,ENAMEL,PRINT,AMBER,WEAVE,ALLOY,BRAKE,STEEL,TRIM=range(19)
 FINISH=[
     ('Coach enamel',(.13,.25,.32),.75,.22),
@@ -251,28 +251,28 @@ class Stamp:
         self.gap=(.057,.087,.066)[i]
         self.roof=(1.473,1.647,1.742)[i]
         self.r0,self.r1,self.f1,self.f0=(
-          (-2.116,-1.654,.146,.956),
-          (-2.224,-1.736,.233,1.106),
-          (-2.141,-2.015,.516,.978))[i]
-        self.side_slope=(.197,.176,.093)[i]
-        self.shoulder=(.074,.089,.056)[i]
-        self.round=(.081,.087,.055)[i]
-        self.crown=(.042,.057,.044)[i]
+          (-2.116,-1.436,.198,.978),
+          (-2.224,-1.904,.348,1.148),
+          (-2.141,-1.973,.656,1.054))[i]
+        self.side_slope=(.192,.107,.058)[i]
+        self.shoulder=(.092,.072,.069)[i]
+        self.round=(.119,.051,.084)[i]
+        self.crown=(.061,.034,.031)[i]
         self.pillars=(
             (-1.84,-1.753,-1.303,-1.24,-1.163,-1.127,-.456,-.405,-.314,-.273,.714,.811),
             (-1.96,-1.878,-1.411,-1.337,-1.249,-1.21,-.439,-.396,-.314,-.271,.852,.953),
             (-2.046,-1.979,-1.724,-1.459,-1.115,-.786,-.563,-.408,-.309,-.275,.756,.865))[i]
         self.rise=(
-            [(self.low,1.004),(self.r0,1.039),(-1.715,1.053),(-1.25,1.036),(-.433,.988),
+            [(self.low,1.004),(self.r0,1.039),(-1.715,1.053),(-1.25,1.036),(-.433,1.021),
              (.316,.979),(.956,.968),(1.344,.935),(1.789,.867),(2.07,.805),(self.high,.748)],
-            [(self.low,1.114),(self.r0,1.131),(-1.937,1.14),(-1.392,1.115),(-.686,1.085),
+            [(self.low,1.114),(self.r0,1.131),(-1.937,1.14),(-1.392,1.115),(-.686,1.13),
              (.489,1.057),(1.106,1.063),(1.557,1.021),(1.964,.969),(2.155,.949),(self.high,.884)],
-            [(self.low,1.017),(self.r0,1.038),(-1.761,1.033),(-.342,1.02),(.978,1.018),
+            [(self.low,1.017),(self.r0,1.038),(-1.761,1.114),(-.342,1.087),(.978,1.018),
              (1.305,.999),(1.721,.947),(2.085,.915),(self.high,.867)])[i]
         self.sweep=(
             [(self.low,.905),(-2.086,.95),(-1.705,.98),(-1.333,.986),(-.95,.972),
-             (-.371,.952),(.418,.948),(.945,.965),(1.302,.976),(1.704,.961),(1.948,.934),(self.high,.87)],
-            [(self.low,.966),(-2.042,.996),(-1.48,1.012),(-1.116,1.009),(-.586,.994),(.67,.996),
+             (-.371,.926),(.418,.927),(.945,.965),(1.302,.976),(1.704,.961),(1.948,.934),(self.high,.87)],
+            [(self.low,.966),(-2.042,.996),(-1.48,1.012),(-1.116,1.009),(-.586,1.023),(.67,1.019),
              (1.306,1.012),(1.807,1.001),(2.127,.968),(self.high,.928)],
             [(self.low,.893),(-2.065,.924),(-1.371,.944),(-.966,.937),(-.391,.927),(.451,.927),
              (1.303,.94),(1.83,.928),(2.068,.904),(self.high,.864)])[i]
@@ -524,6 +524,7 @@ def horizontal(part,plane,w,z,k,width,mat,d,n=10):
 
 # Cast tailgate lettering.
 GLYPHS={
+ 'X':('06 40','00 46'),
  'T':('06 46','26 20'),'N':('00 06 40 46',),'K':('00 06','46 03 40',),
  'L':('06 00 40',),'V':('06 03 20 43 46',),
  'A':('00 04 26 44 40','02 42'),'I':('20 26',),
@@ -690,7 +691,7 @@ def pipe(part,face,s,x,z,rx,rz,square=False):
     part.face(rings[-1],DARK)
 
 def elora(body,nose,tail):
-    grille=Part('20 · Elora air intakes')
+    grille=Part('20 · Taiga air intakes')
     panel(grille,nose,[(.75,.185,.008),(.833,.206,.014),(.772,.232,.005)],
           [BLACK,ALLOY],.023,18)
     panel(grille,nose,[(.521,.235,.004),(.485,.345,.015),(.407,.462,.009)],DARK,.018)
@@ -711,7 +712,7 @@ def elora(body,nose,tail):
             line([(.545-.003*k,y),(.68,y+.009),(.788+.014*k,y+.03)],.021,STEEL)
         line([(.452,.444),(.559,.49),(.698,.503),(.798,.491)],.014,SILVER)
     grille.build(False)
-    lights=Part('21 · Elora projector and day blades')
+    lights=Part('21 · Taiga projector and day blades')
     for s in (-1,1):
         def line(points,w,m,d):strip(lights,nose,[(s*x,z) for x,z in points],w,m,d)
         shape=[(.372,.612,.655),(.453,.577,.669),(.565,.572,.678),(.681,.582,.696),
@@ -726,7 +727,7 @@ def elora(body,nose,tail):
                  .017,LAMP if k==0 else SILVER,.037)
         line([(.796,.653),(.833,.671)],.016,AMBER,.04)
     lights.build()
-    hatch=Part('30 · Elora liftgate and matrix lights')
+    hatch=Part('30 · Taiga liftgate and matrix lights')
     panel(hatch,tail,[(.437,.737,.027),(.756,.782,.067),(.752,.854,.036)],BLACK,.016,24)
     horizontal(hatch,tail,.468,.843,.02,.006,RED,.021)
     for s in (-1,1):
@@ -746,7 +747,7 @@ def elora(body,nose,tail):
     shield(hatch,tail,0,.804,.062,.032)
     horizontal(hatch,tail,.233,.596,.008,.014,CHROME,.021)
     hatch.build()
-    bumper=Part('31 · Elora valance')
+    bumper=Part('31 · Taiga valance')
     panel(bumper,tail,[(.729,.19,.015),(.805,.259,.017),(.793,.328,.04)],TRIM,.024,20)
     horizontal(bumper,tail,.752,.331,.033,.013,SILVER,.029)
     for s in (-1,1):
@@ -758,7 +759,7 @@ def elora(body,nose,tail):
     bumper.build(sharp=.691)
 
 def torva(body,nose,tail):
-    grille=Part('20 · Torva slotted mask')
+    grille=Part('20 · Atlas slotted mask')
     panel(grille,nose,[(.428,.418,.025),(.568,.516,.046),(.609,.676,.038),
                       (.591,.796,.038),(.514,.848,-.005)],BLACK,.02,16)
     for s in (-1,1):
@@ -771,7 +772,7 @@ def torva(body,nose,tail):
             line([(x-.017,.461+.023*max(0,k-2)),(x+.012,.58),(x+.04,.812)],.008,STEEL,.033)
     shield(grille,nose,0,.658,.102,.041)
     grille.build(False)
-    lights=Part('21 · Torva two-storey optics')
+    lights=Part('21 · Atlas two-storey optics')
     for s in (-1,1):
         def line(points,w,m,d=.036):strip(lights,nose,[(s*x,z) for x,z in points],w,m,d)
         ribbon(lights,nose,s,[(.619,.787,.838),(.725,.751,.854),(.853,.755,.869),
@@ -787,7 +788,7 @@ def torva(body,nose,tail):
             cartridge(lights,nose,.742*s,.61-.107*k,.041,.034,1.42)
         line([(.658,.433),(.753,.431),(.815,.445)],.023,SILVER)
     lights.build()
-    chin=Part('22 · Torva lower shield')
+    chin=Part('22 · Atlas lower shield')
     panel(chin,nose,[(.793,.217,.024),(.936,.294,.026),(.907,.377,.021),(.778,.406,.011)],
           [TRIM,ALLOY,TRIM],.026,22)
     panel(chin,nose,[(.534,.219,.018),(.637,.282,.054),(.563,.329,.015)],[STEEL,SILVER],.036)
@@ -798,7 +799,7 @@ def torva(body,nose,tail):
         stripe=[(.65,.329),(.746,.348),(.872,.354)]
         strip(chin,nose,[(x*s,z) for x,z in stripe],.032,LAMP,.04)
     chin.build(False)
-    hatch=Part('30 · Torva tailgate optics')
+    hatch=Part('30 · Atlas tailgate optics')
     panel(hatch,tail,[(.647,.808,.007),(.703,.872,.02),(.594,.983,-.015)],BLACK,.014,16)
     shield(hatch,tail,0,.898,.075,.024)
     for s in (-1,1):
@@ -814,7 +815,7 @@ def torva(body,nose,tail):
         line([(.255,.682),(.395,.676),(.563,.686)],.011,SILVER,.016)
     horizontal(hatch,tail,.206,.635,.003,.03,BLACK,.019)
     hatch.build()
-    lower=Part('31 · Torva rear protection')
+    lower=Part('31 · Atlas rear protection')
     panel(lower,tail,[(.771,.221,.028),(.877,.307,.029),(.9,.396,.075),(.815,.427,.094)],
             [BLACK,TRIM,ALLOY],.023,22)
     panel(lower,tail,[(.524,.236,.012),(.654,.29,.066),(.557,.363,.016)],[STEEL,SILVER],.034)
@@ -828,7 +829,7 @@ def torva(body,nose,tail):
     lower.build(False)
 
 def niska(body,nose,tail):
-    grille=Part('20 · Niska radiator')
+    grille=Part('20 · Orion radiator')
     panel(grille,nose,[(.522,.527,.008),(.552,.636,.001),(.54,.787,-.006)],BLACK,.018,12)
     for j in range(7):
         horizontal(grille,nose,.528,.549+.036*j,.002,.013,CHROME,.025)
@@ -839,7 +840,7 @@ def niska(body,nose,tail):
             strip(grille,nose,[(s*x,.536),(s*x,.777)],.011,STEEL,.021)
     shield(grille,nose,0,.649,.071,.036)
     grille.build()
-    lights=Part('21 · Niska sealed beams')
+    lights=Part('21 · Orion sealed beams')
     for s in (-1,1):
         x,z=.701*s,.676
         optics(lights,nose,x,z,1.,1.,((.14,BLACK,-.002),(.139,BLACK,.018),(.132,BLACK,.026),
@@ -863,7 +864,7 @@ def niska(body,nose,tail):
                 for k in range(3):
                     strip(part,face,[(s*.111,.216+.022*k),(s*.356,.218+.022*k)],.014,DARK,.017)
         part.build(sharp=.72)
-    rear=Part('30 · Niska combination lamps')
+    rear=Part('30 · Orion combination lamps')
     for s in (-1,1):
         x=.812*s
         flange(rear,tail,rect(x,.784,.137,.338,.023),BLACK,.024,TRIM,.028)
@@ -875,7 +876,7 @@ def niska(body,nose,tail):
         flange(rear,tail,rect(x,.692,.106,.007),SILVER,.034)
     pipe(rear,tail,-1,.576,.261,.047,.047)
     rear.build(sharp=.77)
-    cargo=Part('31 · Niska split rear doors')
+    cargo=Part('31 · Orion split rear doors')
     for s in (-1,1):
         def line(points,w,m,d=.016):strip(cargo,tail,[(s*x,z) for x,z in points],w,m,d)
         line([(.025,.627),(.586,.629),(.652,.648),(.681,.717),(.681,.945),(.671,1.021),
@@ -899,13 +900,13 @@ def identity(body,tail):
     i=body.i
     part=Part('34 · Tailgate lettering')
     x,z,w,h=((0,.674,.324,.039),(0,.737,.364,.041),(.361,.854,.181,.036))[i]
-    text=('ELORA','TORVA','NISKA')[i]
+    text=('TAIGA','ATLAS','ORION')[i]
     for j,c in enumerate(text):
         for trail in GLYPHS[c]:
             glyph=[(x+(j-2)*w*.2+(int(v[0])-2)*w*.03,z+(int(v[1])-3)*h/6) for v in trail.split()]
             strip(part,tail,glyph,.006 if i!=2 else .0045,CHROME,.019)
     if i==1:
-        for j,c in enumerate('Q4'):
+        for j,c in enumerate('4X'):
             for trail in GLYPHS[c]:
                 glyph=[(.537+j*.059+(int(v[0])-2)*.011,.615+(int(v[1])-3)*.008)
                        for v in trail.split()]
@@ -979,6 +980,22 @@ def roof(body):
         start=top(0,y,-.002)
         block(rails,start,(.078,.149,.025),BLACK)
         beam(rails,top(0,y-.036,.006),top(0,y+.024,.064),.041,.033,BODY)
+    # Twin roof bars with projecting feet and exposed black end caps.
+    if i==0:
+        for y in (-1.084,-.091):
+            z=top(.599,y,.072)[2]
+            block(rails,(0,y,z),(1.381,.058,.023),ALLOY)
+            for s in (-1,1):
+                block(rails,(s*.599,y,z-.019),(.078,.084,.055),BLACK)
+                block(rails,(s*.687,y,z),(.028,.063,.029),BLACK)
+    if i==1:
+        # Slatted expedition basket on the factory cross rails.
+        for x in (-.584,-.292,0,.292,.584):
+            block(rails,(x,-.72,1.737),(.048,1.606,.032),BLACK)
+        for side in (-1,1):
+            block(rails,(side*.584,-.72,1.779),(.046,1.622,.026),ALLOY)
+            for y in (-1.48,-.74,.04):block(rails,(side*.584,y,1.754),(.043,.051,.068),BLACK)
+            block(rails,(0,-.72+side*.786,1.779),(1.165,.047,.026),ALLOY)
     rails.build(sharp=.76)
     if i==2:return
 
@@ -1397,12 +1414,24 @@ def assembly(body,root,pressings,wheels):
 
 def build(index):
     global palette,batch
-    root=collection(SCENE.collection,'Veylan '+NAMES[index])
+    root=collection(SCENE.collection,'Raven '+NAMES[index])
     root.color_tag=('COLOR_05','COLOR_02','COLOR_03')[index]
     palette=finishes(index)
     batch=pressings=collection(root,NAMES[index]+'  /  Body')
     body=Stamp(index)
     detail(body)
+    # Two-piece lower rub strip. The delivery van gets pressed panels,
+    # the crossover gets a structural step below the cabin.
+    trim=Part('18 · Sill cladding')
+    for s in (-1,1):
+        if index==1:
+            block(trim,(s*.981,-.09,.253),(.126,1.72,.078),BLACK)
+            block(trim,(s*1.036,-.09,.273),(.025,1.66,.019),STEEL)
+        if index==2:
+            side=Surface(body,0,s)
+            for z in (.695,.756,.817):
+                strip(trim,side,[(y,z) for y in seq(-1.858,-.563,9)],.025,TRIM,.015)
+    trim.build(False)
     batch=wheels=collection(root,NAMES[index]+'  /  Wheel')
     wheel(body)
     shell,n=packet(pressings)
@@ -1418,12 +1447,12 @@ def build(index):
     return data
 
 def workshop():
-    guide=bpy.data.texts.new('VeylanRoad · Scene guide')
-    guide.write("""VEYLAN   /   ROAD FLEET
+    guide=bpy.data.texts.new('RavenRoad · Scene guide')
+    guide.write("""RAVEN   /   ROAD FLEET
 
-Elora Touring   /   A long-roof sports estate with a glazed roof.
-Torva Q4        /   A high-clearance alpine crossover with a cargo rack.
-Niska Cargo   /   A vintage delivery van with split rear doors.
+Taiga Estate   /   A long-roof sports estate with a glazed roof.
+Atlas 4X        /   A high-clearance alpine crossover with a cargo rack.
+Orion Van   /   A vintage delivery van with split rear doors.
 
 The model origins are in metres. Forward is +Y. Each empty at the root of
 a vehicle moves that entire car. Pitch and roll the sprung body separately.
@@ -1449,7 +1478,7 @@ art/roadfleet.py and run the Blender command given at the top of the script.
     SCENE.render.threads_mode='FIXED'
     SCENE.render.threads=1
     bpy.context.view_layer.update()
-    bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/'art'/'VeylanRoad.blend'),compress=True)
+    bpy.ops.wm.save_as_mainfile(filepath=str(ROOT/'art'/'RavenRoad.blend'),compress=True)
 
 def main():
     variants=sorted({int(a)-3 for a in ARGS if a.isdigit()}) or [0,1,2]
@@ -1483,12 +1512,12 @@ def steering_clearance(name,skin,hub,axle,scale,wheel,triangles):
 def validate():
     """Reopen the authored workshop, then compare its vertices to the STR1 files."""
     from mathutils.kdtree import KDTree
-    bpy.ops.wm.open_mainfile(filepath=str(ROOT/'art'/'VeylanRoad.blend'),load_ui=False,use_scripts=False)
+    bpy.ops.wm.open_mainfile(filepath=str(ROOT/'art'/'RavenRoad.blend'),load_ui=False,use_scripts=False)
     bpy.context.view_layer.update()
     assert not bpy.data.libraries
     assert len(bpy.context.scene.collection.children)==3
     assert not bpy.data.cameras
-    assert 'VeylanRoad · Scene guide' in bpy.data.texts
+    assert 'RavenRoad · Scene guide' in bpy.data.texts
     def reference(buf,start):
         n,k=struct.unpack_from('<II',buf,start)
         v=np.frombuffer(buf,dtype='<i2',offset=start+8,count=n*8).reshape(n,8)
@@ -1506,7 +1535,7 @@ def validate():
         assert error<.00008,error
         return round(error*1000,4)
     for i,name in enumerate(NAMES):
-        group=bpy.data.collections['VeylanRoad '+name]
+        group=bpy.data.collections['RavenRoad '+name]
         base=bpy.data.objects[group.name]
         assert len(group.children)==5
         raw=(ROOT/'public'/'models'/base['Game model']).read_bytes()

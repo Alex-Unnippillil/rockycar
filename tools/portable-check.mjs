@@ -88,6 +88,6 @@ for(const n of nodes){
   URL.revokeObjectURL(src)
 }
 delete globalThis.__stradaFiles
-assert.equal(asset('./models/surge-r.car'),'./models/surge-r.car')
+assert.equal(asset('./models/kairo-s.car'),'./models/kairo-s.car')
 console.log('Portable loader verified. Files',nodes.length,'unpacked bytes',total,'installed bytes',metadata.size)
 console.log('SHA256',digest(html))

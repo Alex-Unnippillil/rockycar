@@ -11,7 +11,7 @@ node tools/crinale.mjs --check
 node tools/riva.mjs --check
 ```
 
-The three survey outputs have the suffix -ca. Relief needs FFmpeg with WebP encoding. Keep VITE_STRADA_WORLD unset during generation. Terrain changes require all three commands. Tree placement and sign clearances also affect Riva. The supplied vehicle and cockpit kits are retained. Only run tools/cockpit-layout.mjs and art/cockpit.py when intentionally revising the original vehicle survey in a disposable copy. No cockpit regeneration is needed for new route names.
+The three survey outputs have the suffix -ca. Relief needs FFmpeg with WebP encoding. Keep VITE_STRADA_WORLD unset during generation. Terrain changes require all three commands. Tree placement and sign clearances also affect Riva. The Raven model generators use the existing chassis survey. Regenerate the studio instrument layouts when changing their artwork. No cockpit regeneration is needed for new route names.
 
 ## English lettering
 
@@ -34,7 +34,7 @@ OUTPUT=docs/screens node tools/check-rockies.mjs --laps
 node tools/comparison.mjs --check
 ```
 
-The optional lake-west take is for review. The gallery uses eight reference frames, eight matching Canadian frames and 16 other Canadian scenes. The script produces docs/COMPARISON.html with relative paths and temp/Canadian-Rocky-Racer-Comparison.html with embedded WebP data. Keep docs/screens beside the first file. The second opens by itself.
+The optional lake-west take is for review. The gallery uses eight reference frames, eight matching Canadian frames and 18 other Canadian scenes. The script produces docs/COMPARISON.html with relative paths and temp/Canadian-Rocky-Racer-Comparison.html with embedded WebP data. Keep docs/screens beside the first file. The second opens by itself.
 
 ## Interface and loading screens
 
@@ -52,11 +52,11 @@ The loader uses the vector lockup in brand/rocky-racer.svg. Menus reuse the load
 
 The [GitHub Pages build](https://alex-unnippillil.github.io/rockycar/) runs in solo mode. Run `npm run build:pages` and publish only the contents of `dist/` at the root of the `gh-pages` branch. Keep the relative Vite asset paths, third-party notices, and `.nojekyll` file. Commit each new build on top of the previous deployment. Check the Pages workflow and verify the game from the public project URL after deployment.
 
-## Veylan workshop
+## Raven workshop
 
-The stable names and specifications live in `src/vehicles.json`. The first three records are playable. Numeric slots preserve the ordering of chassis data, cockpit instruments, traffic collision envelopes and ghosts. Keep the order when changing a display name. Saves use the stable ID and accept older numeric selections.
+The stable names and specifications live in `src/vehicles.json`. The first three records are playable. Numeric slots preserve the ordering of chassis data, cockpit instruments, traffic collision envelopes and ghosts. Keep the order when changing a display name. Saves use the stable ID and accept older numeric selections and legacy vehicle keys.
 
-From the repository root, run these steps in order to regenerate the fleet. The shipped kits were built with Blender 5.2. The two Python builders read the same vehicle keys as the JavaScript loader.
+From the repository root, run these steps in order to regenerate the fleet. The Raven bodies, fleet, lamp covers and cockpit scene were regenerated with Blender 4.3.2. The two Python builders read the same vehicle keys as the JavaScript loader.
 
 ```sh
 blender -b --factory-startup --threads 1 --python-exit-code 1 --python art/coachwork.py
@@ -65,9 +65,10 @@ node tools/coach-lod.mjs --write
 blender -b --factory-startup --threads 1 --python-exit-code 1 --python art/lampglass.py
 node tools/cockpit-layout.mjs
 blender -b --factory-startup --threads 1 --python-exit-code 1 --python art/cockpit.py
+blender -b --factory-startup --disable-autoexec --threads 1 --python-exit-code 1 --python tools/cockpit-readback.py
 node tools/inspect.mjs
 ```
 
-The first two steps regenerate `art/Veylan.blend`, `art/VeylanRoad.blend` and nine STR1 packets. Rebuild the chase camera index after a topology change. The tests check wing pin placement, brake and tyre geometry, normal winding and [plate mounts](PLATES.md). The inspector writes to the ignored `temp/inspection/` directory.
+The first two steps regenerate `art/Raven.blend`, `art/RavenRoad.blend` and nine STR1 packets. Rebuild the chase camera index after a topology change. Refit the rail and pane slopes in `src/glazing.js` when moving glass or changing the roof. Check all four window ray tests in `tests/glazing.test.js`. The tests check wing pin placement, brake and tyre geometry, normal winding and [plate mounts](PLATES.md). The inspector writes to the ignored `temp/inspection/` directory.
 
 The Pages build reuses the model loader. It compresses the starter, traffic, scenery, settlements and shore assets in groups. The two optional player cars load on demand. Every decoded file is checked against the production bytes before the build removes the loose copy from `dist/`.

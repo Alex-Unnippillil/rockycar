@@ -1,3 +1,5 @@
+import {Freight} from './world/canada/freight.js'
+import {GateMarkers} from './gate-markers.js'
 import {setCamera} from './world/inspector.js'
 import {canada,world} from './world/world-registry.js'
 import {Valley} from './world/canada/relief.js'
@@ -101,6 +103,8 @@ export class Renderer {
     this.camera.layers.enable(9) // Opaque foreground depth, main camera only
     this.stage=new T.Group()
     this.scene.add(this.stage)
+    this.flags=new GateMarkers()
+    this.scene.add(this.flags)
     this.chunks=new Map()
     this.bands=new RoadBands(this.stage)
     this.barriers=new BarrierMeshes()
@@ -149,7 +153,11 @@ export class Renderer {
     this.soil=new SoilView(this.u)
     this.sky=makeSky(this.u)
     this.scene.add(this.sky)
-    if(canada)this.valley=new Valley(this.scene,this.u)
+    if(canada){
+      this.valley=new Valley(this.scene,this.u)
+      this.freight=new Freight(this.u)
+      this.scene.add(this.freight)
+    }
     this.trails=new ContactTrails(this.scene,this.u)
     this.leaves=new Leaves(this.scene,this.u)
     this.precipitation=new Rainfall(this.scene,this.u)
@@ -430,9 +438,12 @@ export class Renderer {
         this.scene.add(car)
         cars.set(t,car)
       }
-      const a=heading(t.d)+(t.sign<0?Math.PI:0)+t.yaw
-      roadPoint(t.d,t.l,-.00117*t.l*t.l+.009,car.position)
-      car.rotation.set(Math.atan(grade(t.d))*t.sign,-a,Math.atan(bank(t.d))*t.sign,'YXZ')
+      const pose=s.visualTraffic?.get(t)
+      const blend=pose&&pose.frame===s.time
+      const d=blend?pose.station:t.d,l=blend?pose.x:t.l
+      const a=heading(d)+(t.sign<0?Math.PI:0)+(blend?pose.angle:t.yaw)
+      roadPoint(d,l,-.00117*l*l+.009,car.position)
+      car.rotation.set(Math.atan(grade(d))*t.sign,-a,Math.atan(bank(d))*t.sign,'YXZ')
       if(!car.data.lite){
         car.params.playerPos.value.copy(car.position)
         car.params.playerDir.value.set(Math.sin(a),0,-Math.cos(a))
@@ -595,6 +606,8 @@ export class Renderer {
     this.cascade.update(d,this.nature.density)
     this.observatory.update(d,time)
     this.timing.update(s)
+    this.flags.update(s)
+    this.freight?.update(d,time)
     this.porto?.update(d,time)
     this.wings.update(d,time)
     this.villages.update(d)

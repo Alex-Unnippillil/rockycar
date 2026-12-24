@@ -1,5 +1,15 @@
 # Canadian Rocky Racer verification
 
+## Raven fleet and Alpine sprints · 24 December 2026
+
+The Canadian suite passed 439 tests. The reference world passed 424 tests and skipped one Canada-only course check. The driving check completed 24,000 m with each car. The course check drove all 18 combinations of car and sprint in simulation. The route survey measured zero degrees of seam discontinuity. All 67 GLSL ES program pairs passed validation.
+
+The new full-detail Aster GT, Kairo S and Strix RS contain 116,914, 119,420 and 123,554 body triangles respectively. Their chase-camera index omits 36,773, 31,266 and 39,456 hidden triangles inside the validated camera region. The first-person model readback checked 146 editable cockpit labels. All 28 assets in the seven web geometry packs matched their source bytes.
+
+The offline loader verified all 83 embedded resources. In Chromium 158 with ANGLE SwiftShader, a live drive exercised the throttle, a jump to the wildlife crossing and a camera change. A separate run of `node tools/check-sprints.mjs` opened the offline edition, checked Monitor mode, cleared all eight Foothill weave gates, recorded the gold time, continued, retried and left for free drive. Both browser runs completed without outside HTTP requests. The menu tests checked 13 screens with touch and mouse input at nine sizes. Both gallery editions decoded all 34 frames.
+
+The display tests feed simulated callback intervals up to 240 Hz, including jitter and dropped frames. A real 240 Hz display and a hardware GPU are still needed for a frame-time benchmark. The vehicle and geometry comparisons below describe earlier builds.
+
 ## Driving and mountain update · 24 December 2026
 
 The same 11 views submitted **6.57% fewer triangles** in total, from 10,069,042 on `1f275c5` to 9,407,290 with the new trees and exhausts. The largest reduction was 18.35% at Lake Louise. The exhaust liners cost one extra player draw and 512 or 640 triangles, depending on the model. The new trees share the existing canopy batch. Vite reports 663.91 kB of compressed JavaScript, up from 659.33 kB.

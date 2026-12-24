@@ -4,14 +4,14 @@ import {canada,world} from './world/world-registry.js'
 import {asset} from './asset.js'
 export const plates=canada?world.landmarks.filter((_,i)=>[0,2,3,5,6,8,9,10,11].includes(i)).map(([,name],i)=>[i+1,world.name,name,i===0?.43:.5]):[
   [2,'Starting grid','Lago di Sera',.47],
-  [8,'Veylan Surge R','Passo delle Aquile',.73],
-  [5,'Veylan Larch 6S','Passo delle Aquile',.50],
-  [1,'Veylan Surge R','Passo delle Aquile',.42],
-  [3,'Veylan Larch 6S','Passo delle Aquile',.56],
-  [6,'Veylan Boreal 82','Passo delle Aquile',.50],
-  [7,'Veylan Surge R','Passo delle Aquile',.54],
-  [4,'Veylan Larch 6S','Passo delle Aquile',.57],
-  [9,'Veylan Surge R','Passo delle Aquile',.51]
+  [8,'Raven Kairo S','Passo delle Aquile',.73],
+  [5,'Raven Aster GT','Passo delle Aquile',.50],
+  [1,'Raven Kairo S','Passo delle Aquile',.42],
+  [3,'Raven Aster GT','Passo delle Aquile',.56],
+  [6,'Raven Strix RS','Passo delle Aquile',.50],
+  [7,'Raven Kairo S','Passo delle Aquile',.54],
+  [4,'Raven Aster GT','Passo delle Aquile',.57],
+  [9,'Raven Kairo S','Passo delle Aquile',.51]
 ]
 const key=world.key+'-plates'
 export function showPlates(loader){

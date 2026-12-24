@@ -1,7 +1,7 @@
 import {BufferGeometry,Float32BufferAttribute,Mesh,Uint8BufferAttribute} from 'three'
 
 // Right-side outlet centres and bore radii in millimetres, measured on
-// the STR1 shells. The Larch pipes follow the swept rear valance.
+// the STR1 shells. The Aster pipes follow the swept rear valance.
 export const outlets=[
   [[498.5,207,2235,35],[589.5,207,2223,35]],
   [[484,474,2368,64]],

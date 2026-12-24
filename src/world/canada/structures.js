@@ -1,18 +1,26 @@
 // Append fixed works to the existing 80 m road packets. Geometry is emitted
 // once per station, including when a deck straddles a chunk boundary.
-import {heading,altitude,terrainHeight,roadPoint,groundPoint,random,channel,bridges,ranges,tunnels,bank} from '../../route.js'
-import {ranches,crossings,sheds,cabins} from './route.js'
+import {heading,altitude,terrainHeight,roadPoint,sidePoint,groundPoint,random,channel,bridges,ranges,tunnels,bank} from '../../route.js'
+import {ranches,crossings,sheds,cabins,granaries,fireTowers,marinas,railStations} from './route.js'
 const wood=[.365,.212,.131], pale=[.804,.751,.601], red=[.572,.119,.071]
 const slab=[.473,.466,.41], steel=[.177,.215,.235], blue=[.116,.206,.254],pine=[.097,.207,.124]
 const place=(b,d,l,y,w,h,z,c,s=0)=>b.box(roadPoint(d,l,y-altitude(d)-bank(d)*l),w,h,z,heading(d),c,s)
 function beam(b,p,q,w,h,c,s=0){
-  const a=p.clone().add(q).multiplyScalar(.5)
-  const yaw=Math.atan2(q.x-p.x,p.z-q.z),half=p.distanceTo(q)*.5
-  const first=b.pos.length
-  b.box(a,w,h,half*2,yaw,c,s)
-  const dx=q.x-p.x,dz=q.z-p.z
-  const slope=(q.y-p.y)/Math.max(.001,dx*dx+dz*dz)
-  for(let i=first;i<b.pos.length;i+=3)b.pos[i+1]+=slope*((b.pos[i]-a.x)*dx+(b.pos[i+2]-a.z)*dz)
+  const axis=q.clone().sub(p)
+  const right=axis.clone().set(-axis.z,0,axis.x)
+  if(right.lengthSq()<1e-8)right.set(1,0,0)
+  right.normalize()
+  const up=right.clone().cross(axis).normalize().multiplyScalar(.5*h)
+  right.multiplyScalar(.5*w)
+  const corner=(point,x,y)=>point.clone().addScaledVector(right,x).addScaledVector(up,y)
+  const ring=point=>[corner(point,-1,-1),corner(point,1,-1),corner(point,1,1),corner(point,-1,1)]
+  const front=ring(p),back=ring(q)
+  b.face(...front,c,s)
+  for(let i=0;i<4;i++){
+    const j=(i+1)%4
+    b.face(front[i],back[i],back[j],front[j],c,s)
+  }
+  b.face(...back.reverse(),c,s)
 }
 function homestead(b,d,lodge){
   const foundation=altitude(d)+bank(d)*9+.12
@@ -34,7 +42,29 @@ function homestead(b,d,lodge){
     for(const z of [-5.82,5.82])beam(b,at(x,z,h-.32),at(15.5,z,h+2.86),.17,.21,trim)
     for(const x of [11.08,19.92])b.box(at(x,5.3*f,h/2),.25,h,.21,heading(d),trim)
   }
-  if(lodge)box(17.92,roof+1.57,.91,3.6,1.17,slab)
+  if(lodge){
+    box(17.92,roof+1.57,.91,3.6,1.17,slab)
+    box(17.92,roof+3.42,1.16,.18,1.4,steel)
+    box(9.72,foundation+.294,2.711,.31,10.76,wood,-1)
+    box(9.72,foundation+3.348,2.794,.31,10.93,wood,-1)
+    for(let i=-2;i<=2;i++){
+      b.box(at(8.61,i*2.52,1.858),.21,3.17,.21,heading(d),wood,-1)
+      b.box(at(8.61,i*2.52,3.64),.19,1.22,.19,heading(d),wood,-1)
+      b.box(at(8.765,i*2.52,2.87),.18,.256,.193,heading(d),[.996,.679,.271],.44,.93)
+    }
+    box(8.61,foundation+4.14,.124,.12,10.23,pale)
+  }
+  // Flashing and vertical battens give each roof a standing seam.
+  for(let i=-8;i<=8;i++)for(const side of [-1,1]){
+    beam(b,at(15.5,.68*i,h+2.88),at(15.5+side*5,.68*i,h-.288),.064,.068,steel,.39)
+  }
+  for(let j=0;j<2;j++){
+    const side=j?1:-1
+    const pane=at(15.5,5.349*side,h+1.054)
+    b.box(pane,1.12,1.12,.094,heading(d),trim)
+    b.box(at(15.5,5.407*side,h+1.054),.917,.931,.053,heading(d),blue,.46)
+    for(let n=-2;n<=2;n++)b.box(at(15.5,5.441*side,h+1.054+n*.162),.953,.055,.06,heading(d),trim)
+  }
   for(const z of [-3.9,-2.15,0,2.15,3.9]){
     for(const y of lodge?[1.68,4.28]:[2.11]){
       const door=z===0&&y<3
@@ -124,19 +154,169 @@ function tracks(b,d){
   b.box(p,right-left,1.46,4.25,yaw,steel)
   for(let i=left;i<right;i+=1.22)b.box(shift(i,0,.79),.29,.17,2.77,yaw,wood,-1)
   for(const side of [-1,1])b.box(shift(center,side*.73,.938),right-left,.17,.18,yaw,slab,.53)
+  // Portal sidewalls also enclose the depth-clipped ends of the train.
+  for(const side of [-1,1]){
+    const edge=side<0?left:right
+    const at=(x,z,h)=>shift(edge-side*x,z,h)
+    b.box(at(-.17,0,2.89),.28,6.41,5.41,yaw,[.016,.019,.019])
+    b.box(at(2.9,0,6.272),6.98,1.14,7.91,yaw,slab)
+    b.box(at(2.9,0,6.873),7.31,.265,8.24,yaw,steel)
+    for(const z of [-1,1]){
+      b.box(at(2.83,z*3,.37),6.91,10.83,1.36,yaw,slab)
+      b.box(at(6.343,z*2.956,3.2),.282,5.24,.683,yaw,pale)
+      b.box(at(6.5,z*2.915,5.16),.231,.287,.341,yaw,[.981,.521,.177],0,1.33)
+    }
+  }
   for(let i=left+13;i<right;i+=23){
     const h=Math.max(.1,y-terrainHeight(d,i)+4)
     b.box(shift(i,0,-h*.5),1.81,h,3.85,yaw,slab)
   }
 }
+// Place a level building in the local tangent frame. Sample the footing
+// elevation under each post so the uphill and downhill sides both land.
+function site(d,l,y){
+  const origin=sidePoint(d,l),a=heading(d),c=Math.cos(a),s=Math.sin(a)
+  origin.y=y
+  return (x,z,h)=>{
+    const p=origin.clone()
+    p.x+=x*c+z*s;p.z+=x*s-z*c;p.y+=h
+    return p
+  }
+}
+const zinc=[.554,.58,.604],frame=[.11,.145,.144],ivory=[.902,.844,.718]
+function grainBins(b,d,l){
+  const a=heading(d),base=terrainHeight(d,l),pt=site(d,l,base)
+  for(const [x,z,h,r] of [[0,-3.75,12.6,3.16],[0,3.75,10.1,3.1]]){
+    const skirt=Math.min(-2,terrainHeight(d+z,l)-base-3)
+    const at=(i,y,w)=>pt(x+Math.cos(i*Math.PI/12)*w,z+Math.sin(i*Math.PI/12)*w,y)
+    // Corrugated galvanized walls, a rolled eave and a conical cap.
+    for(const [low,high,r0,r1,tint] of [[skirt,.27,r+.15,r+.15,slab],[.27,h-2.22,r,r,zinc],
+       [h-2.22,h-1.26,r,r,red],[h-1.26,h,r,r,zinc],[h,h+.13,r+.135,r+.135,steel],
+       [h+.13,h+1.977,r+.135,.453,pale],[h+1.977,h+2.39,.46,.46,red],[h+2.39,h+2.55,.5,.001,steel]]){
+      for(let i=0;i<24;i++){
+        b.face(at(i,low,r0),at(i+1,low,r0),at(i+1,high,r1),at(i,high,r1),tint,.52)
+      }
+    }
+    for(let y=1.73;y<h-.37;y+=1.89){
+      for(let i=0;i<24;i++)b.face(at(i,y,r+.027),at(i+1,y,r+.027),at(i+1,y+.054,r+.027),at(i,y+.054,r+.027),steel,.33)
+    }
+    const u=l>0?-1:1
+    for(const dz of [-.26,.26])b.box(pt(u*(r+.17),z+dz,h/2),.061,h+.73,.06,a,steel)
+    for(let y=.32;y<h+.49;y+=.43)b.box(pt(u*(r+.17),z,y),.064,.052,.562,a,zinc)
+    b.box(pt(0,z-r,.93),1.44,2.4,.25,a,steel)
+    b.box(pt(0,z-r-.15,.93),1.18,2.22,.09,a,wood,-1)
+    beam(b,pt(0,z,h+2.36),pt(-Math.sign(l)*4.98,0,16),.24,.24,steel,.35)
+  }
+  const offset=-Math.sign(l)*4.98
+  b.box(pt(offset,0,7.27),.56,17.8,.56,a,frame)
+  b.box(pt(offset,0,16),1.38,1.25,1.33,a,red)
+  b.box(pt(offset,0,16.69),1.56,.16,1.49,a,pale)
+}
+function lookout(b,d,l){
+  const a=heading(d),bottom=terrainHeight(d,l),floor=bottom+12.6,pt=site(d,l,floor)
+  const box=(x,z,h,w,depth,height,c,s=0,e=0)=>b.box(pt(x,z,h),w,height,depth,a,c,s,e)
+  for(const x of [-1,1])for(const z of [-1,1]){
+    const low=Math.min(-11,terrainHeight(d+z*2.72,l+x*2.72)-floor-2.2)
+    beam(b,pt(x*2.8,z*2.8,low),pt(x*1.98,z*1.98,0),.36,.36,wood,-1)
+    for(let j=0;j<3;j++){
+      const r=1.98+.24*j,y=-4.25*j
+      const p=pt(x*r,z*r,y)
+      if(x>0)beam(b,p,pt(-r,z*r,y),.22,.27,wood,-1)
+      if(z>0)beam(b,p,pt(x*r,-r,y),.22,.27,wood,-1)
+      beam(b,p,pt(-x*(r+.24),z*(r+.24),y-4.25),.14,.18,steel)
+      beam(b,p,pt(x*(r+.24),-z*(r+.24),y-4.25),.14,.18,steel)
+    }
+    for(let j=0;j<4;j++){
+      const k=j*1.54
+      box(x*3.08,z*k*.5,.59,.062,.062,1.16,pale)
+      box(x*k*.5,z*3.08,.59,.062,.062,1.16,pale)
+    }
+    box(x*3.08,z*3.08,.59,.084,.084,1.16,pale)
+    for(let i=0;i<3;i++){
+      const j=i*.94
+      box(x*2.15,z*j,1.871,.1,.09,1.67,ivory)
+      box(x*j,z*2.15,1.871,.092,.096,1.67,ivory)
+    }
+    // Four triangular sections share the same cap and form a hipped roof.
+    const cap=pt(0,0,4.23)
+    b.face(pt(x*2.84,z*2.84,2.834),pt(-z*2.84,x*2.84,2.834),cap,cap,red,.34)
+  }
+  box(0,0,0,6.55,6.55,.36,wood,-1)
+  box(0,0,.641,4.41,4.41,.933,red,-1)
+  box(0,0,1.884,4.23,4.23,1.572,blue,.79,.227)
+  box(0,0,2.756,5.69,5.69,.175,pale)
+  for(const side of [-1,1]){
+    for(const y of [.62,1.17]){
+      box(3.08*side,0,y,.074,6.24,.074,pale)
+      box(0,3.08*side,y,6.24,.074,.074,pale)
+    }
+    box(.268*side,-2.23,-5.96,.05,.06,12.4,steel)
+  }
+  for(let i=1;i<32;i++)box(0,-2.244,-.39*i,.604,.052,.061,zinc)
+  box(.884,.52,5.72,.09,.09,5.1,steel)
+  for(let i=0;i<4;i++)box(.884,.52,7.87-.352*i,1.8-.35*i,.063,.075,zinc)
+  box(.884,.52,8.32,.163,.163,.206,[.982,.065,.018],.19,1.29)
+}
+// A planked float and two clinker-built boats in the sheltered water.
+// Hull sections share a curved keel. The ends of the sails meet the spars.
+function marina(b,d){
+  const r=channel(d),l=r.right-17,a=heading(d),pt=site(d,l,r.level)
+  const box=(x,z,y,w,depth,height,c,s=0)=>b.box(pt(x,z,y),w,height,depth,a,c,s)
+  // The water mesh reaches past the channel edge. Find the first bank
+  // above the float and align the ramp to the projected shoreline.
+  let bankL=r.right
+  while(bankL<r.right+18&&terrainHeight(d,bankL)<r.level+.32)bankL++
+  const shore=groundPoint(d,bankL,.1),start=pt(0,0,.37)
+  const yaw=Math.atan2(shore.x-start.x,start.z-shore.z)
+  beam(b,start,shore,2.22,.32,wood,-1)
+  for(const s of [-1,1]){
+    const at=(t,h)=>start.clone().lerp(shore,t).add({x:Math.cos(yaw)*s,y:h,z:Math.sin(yaw)*s})
+    beam(b,at(0,.84),at(1,.84),.08,.092,steel)
+    for(let i=0;i<=10;i++)b.box(at(i*.1,.39),.082,.968,.082,yaw,pale)
+  }
+  box(0,0,.18,2.9,28,.36,wood,-1)
+  for(let i=0;i<48;i++)box(0,(i-23.5)*.58,.39,3,.54,.094,pale,-1)
+  for(let j=-2;j<=2;j++)for(const x of [-1.39,1.39]){
+    box(x,j*6.58,-.36,.233,.235,2.63,wood,-1)
+    box(x,j*6.58,1.02,.26,.26,.18,ivory)
+  }
+  for(const s of [-1,1]){
+    const c=s===1?red:blue
+    const boat=(x,z,y)=>pt(-4.32+x,6.57*s+z,y)
+    const section=(i,p)=>{
+      const u=i/16,h=p[1],w=.32+.68*Math.sin(Math.PI*u)**.55
+      return boat(p[0]*w*(1-u**9),9*(u-.5),h+.47*u**4+.13*(1-u)**6)
+    }
+    const hull=[[-1.46,.91],[-1.52,.73],[-1.41,.18],[0,-.49],[1.41,.18],[1.52,.73],[1.46,.91],[-1.46,.91]]
+    for(let i=0;i<16;i++)for(let j=0;j<7;j++){
+      const p=hull[j],q=hull[j+1]
+      b.face(section(i,p),section(i,q),section(i+1,q),section(i+1,p),j===6?pale:j===0||j===5?ivory:c,.42)
+    }
+    box(-4.32,6.57*s,1.15,1.9,3.56,.64,ivory)
+    box(-4.32,6.57*s,1.24,1.97,2.67,.291,blue,.6)
+    beam(b,boat(0,.41,.89),boat(0,.41,12.55),.102,.112,zinc)
+    beam(b,boat(0,.41,2.19),boat(0,-3.71,2.19),.083,.095,zinc)
+    for(const [end,top,start] of [[-3.66,12.14,2.29],[4.23,10.39,1.58]]){
+      const sail=(u,v)=>boat(Math.sin(u*Math.PI)*(1-v)*.76,.415+(end-.415)*u*(1-v),start+(top-start)*v)
+      for(let i=0;i<10;i++)for(let j=0;j<8;j++){
+        const u=i/10,v=j/8
+        b.face(sail(u,v),sail(u+.1,v),sail(u+.1,v+.125),sail(u,v+.125),j===5||j===2&&s>0?c:ivory)
+      }
+    }
+  }
+}
+
 export function canadianWorks(b,start){
   const first=b.idx.length
   for(let d=start;d<start+80;d+=2)foothills(b,d)
   const owns=d=>d>=start&&d<start+80
   for(const d of [...ranches,...cabins])if(owns(d))homestead(b,d,cabins.includes(d))
+  for(const [d,l] of granaries)if(owns(d))grainBins(b,d,l)
+  for(const [d,l] of fireTowers)if(owns(d))lookout(b,d,l)
+  for(const d of marinas)if(owns(d))marina(b,d)
   for(const d of crossings)if(owns(d))crossing(b,d,false)
   for(const d of sheds)if(owns(d))crossing(b,d,true)
-  for(const d of [9124,17988])if(owns(d))tracks(b,d)
+  for(const d of railStations)if(owns(d))tracks(b,d)
   if(start===-160){
     const r=random(7791)
     for(let i=0;i<35;i++){

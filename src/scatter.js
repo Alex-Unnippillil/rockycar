@@ -1,6 +1,6 @@
 import {canada,world} from './world/world-registry.js'
 import {channel} from './route.js'
-import {crossings,sheds,pads} from './world/canada/route.js'
+import {crossings,sheds,pads,landmarkClearing} from './world/canada/route.js'
 import {Matrix4,Quaternion,Euler,Vector3 as V} from 'three'
 import {signPocket} from './sign-sites.js'
 import {cascadeClearing} from './falls-site.js'
@@ -97,6 +97,7 @@ export function scatter(index){
     // Gaps in the west canopy let shafts of sunlight cross the road.
     const clearance=Math.sin(d*.063+.019*l)+.418*Math.sin(.124*d-.098*l)
     if(d>142&&l<0&&clearance>.714-.127*(far?1:0)&&blend(d,forests,76)>.083)return
+    if(canada&&landmarkClearing(d,l))return
     if(plaza(d,l)||cascadeClearing(d,l,3.8)||!far&&signPocket(d,l,1.33*girth,.88*girth)>.01)return
     if(l>0&&creekExtent(d)>.226&&l<creekWidth(d)+.21)return
     // The slipway and the sight line to the moored boats at Porto.

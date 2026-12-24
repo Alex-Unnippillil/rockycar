@@ -5,9 +5,10 @@ import vehicles from '../src/vehicles.json' with {type:'json'}
 import {existsSync} from 'node:fs'
 
 test('Stable IDs restore playable cars and safely migrate legacy numeric selections',()=>{
-  assert.equal(lineup[starter].id,'surge-r')
+  assert.equal(lineup[starter].id,'kairo-s')
   for(const [i,v] of lineup.entries()){
     assert.equal(restoredCar({vehicle:v.id}),i)
+    assert.equal(restoredCar({vehicle:v.legacy}),i)
     assert.equal(restoredCar({car:i}),i)
   }
   for(const data of [null,{}, {car:-1},{car:3},{car:"1"},{vehicle:'retired',car:0},{vehicle:vehicles[5].id}]){

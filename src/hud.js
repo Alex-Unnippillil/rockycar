@@ -1,3 +1,4 @@
+import {canada} from './world/world-registry.js'
 import {icon} from './icons.js'
 import {tyreMessage} from './casing.js'
 import {touchLayout,setTouch} from './touch.js'
@@ -42,6 +43,7 @@ export class HUD{
         <div class="routeUnit">
           <div class="objectiveTitle"><span id="stage" aria-label="Stage"></span><span id="place"></span><span class="trackRule"><i id="progress"></i></span></div>
           <div class="nextLeg">`+waypoint+`<span id="next"></span><span id="remain">4.0 km</span></div>
+          <button id="quickSprint" data-do="sprints" hidden>`+icon('flag',16)+`Alpine sprints<kbd>T</kbd></button>
           <div id="partner" hidden></div>
           <div class="now" id="now" role="status"></div>
         </div>
@@ -113,35 +115,51 @@ export class HUD{
   }
   update(s,now,fps){
     const section=stageAt(s.d)
-    const dest=Math.min(LENGTH,(section+1)*STAGE)
+    const run=s.sprint
+    const dest=run?.route.end??Math.min(LENGTH,(section+1)*STAGE)
     const v=s.kmh*(this.imperial?.621371:1)
     const racing=s.competing&&s.race
-    if(this.current!==section||this.mode!==s.mode){
+    const quick=canada&&!s.started&&s.mode==='drive'&&!s.autopilot&&!this.compact
+    if($('quickSprint').hidden===quick)$('quickSprint').hidden=!quick
+    if(this.current!==section||this.mode!==s.mode||this.run!==run){
+      this.run=run
+      this.root.classList.toggle('sprinting',!!run)
       this.current=section;this.mode=s.mode
       text($('stage'),String(section+1).padStart(2,'0'))
-      text($('place'),sections[section].name)
+      text($('place'),run?run.route.name:sections[section].name)
       text($('next'),sections[section+1]?.name||finishName)
-      $('timer').hidden=!(s.racing||racing)
+      $('timer').hidden=!(s.racing||racing||run)
       $('standing').hidden=!racing
-      text($('discipline'),racing?'Road race':'Time trial')
-      this.root.classList.toggle('inEvent',!!(racing||s.racing))
+      text($('discipline'),run?'Sprint':racing?'Road race':'Time trial')
+      this.root.classList.toggle('inEvent',!!(racing||s.racing||run))
       this.nextMap=0
     }
     this.root.classList.toggle('rolling',s.started)
     this.expire(now)
     if(now>=this.nextMap){
-      // The Larch and Surge show the route on their passenger-side
+      // The Aster and Kairo show the route on their passenger-side
       // display. Keep the HUD map on the classic car and on narrow views
       // where the in-dash display is outside the camera's field of view.
       const onDash=!this.dialVisible&&s.carId!==2&&this.wideCabin.matches
       if(this.mapFrame.hidden!==onDash)this.mapFrame.hidden=onDash
       if(!this.compact&&!onDash)this.drawMap(s,dest)
       this.nextMap=now+48
-      text($('remain'),lengthLabel(dest-s.d,this.imperial))
-      $('progress').style.transform='scaleX('+clamp((s.d-section*STAGE)/STAGE,.01,1)+')'
+      const next=run?.next
+      if(run){
+        const target=next?.speed?' ≥ '+Math.round(next.speed*(this.imperial?.621371:1))+(this.imperial?' mph':' km/h'):''
+        text($('next'),next?(next.l<-.5?'Left':next.l>.5?'Right':'Centre')+target:'Finish')
+        this.root.classList.toggle('speedGate',!!target)
+      }
+      text($('remain'),lengthLabel((next?.d??dest)-s.d,this.imperial))
+      $('progress').style.transform='scaleX('+clamp(run?(s.d-run.route.start)/(dest-run.route.start):(s.d-section*STAGE)/STAGE,.01,1)+')'
       if(!$('fps').hidden)text($('fps'),fps>0?Math.round(fps)+' FPS':'— FPS')
     }
-    if(racing){
+    if(run){
+      text($('chrono'),timeStr(run.result(s)))
+      text($('rival'),run.hits+' / '+run.route.gates.length+' gates'+(run.combo>1?'   ×'+run.combo:''))
+      $('rival').classList.toggle('ahead',run.combo>1)
+      text($('penalty'),s.penalty?'+'+s.penalty+' s':'')
+    }else if(racing){
       text($('chrono'),timeStr(s.timing))
       const first=racing.place===1,gap=first?racing.behind:racing.ahead
       text($('rank'),String(racing.place))

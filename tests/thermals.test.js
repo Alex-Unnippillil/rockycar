@@ -256,7 +256,7 @@ test('Thermal response converges across collision substeps',()=>{
   }
 })
 
-test('Wing stroke and air brake follow the Larch hydraulic response and retract separately',()=>{
+test('Wing stroke and air brake follow the Aster hydraulic response and retract separately',()=>{
   const s=rig(),r=s.ride
   s.vel=40
   s.brake=1

@@ -93,7 +93,7 @@ function headPad(ray,id){
 }
 
 for(const data of stock){
-  const {id,label:name}=data,trim=cabins[id],{rail,rake}=trim
+  const {id,label:name}=data,trim=cabins[id],{rail,rake,pane}=trim
   const {label,entry}=panes(data)
   const pad=ray=>headPad(ray,id)
   test(name+' admits only bonded windows and follows the measured pane slopes',()=>{
@@ -101,15 +101,15 @@ for(const data of stock){
     const worst=[0,0,0,0],count=[0,0,0,0]
     for(let i=0;i<p.count;i++){
       const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=label[i]-1
-      const active=f.getX(i)===1&&y>.73&&z> -1.32&&z<1.69
+      const active=f.getX(i)===1&&y>.73&&z> -1.32&&z<1.74
       if(active!==(k>=0))assert.fail('Incorrect projection mask at '+i)
       if(!active)continue
-      const gap=Math.abs(x)+rail[1]*(y-1)-(rail[0]-.102)
+      const gap=Math.abs(x)+pane[1]*(y-1)-pane[0]
       assert.ok(Math.abs(gap)>.01)
       assert.equal(gap>=0,k>=2)
       assert.equal(gap<0&&z>=.3,k===1)
       if(k<2?(Math.abs(x)>.053||y<.81||y>1.17):Math.abs(z)>.415)continue
-      const delta=k<2?Math.abs(z)-rake[k]+rake[k+2]*(y-1):Math.abs(x)-rail[0]+rail[1]*(y-1)
+      const delta=k<2?Math.abs(z)-rake[k]+rake[k+2]*(y-1)+(k===1?pane[2]*(y-1)**2:0):Math.abs(x)-rail[0]+rail[1]*(y-1)
       worst[k]=Math.max(worst[k],Math.abs(delta))
       count[k]++
     }
@@ -128,7 +128,9 @@ for(const data of stock){
     check(helmet(driver.behind),.475,.711)
     check(helmet(left.behind),.213,.338)
     check(pad(right.behind),.18,.34)
-    check(pad(rear.behind),.155,.524)
+    // The Aster estate has a rear hatch behind the long cargo floor.
+    if(id===0)check(pad(rear.behind),.84,.89)
+    else check(pad(rear.behind),.155,.524)
     check(pad(second.behind),.84,1.107)
     for(const x of [-1.25,1.25]){
       const moved=new Point(x,1.12,-4)

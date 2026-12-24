@@ -1,3 +1,4 @@
+import {Sprint,courses} from './sprints.js'
 import {climate} from './climate.js'
 import {stepCoat} from './patina.js'
 import {RailHistory} from './rails.js'
@@ -46,7 +47,7 @@ export class Drive {
   }
   select(i){
     const changed=i!==this.carId
-    if(changed&&this.competing&&this.started&&!this.finished)return
+    if(changed&&(this.competing||this.sprint)&&this.started&&!this.finished)return
     if(changed&&!this.racing){
       // A replacement body keeps the road position and wheel motion.
       this.bodyWear=this.alignment=this.damage=this.hitTimer=this.scrape=this.grinding=0
@@ -67,7 +68,10 @@ export class Drive {
   }
   reset(distance=0,mode=this.mode){
     if(mode!=='pair')this.pair=null
-    const d=mode==='race'?0:clamp(distance,0,LENGTH)
+    this.sprint=mode==='sprint'?new Sprint(courses.find(c=>c.start===distance)??courses[0]):null
+    const d=mode==='race'?0:this.sprint?.route.start??clamp(distance,0,LENGTH)
+    this.cleanPasses=0
+    this.lastPass=-Infinity
     this.hitHistory.clear()
     this.rails=new RailHistory()
     Object.assign(this,{mode,d,l:1.38,time:0,idle:0,penalty:0,runTime:0,peak:0,
@@ -101,7 +105,9 @@ export class Drive {
     if(this.finished)return
     this.hitHistory.clear()
     this.pair?.resetCar()
-    const penalty=this.racing&&this.started&&!this.wrecked?3:0
+    const penalty=(this.racing||this.sprint)&&this.started&&!this.wrecked?3:0
+    if(this.sprint)this.sprint.combo=0
+    this.cleanPasses=0
     this.penalty+=penalty
     // Search backwards, never skip metres of the timed course. Stay in
     // the forward lane and clear both wrecks and following traffic.
@@ -132,7 +138,7 @@ export class Drive {
     this.event('recover',{penalty})
   }
   toggleCruise(){
-    if(this.racing||this.competing||this.finished||this.wrecked)return false
+    if(this.racing||this.competing||this.sprint||this.finished||this.wrecked)return false
     this.autopilot=!this.autopilot
     this.passing=null
     this.nextPlan=0
@@ -194,7 +200,9 @@ export class Drive {
     if(data.point[2]<-.48&&abs(data.point[0])>.48){
       this.alignment=clamp(this.alignment+data.side*severity*.071,-.05,.05)
     }
-    const penalize=!wasWrecked&&this.racing&&this.started&&data.deltaV>=1
+    if(this.sprint)this.sprint.combo=0
+    this.cleanPasses=0
+    const penalize=!wasWrecked&&(this.racing||this.sprint)&&this.started&&data.deltaV>=1
     data.penalty=penalize?(data.critical?8:data.traffic?3:1):0
     this.penalty+=data.penalty
     this.event('impact',data)
@@ -221,7 +229,7 @@ export class Drive {
       return
     }
     const active=control.throttle||control.brake||control.hand||abs(control.turn)>.12
-    if(this.competing){
+    if(this.competing||this.sprint){
       this.autopilot=false
       if(!this.started&&!(control.throttle>.01)){
         this.time+=dt
@@ -247,7 +255,7 @@ export class Drive {
     const count=subdivisions(this,dt)
     const h=dt/count
     for(let i=0;i<count;i++){
-      const before=this.d
+      const before=this.d,beforeL=this.l
       stepChassis(this,control,h)
       this.updateTraffic(h)
       for(const other of this.nearby){
@@ -257,6 +265,7 @@ export class Drive {
       barrierContact(this)
       this.lat=this.vel*sin(this.yaw)+this.sideVel*cos(this.yaw)
       suspension(this,h)
+      if(this.sprint)this.sprint.advance(this,before,beforeL)
       if(this.competing){
         scoreRace(this,before,h)
         if(this.race.player.finishTime!=null)break
@@ -267,6 +276,14 @@ export class Drive {
     this.peak=max(this.peak,this.kmh)
     this.legPeak=max(this.legPeak,this.kmh)
     this.prevHeading=heading(this.d)
+    if(this.sprint){
+      // Keep the last crossing and the result on the same fixed tick.
+      if(this.d>=this.sprint.route.end){
+        this.finished=true
+        this.event('finish')
+      }
+      return
+    }
     if(!this.wrecked&&this.d>=min(LENGTH,(this.sector+1)*STAGE)){
       const split=this.timing-this.lastGate
       this.sectorTimes.push(split)

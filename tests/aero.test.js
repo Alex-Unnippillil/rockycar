@@ -45,7 +45,7 @@ test('All garage choices reuse both linked programs and retain independent wing 
   for(const car of player)car.material.dispose()
 })
 
-test('Only the Larch player shell receives active aero, without any extra meshes or attributes',()=>{
+test('Only the Aster player shell receives active aero, without any extra meshes or attributes',()=>{
   for(const data of cars.flat()){
     const car=vehicle(data),source=car.material.vertexShader
     assert.equal(car.shell.geometry,data.body)
@@ -108,7 +108,7 @@ test('Forward speed extends the stays, heavy braking tips the blade, and simulat
 })
 
 // Independent CPU counterpart of liftWing() with the measured STR1 ranges.
-const first=64220,end=first+7461
+const first=64148,end=first+7461
 function rig(car){
   const {position,normal}=car.shell.geometry.attributes
   const [c,s,dy,dz]=pose(car),[ay,az,by,bz]=pins(car)
@@ -183,7 +183,7 @@ test('The foil, tip caps, lining and hinges stay connected and both pairs of ste
       triangles++
     }
     assert.equal(triangles,5526)
-    for(const [lower,tri] of [[first+3880,first+1399],[first+7057,first+4578]]){
+    for(const [lower,tri] of [[first+3880,first+824],[first+7057,first+4003]]){
       pinAttachment(before,after,lower,tri)
       pinAttachment(before,after,lower+37,tri)
     }

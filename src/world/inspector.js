@@ -157,7 +157,7 @@ export function installInspector(app){
     message=make('output',ui)
   }
   function toggle(){
-    if(!active&&(s.pair||s.competing||s.racing||app.menu.page||app.saving))return
+    if(!active&&(s.pair||s.competing||s.racing||s.sprint||app.menu.page||app.saving))return
     if(!ui)init()
     active=!active
     ui.hidden=!active

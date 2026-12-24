@@ -266,7 +266,7 @@ export function updateTraffic(s,dt){
     if(t.active&&abs(t.d-s.d)<570)near.push(t)
     return
   }
-  if(!s.trafficEnabled||s.racing){
+  if(!s.trafficEnabled||s.racing||s.sprint){
     if(s.traffic.length){
       for(const t of s.traffic)t.active=false
       s.traffic.length=0
@@ -294,7 +294,13 @@ export function updateTraffic(s,dt){
     barrierContact(t,false,s.rails)
     near.push(t)
     if(!t.passed&&t.sign>0&&gap<0&&gap>-1.9&&s.vel>t.speed&&s.started&&abs(s.l-t.l)>1.881){
-      t.passed=true;s.passes++;s.event('pass',abs(s.l-t.l))
+      t.passed=true;s.passes++
+      if(s.mode==='drive'&&!s.autopilot&&!s.wrecked&&!t.wrecked&&!s.hitTimer&&s.vel>t.speed+1.5){
+        s.cleanPasses=s.time-s.lastPass<35?s.cleanPasses+1:1
+        s.lastPass=s.time
+        s.event('overtake',s.cleanPasses)
+      }
+      s.event('pass',abs(s.l-t.l))
     }
   }
   near.sort((a,b)=>abs(a.d-s.d)-abs(b.d-s.d))

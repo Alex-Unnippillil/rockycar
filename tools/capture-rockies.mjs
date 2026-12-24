@@ -28,6 +28,8 @@ try{
      ['ranch',69,3,0,0,'afternoon',1,{azimuth:-.64,pitch:.18,height:.88,radius:7.4,fov:35}],
      ['falls',4040,3,3,0,'afternoon',0],
      ['bow',5946,3,0,0,'afternoon',1,{azimuth:-1.41,pitch:.79,height:1,radius:32,fov:69,overlook:true}],
+     ['boats',8775,3,0,0,'afternoon',0,{azimuth:1.36,pitch:.89,height:.91,radius:149,fov:76,overlook:true}],
+     ['lookout',12025,3,1,0,'afternoon',2,{azimuth:.78,pitch:.94,height:.91,radius:61,fov:71,overlook:true}],
      ['wildlife',9420,3,0,0,'afternoon',1],
      ['lake',14302,3,0,0,'afternoon',0,{azimuth:-1.38,pitch:.61,height:.91,radius:30,fov:64,overlook:true}],
      ['divide',15926,3,0,0,'afternoon',0],

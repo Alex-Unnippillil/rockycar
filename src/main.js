@@ -1,3 +1,4 @@
+import {SprintBook} from './sprints.js'
 import {savedPlate} from './registration.js'
 import {starter,restoredCar} from './vehicles.js'
 import {installInspector} from './world/inspector.js'
@@ -6,7 +7,8 @@ import {profiles,pixelBudget} from './fidelity.js'
 import {showPlates} from './plates.js'
 import {warmDevice,loaderProgress} from './warmup.js'
 import {Journey} from './journey.js'
-import {FramePacer,frameRates} from './pacing.js'
+import {RenderPose} from './render-pose.js'
+import {DisplayCadence,savedFrameLimit,monitorMode,FramePacer,frameRates} from './pacing.js'
 import {nextScale,resolutionPlan,WorkTimer} from './driving-resolution.js'
 import {stillSamples} from './lens.js'
 import {impactRate,captureImpact,wreckDuration} from './incident.js'
@@ -32,7 +34,7 @@ const saveKey=world.key+'-1'
 function settings(){
   const p={
     ...savedPlate(),
-    sky:0,weather:0,season:0,layout:0,difficulty:0,camera:0,car:starter,assist:0,gearbox:0,quality:0,dynamic:true,frameLimit:0,traffic:true,hands:true,imperial:!canada,vibration:false,cinematic:!matchMedia('(prefers-reduced-motion: reduce)').matches,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,
+    sky:0,weather:0,season:0,layout:0,difficulty:0,camera:0,car:starter,assist:0,gearbox:0,quality:0,dynamic:true,frameLimit:monitorMode,traffic:true,hands:true,imperial:!canada,vibration:false,cinematic:!matchMedia('(prefers-reduced-motion: reduce)').matches,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,
     steering:0,reach:1,controlSize:1,contrast:1,leftPedals:false,
     muted:false,track:0,rival:0,sfx:.8,music:.38,fps:false,best:0,paints:lineup.map(c=>c.tint),designs:lineup.map(()=>designFor())
   }
@@ -49,6 +51,7 @@ function settings(){
       else p[key]=clamp(value,0,key==='best'?1e6:1)
     }
   }
+  p.frameLimit=savedFrameLimit(data)
   p.car=restoredCar(data)
   Object.assign(p,savedPlate(data))
   p.paints=p.paints.map((col,i)=>normalizedPaint(colours,col,data.paints?.[i]))
@@ -68,7 +71,10 @@ export class Strada {
     this.pacer=new FramePacer()
     this.hud=new HUD(name=>this.action(name))
     this.state=new Drive((type,data)=>this.event(type,data))
+    this.display=new DisplayCadence()
+    this.renderPose=new RenderPose(this.state)
     this.trial=new Trial()
+    this.sprints=new SprintBook(staging)
     this.sectors=new SectorBook(staging)
     this.journey=new Journey(staging)
     this.audio=new AudioDirector(this.prefs)
@@ -177,12 +183,12 @@ export class Strada {
     window.show()
   }
   save(){
-    if(!staging)try{localStorage.setItem(saveKey,JSON.stringify({...this.prefs,vehicle:lineup[this.prefs.car].id}))}catch{}
+    if(!staging)try{localStorage.setItem(saveKey,JSON.stringify({...this.prefs,displayVersion:1,vehicle:lineup[this.prefs.car].id}))}catch{}
   }
   invalidate(){this.dirty=true}
-  clearInput(){this.pacer.reset();this.input.clear();this.state.request=0;this.step=0;this.last=0;this.resetStats()}
+  clearInput(){this.pacer.reset();this.renderPose.reset();this.display.reset();this.input.clear();this.state.request=0;this.step=0;this.last=0;this.resetStats()}
   resetStats(){this.stats={start:0,count:0,steady:0,seconds:0,fast:0,lag:0}}
-  restart(distance=0,mode=this.state.mode){
+  restart(distance=this.state.sprint?.route.start??0,mode=this.state.mode){
     this.state.difficulty=this.prefs.difficulty
     this.state.reset(distance,mode)
     this.journey.begin(this.state)
@@ -202,7 +208,7 @@ export class Strada {
     this.applyPrefs()
   }
   async select(id){
-    if(id===this.state.carId||(this.state.competing||this.state.racing)&&this.state.started)return
+    if(id===this.state.carId||(this.state.competing||this.state.racing||this.state.sprint)&&this.state.started)return
     await this.game.changeCar(id,this.prefs.paints[id])
     this.state.select(id)
     this.prefs.car=id
@@ -226,7 +232,7 @@ export class Strada {
   }
   quality(){
     const g=this.game,q=this.prefs.quality
-    const rate=frameRates[this.prefs.frameLimit]||60
+    const rate=frameRates[this.prefs.frameLimit]||this.display.rate
     if(!this.plan||q!==this.plan.profile||rate!==this.plan.rate){
       g.images?.select(q)
       this.plan=resolutionPlan(profiles[q],g.canvas.clientWidth,g.canvas.clientHeight,devicePixelRatio,rate)
@@ -258,7 +264,7 @@ export class Strada {
     s.manual=p.gearbox===1
     if(!s.manual)s.request=0
     if(!s.competing)s.difficulty=p.difficulty
-    s.trafficEnabled=p.traffic&&!s.racing&&!s.competing&&!s.pair
+    s.trafficEnabled=p.traffic&&!s.racing&&!s.competing&&!s.sprint&&!s.pair
     s.updateTraffic(0)
     this.trial.show(s,p.rival)
     this.audio.apply()
@@ -317,6 +323,7 @@ export class Strada {
       this.audio.cue('confirm')
       this.menu.show(name)
     }
+    if(name==='sprints'&&canada&&s.mode==='drive')this.menu.show('sprints')
     if(name==='sound'){
       p.muted=!p.muted
       this.applyPrefs()
@@ -334,7 +341,8 @@ export class Strada {
     if(name==='recover')s.recover()
     if(name==='upshift'||name==='downshift')s.paddle(name==='upshift'?1:-1)
     if(name==='pilot'){
-      if(s.competing)this.hud.toast('Cruise is off during races')
+      if(s.sprint)this.hud.toast('Cruise is off during sprints')
+      else if(s.competing)this.hud.toast('Cruise is off during races')
       else if(s.racing)this.hud.toast('Cruise is off during time trials')
       else s.toggleCruise()
     }
@@ -355,6 +363,12 @@ export class Strada {
   event(type,data){
     const {state:s,hud,game:g}=this
     this.audio.cue(type,data)
+    if(type==='gate'){
+      const label=data.miss?'Gate missed':data.slow?'Below target':data.perfect?'Perfect':'Clean gate'
+      const value=data.penalty?'+'+data.penalty+' s':(data.combo>1?'×'+data.combo+'   ':'')+(data.reward?'−'+data.reward.toFixed(2)+' s':'')
+      hud.toast(label+'   '+value,1.38)
+    }
+    if(type==='overtake')hud.toast(data>1?'Clean passes   ×'+data:'Clean pass',2.1)
     if(type==='blowout')this.input.feedback.blowout()
     if(type==='impact'){
       hud.expire(Infinity)
@@ -365,6 +379,7 @@ export class Strada {
       if(data.penalty>0)hud.toast('Impact   +'+data.penalty+' s',1.45)
     }
     if(type==='recover'){
+      this.renderPose.reset()
       this.input.feedback.stop()
       g.crashes.reset(s)
       g.trails.reset()
@@ -378,6 +393,11 @@ export class Strada {
     if(type==='split')hud.toast(this.sectors.notice(s,this.trial,this.prefs.rival,this.prefs.imperial),3)
     if(type==='finish'){
       if(s.pair){this.menu.show('duoFinish');return}
+      if(s.sprint){
+        this.record=this.sprints.finish(s)
+        this.menu.show('finish')
+        return
+      }
       if(s.racing&&s.valid&&(!this.prefs.best||s.timing<this.prefs.best)){
         this.record=true;this.prefs.best=s.timing;this.save()
       }
@@ -389,7 +409,7 @@ export class Strada {
   }
   measure(now,dt){
     const f=this.stats
-    const target=frameRates[this.prefs.frameLimit]||60
+    const target=frameRates[this.prefs.frameLimit]||this.display.rate
     if(!f.start){f.start=now;return}
     f.count++
     // Include every interval in displayed FPS. Use only normal frame
@@ -418,6 +438,10 @@ export class Strada {
     const s=this.state,g=this.game
     const seconds=this.last?(now-this.last)*.001:0
     this.last=now
+    if(this.display.observe(seconds*1000,this.still)&&this.prefs.frameLimit===monitorMode){
+      this.quality()
+      this.resetStats()
+    }
     const input=this.input.read()
     if(s.pair)this.duo.tickGate()
     if(g.look.update(input,seconds,!!this.menu.page,this.reducedMotion.matches))this.invalidate()
@@ -437,6 +461,7 @@ export class Strada {
         const budget=TICK/impactRate(s)
         if(this.step<budget)break
         this.step-=budget
+        this.renderPose.capture()
         s.tick(input)
         this.input.feedback.sample(s,TICK)
         if(s.racing)this.trial.tick(s)
@@ -445,7 +470,7 @@ export class Strada {
       this.journey.checkpoint(s)
       this.input.feedback.flush(now)
       if(s.racing&&!s.finished)this.trial.show(s,this.prefs.rival)
-      const active=!!s.pair||s.wrecked||s.autopilot||Math.abs(s.vel)>.12||s.idle<1.6||(s.racing||s.competing)&&s.started
+      const active=!!s.pair||s.wrecked||s.autopilot||Math.abs(s.vel)>.12||s.idle<1.6||(s.racing||s.competing||s.sprint)&&s.started
       if(!active&&!this.dirty&&now-this.lastDraw<65)return
       if(!this.pacer.present(now,frameRates[this.prefs.frameLimit],this.dirty||s.finished))return
       if(active)this.measure(now,(now-this.lastDraw)*.001)
@@ -471,7 +496,8 @@ export class Strada {
     this.samples=1
     const measure=!still&&this.prefs.dynamic&&this.workTimer.begin()
     const drawStart=performance.now()
-    try{g.draw(s,s.time,this.menu.page?this.menu.orbit:null,still)}
+    const pose=still?s:this.renderPose.sample(this.step*impactRate(s)/TICK)
+    try{g.draw(pose,pose.time,this.menu.page?this.menu.orbit:null,still)}
     finally{if(measure)this.workTimer.end();this.inspector?.refresh(performance.now()-drawStart)}
   }
 }

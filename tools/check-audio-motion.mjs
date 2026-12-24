@@ -464,7 +464,7 @@ export function checkMotion(bank,stats,demo=false){
   checkPatches(bank,stats,rows)
   checkGrid(bank,stats,rows,clips)
   if(demo){
-    for(const args of [['larch-6s',0,0],['surge-r',1,4],['boreal-82',2,0],['guardrail',0,0,true]]){
+    for(const args of [['aster-gt',0,0],['kairo-s',1,4],['strix-rs',2,0],['guardrail',0,0,true]]){
       const take=checkTake(bank,stats,...args)
       clips.push(take)
       rows[take.name]=take.level

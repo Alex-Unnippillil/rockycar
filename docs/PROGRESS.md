@@ -59,3 +59,11 @@ The production loader now exposes progress during offline decoding and WebGL pre
 Each tyre now follows its own path through a corner and builds force over distance. The driven wheels carry engine braking. All three playable cars gained fitted exhaust liners, revised rear optics and reflections that follow the camber under the car.
 
 The far slopes now carry stands of firs. Snow settles in sheltered rock folds, and lakes reflect the surveyed shores and bridge decks. The camera clips distant terrain and water without changing the quality presets. See [verification and frame comparisons](PERFORMANCE.md).
+
+## Raven fleet and Alpine sprints · 24 December 2026
+
+Rebuilt the three player bodies and the estate, SUV and van. Garage saves map older keys to the corresponding Raven models. The new exterior glazing uses measurements from the updated windscreen, door glass and rear hatch. The two previous Blender fleet scenes are available in the parent commit.
+
+Each sector has a sprint with gates and an individual medal target. The clock starts on throttle, so a player can preview the first gate before launching. Best times are local to the car and route. On the open road, consecutive clean passes earn a streak. Added grain bins, lookout towers, floating docks, sailboats and moving freight trains.
+
+Monitor mode follows the browser during active driving. The car, traffic and camera use the time left in the fixed-step accumulator to interpolate their visible positions. Timing and contacts use the simulation state. See [the release checks](PERFORMANCE.md).

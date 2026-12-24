@@ -1,8 +1,8 @@
 [
-  {"id":"larch-6s","name":"Larch 6S","year":"2025","type":"Twin-turbo flat six","power":518,"weight":1510,"speed":305,"grip":1.08,"edge":0.994,"tint":6},
-  {"id":"surge-r","name":"Surge R","year":"2026","type":"Naturally aspirated V10","power":702,"weight":1430,"speed":335,"grip":1.16,"edge":1.04,"tint":1},
-  {"id":"boreal-82","name":"Boreal 82","year":"1982","type":"Turbocharged V6","power":362,"weight":1150,"speed":278,"grip":0.98,"edge":0.955,"tint":3},
-  {"id":"elora-touring","name":"Elora Touring"},
-  {"id":"torva-q4","name":"Torva Q4"},
-  {"id":"niska-cargo","name":"Niska Cargo"}
+  {"id":"aster-gt","name":"Aster GT","year":"2025","type":"Twin-turbo flat six","power":518,"weight":1510,"speed":305,"grip":1.08,"edge":0.994,"tint":6,"legacy":"larch-6s"},
+  {"id":"kairo-s","name":"Kairo S","year":"2026","type":"Naturally aspirated V10","power":702,"weight":1430,"speed":335,"grip":1.16,"edge":1.04,"tint":1,"legacy":"surge-r"},
+  {"id":"strix-rs","name":"Strix RS","year":"1982","type":"Turbocharged V6","power":362,"weight":1150,"speed":278,"grip":0.98,"edge":0.955,"tint":3,"legacy":"boreal-82"},
+  {"id":"taiga-estate","name":"Taiga Estate"},
+  {"id":"atlas-4x","name":"Atlas 4X"},
+  {"id":"orion-van","name":"Orion Van"}
 ]

@@ -1,3 +1,5 @@
+import {Freight} from '../src/world/canada/freight.js'
+import {GateMarkers} from '../src/gate-markers.js'
 import {rangeMaterial,riverMaterial} from '../src/world/canada/relief.js'
 // Optional CPU syntax and link check. Uses Khronos glslangValidator with
 // the GLSL ES 3 prefix used by the Three.js ShaderMaterial programs.
@@ -110,6 +112,8 @@ T.TextureLoader.prototype.loadAsync=async()=>new T.Texture()
 const u=new LightRig({}).u
 u.crashLight={value:new T.Vector4()}
 for(const [name,mat] of Object.entries({...plantMaterials(u),...surfaceMaterials(u)}))await verify(name,mat)
+await verify('freight',new Freight(u).material)
+await verify('sprint',new GateMarkers().children[0].material)
 await verify('valley',rangeMaterial(u))
 await verify('watershed',riverMaterial(u))
 await verify('sky',makeSky(u).material)

@@ -6,7 +6,7 @@ export const rims=['Factory','Silver','Bronze','Graphite']
 export const designOptions=[liveries,finishes,rims]
 export const raceNumbers=['24','68','82']
 // Indexed by the starting slot, never by the live running order. The
-// two Surges and the two Larchs each have different stripe layouts.
+// two Kairos and the two Asters each have different stripe layouts.
 const gridDesigns=[
   [0,0,0], // Ordinary road traffic
   [2,0,2], // Serra, vermilion and gold

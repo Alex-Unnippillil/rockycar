@@ -39,7 +39,7 @@ export function prepareGlass({rest,normal,ids,scale,variant}){
         bottom=min(bottom,rest[i*3+1])
         i++
       }
-      if(i-start<24||bottom<.751||abs(rest[start*3+2])>1.69)continue
+      if(i-start<24||bottom<.751||abs(rest[start*3+2])>1.74)continue
       const slot=left>0?3:right<0?2:rest[start*3+2]<0?0:1
       for(let j=start;j<i;j++)mark(j,slot)
     }

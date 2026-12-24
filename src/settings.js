@@ -12,7 +12,7 @@ export const groups=[
   ['Video',[
     ['quality','Graphics','Higher detail draws more distant trees, rocks and road furniture.'],
     ['dynamic','Adaptive resolution','Adjust resolution while driving to keep the picture moving smoothly.'],
-    ['frameLimit','Frame limit','Display follows your screen’s refresh rate.'],
+    ['frameLimit','Frame limit','Monitor follows the browser’s refresh rate. Choose 60 or 30 FPS to save power.'],
     ['motion','Motion blur','Soften the road and scenery at speed.'],
     ['fps','Show FPS','Display the average frame rate in the corner.'],
     ['fullscreen','Fullscreen','Use the entire screen when supported by the browser.']
@@ -49,10 +49,10 @@ export const groups=[
   ]]
 ]
 export function lockReason(app,key){
-  const s=app.state,event=s.racing||s.competing
+  const s=app.state,event=s.racing||s.competing||s.sprint
   if(s.pair&&['weather','sky','season'].includes(key))return 'Set by host'
   if(s.pair&&['traffic','rival','cinematic'].includes(key))return 'Private drive'
-  if(event&&['traffic','cinematic'].includes(key)||s.competing&&key==='rival')return s.racing?'Off in trial':'Off in race'
+  if(event&&['traffic','cinematic'].includes(key)||(s.competing||s.sprint)&&key==='rival')return s.sprint?'Off in sprint':s.racing?'Off in trial':'Off in race'
   if(key==='cinematic'&&app.reducedMotion.matches)return 'Reduced motion'
   if(key==='reach'&&app.prefs.steering===1)return 'Slider only'
   if(key==='fullscreen'&&document.fullscreenEnabled===false)return 'Unavailable'

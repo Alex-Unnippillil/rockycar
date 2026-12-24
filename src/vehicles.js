@@ -2,11 +2,11 @@
 // replay codec and matching collision footprints.
 import vehicles from './vehicles.json' with {type:'json'}
 export const lineup=vehicles.slice(0,3)
-export const localVehicles=vehicles.slice(3).map(v=>'Veylan '+v.name)
-export const starter=lineup.findIndex(v=>v.id==='surge-r')
+export const localVehicles=vehicles.slice(3).map(v=>'Raven '+v.name)
+export const starter=lineup.findIndex(v=>v.id==='kairo-s')
 export function restoredCar(data){
   if(data?.vehicle!==undefined){
-    const slot=lineup.findIndex(v=>v.id===data.vehicle)
+    const slot=lineup.findIndex(v=>v.id===data.vehicle||v.legacy===data.vehicle)
     return slot<0?starter:slot
   }
   const old=data?.car

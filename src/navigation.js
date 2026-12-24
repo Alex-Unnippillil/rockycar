@@ -70,6 +70,14 @@ export function compass(canvas,chart){
     if(LENGTH-d<558)c.lineTo(...projection(LENGTH))
     c.lineWidth=5.8;c.strokeStyle=routeRed;c.stroke()
     c.lineWidth=1.6;c.strokeStyle=routeHighlight;c.stroke()
+    if(s.sprint)for(let i=s.sprint.index;i<s.sprint.route.gates.length;i++){
+      const g=s.sprint.route.gates[i]
+      if(g.d>d+445)break
+      const [x,y]=projection(g.d,g.l)
+      c.beginPath();c.arc(x,y,i===s.sprint.index?5.1:3.3,0,TAU)
+      c.fillStyle=g.speed?'#ffc859':'#61ffde'
+      c.strokeStyle='#111223';c.lineWidth=1.6;c.fill();c.stroke()
+    }
     for(const t of s.nearby){
       if(!t.active||Math.abs(t.d-d)>564)continue
       const [x,y]=projection(t.d,t.l)
